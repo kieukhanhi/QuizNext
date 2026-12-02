@@ -74,6 +74,7 @@ final class EvaluationController
         $page = $participants->orderBy('id')->paginate(25)->withQueryString();
         $page->through(function ($p) use ($manage): array {
             $snapshot = json_decode((string) $p->scope_snapshot, true, 512, JSON_THROW_ON_ERROR);
+
             return ['id' => (int) $p->id, 'employee_id' => (int) $p->employee_id, 'code' => $snapshot['code'], 'full_name' => $snapshot['full_name'], 'eligibility_state' => $p->eligibility_state, 'eligibility_reason' => $manage ? $p->eligibility_reason : null, 'component_exemptions' => $manage ? ($snapshot['component_exemptions'] ?? []) : array_fill_keys(array_keys($snapshot['component_exemptions'] ?? []), 'Miễn')];
         });
         $filters = $request->validate(['candidate' => ['nullable', 'string', 'max:100']]);

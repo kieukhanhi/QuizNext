@@ -206,8 +206,9 @@ final class CycleService
         DB::transaction(function () use ($actor, $id, $target): void {
             $cycle = $this->cycle($id);
             $expected = ['draft' => 'scheduled', 'scheduled' => 'active', 'active' => 'reviewing', 'reviewing' => 'completed', 'completed' => 'archived'];
-            abort_unless(($expected[$cycle->state] ?? null) === $target, 409, 'Invalid lifecycle transition.');
             $now = now('UTC')->format('Y-m-d H:i:s.u');
+            $missed = $cycle->state === 'scheduled' && $target === 'reviewing' && $now >= $cycle->ends_at;
+            abort_unless(($expected[$cycle->state] ?? null) === $target || $missed, 409, 'Invalid lifecycle transition.');
             if ($target === 'scheduled') {
                 $this->draft($cycle);
                 if ($now >= $cycle->ends_at || ! DB::table('evaluation_participants')->where('cycle_id', $id)->where('eligibility_state', 'eligible')->exists() || DB::table('evaluation_participants')->where('cycle_id', $id)->whereIn('eligibility_state', ['pending', 'unknown'])->exists()) {

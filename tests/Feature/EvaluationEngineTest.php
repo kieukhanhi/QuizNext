@@ -180,4 +180,20 @@ final class EvaluationEngineTest extends TestCase
         $this->app->detectEnvironment(fn () => 'production');
         $this->get('/evaluations')->assertNotFound();
     }
+
+    public function test_missed_scheduled_cycle_can_enter_review_after_deadline(): void
+    {
+        $this->travelTo(now('UTC')->setDate(2026, 12, 30)->setTime(0, 0));
+        $this->authenticateAs($this->admin());
+        $id = $this->createCycle();
+        $p = $this->enroll($id, $this->employee('SYN-MISSED'));
+        $this->decide($id, $p);
+        $url = '/evaluations/'.$id.'/transition';
+        $this->post($url, ['state' => 'scheduled', 'confirmed' => true])->assertSessionHasNoErrors();
+        $this->post($url, ['state' => 'reviewing', 'confirmed' => true])->assertStatus(409);
+        $this->travelTo(now('UTC')->setDate(2027, 2, 1)->setTime(0, 0));
+        $this->post($url, ['state' => 'active', 'confirmed' => true])->assertSessionHasErrors('state');
+        $this->post($url, ['state' => 'reviewing', 'confirmed' => true])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('evaluation_cycles', ['id' => $id, 'state' => 'reviewing']);
+    }
 }

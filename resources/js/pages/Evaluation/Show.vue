@@ -6,7 +6,8 @@ const props=defineProps<{cycle:Cycle;revision:number;config:Config;versions:{rev
 const draft=computed(()=>props.canManage&&props.cycle.state==='draft');
 const total=computed(()=>Object.values(props.counts).reduce((a,b)=>a+Number(b),0));
 const resolved=computed(()=>total.value-Number(props.counts.pending??0)-Number(props.counts.unknown??0));
-const next= computed(()=>({draft:'scheduled',scheduled:'active',active:'reviewing',reviewing:'completed',completed:'archived'} as Record<string,string>)[props.cycle.state]);
+const missed= computed(()=>props.cycle.state==='scheduled'&&Date.parse(props.cycle.ends_at.replace(' ','T')+'Z')<=Date.now());
+const next= computed(()=>missed.value?'reviewing':({draft:'scheduled',scheduled:'active',active:'reviewing',reviewing:'completed',completed:'archived'} as Record<string,string>)[props.cycle.state]);
 const keys=computed(()=>Object.keys(props.config.components) as ComponentKey[]);
 const base=computed(()=>'/evaluations/'+props.cycle.id);
 const edit=ref(false);const copy=ref(false);const confirm=ref(false);const search=ref(props.candidateSearch);
@@ -18,7 +19,7 @@ const removeOpen=ref(false);const removeForm=useForm({});
 function searchCandidates(){enroll.reset();router.get(base.value,{candidate:search.value},{preserveState:true,preserveScroll:true});}
 function add(){enroll.post(base.value+'/participants',{preserveScroll:true,onSuccess:()=>enroll.reset()});}
 function editPerson(p:Participant){person.value=p;decision.clearErrors();decision.eligibility_state=p.eligibility_state;decision.eligibility_reason=p.eligibility_reason??'';decision.component_exemptions={...p.component_exemptions};personOpen.value=true;}
-function savePerson(){if(!person.value)return;decision.patch(base.value+'/participants/'+person.value.id,{preserveScroll:true,onSuccess:()=>personOpen.value=false});}
+function savePerson(){if(!person.value)return;if(decision.eligibility_state!=='eligible')decision.component_exemptions={};decision.patch(base.value+'/participants/'+person.value.id,{preserveScroll:true,onSuccess:()=>personOpen.value=false});}
 function askRemove(p:Participant){person.value=p;removeOpen.value=true;}
 function remove(){if(!person.value)return;removeForm.delete(base.value+'/participants/'+person.value.id,{preserveScroll:true,onSuccess:()=>removeOpen.value=false});}
 function askTransition(){if(!next.value)return;transition.state=next.value;transition.confirmed=false;transition.clearErrors();confirm.value=true;}
