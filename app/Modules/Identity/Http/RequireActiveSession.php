@@ -13,18 +13,20 @@ use Symfony\Component\HttpFoundation\Response;
 
 final class RequireActiveSession
 {
-    public function handle(Request $request, Closure $next, EmployeeDirectory $directory, AccessControl $access): Response
+    public function __construct(private EmployeeDirectory $directory, private AccessControl $access) {}
+
+    public function handle(Request $request, Closure $next): Response
     {
         $user = $request->user();
         $now = time();
         $started = $request->session()->get('identity.started');
         $last = $request->session()->get('identity.last');
         $version = $request->session()->get('identity.version');
-        $idle = $user instanceof User && $access->global((int) $user->id, 'identity.manage') ? 1800 : 3600;
+        $idle = $user instanceof User && $this->access->global((int) $user->id, 'identity.manage') ? 1800 : 3600;
         if (! $user instanceof User || $user->state !== 'active' || $user->password_reset_required
             || $version !== (int) $user->auth_version || ! is_int($started) || ! is_int($last)
             || $now - $started >= 43200 || $now - $last >= $idle
-            || ($user->employee_id !== null && ! $directory->canAuthenticate((int) $user->employee_id))) {
+            || ($user->employee_id !== null && ! $this->directory->canAuthenticate((int) $user->employee_id))) {
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();
@@ -35,10 +37,10 @@ final class RequireActiveSession
         $actor = (int) $user->id;
         Inertia::share('identity', [
             'login' => $user->login,
-            'canRead' => $access->employeeIds($actor, 'organization.read') !== [],
-            'canManage' => $access->global($actor, 'organization.manage'),
-            'canIdentity' => $access->global($actor, 'identity.manage'),
-            'canProfile' => $user->employee_id !== null && $access->employeeIds($actor, 'profile.read') !== [],
+            'canRead' => $this->access->employeeIds($actor, 'organization.read') !== [],
+            'canManage' => $this->access->global($actor, 'organization.manage'),
+            'canIdentity' => $this->access->global($actor, 'identity.manage'),
+            'canProfile' => $user->employee_id !== null && $this->access->employeeIds($actor, 'profile.read') !== [],
         ]);
         $response = $next($request);
         $response->headers->set('Cache-Control', 'no-store, private');
