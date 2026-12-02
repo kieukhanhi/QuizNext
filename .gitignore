@@ -1,0 +1,44 @@
+# Local credentials, not examples
+.env
+.env.*
+!.env.example
+!.env.testing.example
+/auth.json
+/.npmrc
+*.pem
+*.key
+*.p12
+*.pfx
+# Build and local dependencies
+/vendor/
+/node_modules/
+/public/build/
+/public/hot
+/public/storage
+/storage/*.key
+/storage/logs/*
+/storage/app/private/
+/bootstrap/cache/*.php
+.phpunit.result.cache
+/.phpunit.cache/
+/playwright-report/
+/test-results/
+# Real data and exports (schema migrations are PHP)
+*.sql
+*.sql.gz
+*.dump
+*.bak
+*.sqlite
+*.sqlite3
+/backups/
+/dumps/
+/exports/
+/imports/
+/legacy-data/
+/uploads/
+*.log
+# Local tooling
+/.idea/
+/.vscode/
+.DS_Store
+Thumbs.db
