@@ -8,7 +8,7 @@ Kế hoạch 15 giai đoạn được chủ dự án xác nhận. Baseline kế 
 | 04 Database | Đã nghiệm thu và merge PR #4 |
 | 05 Core | CI cuối PASS; đã merge PR #5 |
 | 06 UI | CI PASS; đã merge PR #6 |
-| 07 Organization | Đang thực hiện |
+| 07 Organization | Source Organization/Identity đã bàn giao; CI và nghiệm thu còn chờ |
 | 08 Evaluation | Chưa bắt đầu |
 | 09 Quiz | Chưa bắt đầu |
 | 10 Assessment | Chưa bắt đầu |

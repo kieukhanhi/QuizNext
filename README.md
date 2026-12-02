@@ -1,11 +1,11 @@
 # QuizNext
-Hệ thống đánh giá năng lực và hiệu suất nhân viên. Bước 06: Design System & UI/UX — giao diện preview dữ liệu giả lập; chưa có xác thực hoặc nghiệp vụ thật.
+Hệ thống đánh giá năng lực và hiệu suất nhân viên. Bước 07: Organization & Identity — đăng nhập và quản lý nhân sự trên môi trường độc lập; chưa cho phép production.
 
 ## Local Windows (PowerShell)
 PHP 8.5 mục tiêu (Laravel 13 hỗ trợ PHP 8.3–8.5), Composer 2, Node >=22.12.0, npm, pdo_sqlite, mbstring, openssl, DOM/XML, fileinfo, curl, zip. Chỉ môi trường độc lập; không dùng .env hoặc credential production.
 
 ```powershell
-git clone -b feature/phase-06-ui https://github.com/kieukhanhi/QuizNext.git
+git clone -b feature/phase-07-organization https://github.com/kieukhanhi/QuizNext.git
 cd QuizNext
 composer install
 npm ci
@@ -13,6 +13,7 @@ Copy-Item .env.example .env
 php artisan key:generate
 if (-not (Test-Path database/database.sqlite)) { New-Item -ItemType File database/database.sqlite }
 php artisan migrate
+php artisan quiznext:bootstrap-admin
 npm run build
 php artisan serve --host=127.0.0.1 --port=8000
 ```
@@ -38,3 +39,6 @@ Lockfiles đã được tạo từ CI, kiểm tra checksum và lưu trong Git. D
 - /preview/employee/quiz — bài thi mẫu
 - /preview/components — design system
 Chỉ local/testing, không có dữ liệu thật. [Tài liệu Bước 06](docs/06-ui/DESIGN_SYSTEM.md).
+
+## Phase 07 nghiệp vụ
+Chỉ trên DB SQLite local mới, hoặc DB thử nghiệm riêng đã xác nhận. Không dùng dữ liệu thật. Bootstrap-admin chỉ chạy local/testing, khi users trống; nhập login chữ thường và passphrase >=15 ký tự, không có mật khẩu mặc định. Mở http://127.0.0.1:8000/login ; workspace tự hiển thị menu theo quyền. Tạo hồ sơ nhân viên, danh mục, tài khoản pending và grant. Recovery cần mail sandbox SMTP (không dùng mailer log hoặc mail thật); mặc định MAIL_MAILER=array không gửi email ra ngoài. Không production. [Implementation](docs/07-organization/IMPLEMENTATION.md).
