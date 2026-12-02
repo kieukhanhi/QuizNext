@@ -7,6 +7,6 @@
 | 2026-12-02 | Bước 03 | Chủ dự án nghiệm thu; PR #3 merged c26de3fdfef2a0452a89047783730b6bc787ff65 |
 | 2026-12-02 | Bước 04 | Chủ dự án nghiệm thu; PR #4 merged 93043467645a0e297c980b1d4231eb5e2555ac63 |
 | 2026-12-02 | Bước 05 | CI cuối PASS; yêu cầu bắt đầu Bước 06 được hiểu là đồng ý chuyển tiếp; PR #5 merged 4e9d3e77f83932068489461dd6b62b95cb72a6b6 |
-| 2026-12-02 | Bước 06 | Source UI preview đã bàn giao; chờ CI và nghiệm thu giao diện |
+| 2026-12-02 | Bước 06 | CI PASS; yêu cầu triển khai tiếp Bước 07 được hiểu là đồng ý chuyển tiếp; PR #6 merged 851e0fc2e4c96bf79ffbd5ef5e07ce73c8c28faf |
 
-Chủ dự án yêu cầu bắt đầu Bước 06 Design System & UI/UX. Không sửa Quiz, không tác động database production; chỉ demo dữ liệu giả lập và kiểm thử độc lập. Bước 07 chờ nghiệm thu.
+Chủ dự án yêu cầu triển khai Bước 07 Organization & Identity; không sửa Quiz, không dùng DB production. Bước 08 chờ nghiệm thu.
