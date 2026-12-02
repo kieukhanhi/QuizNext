@@ -28,3 +28,13 @@
 - S05: repo Quiz và QuizNext vẫn public tại lần kiểm tra; yêu cầu chủ repo xử lý riêng, chưa thực hiện rotation, thu hồi hoặc thay quyền riêng tư.
 
 - D04 (2026-12-02): Chủ dự án nghiệm thu Bước 02 và cho phép Bước 03 thiết kế kiến trúc Modular Monolith trên Laravel. Không triển khai nghiệp vụ, không sửa Quiz, không thay đổi database; chưa được sang bước 04. Nghiệm thu hồ sơ không tự đóng Q01–Q12 hoặc xác nhận mọi ngưỡng chính sách; S05 vẫn tồn đọng.
+
+## Bước 03 — đề xuất kiến trúc chờ nghiệm thu
+- A01: một Laravel modular monolith, một ứng dụng Vue/Inertia, DB mới dùng chung nhưng có owner từng nhóm bảng; không microservices, không frontend deployment riêng.
+- A02: module nội bộ qua contract/use case, DTO bất biến, event sau commit; không import Eloquent model/controller của module khác; enforce dependency tests.
+- A03: UI server routing Inertia, JSON same-origin cho thao tác tương tác; REST tích hợp /api/v1 chỉ khi được duyệt, không tạo HTTP giữa module.
+- A04: database queue/cache/session ban đầu nếu benchmark phù hợp, Redis khi tải yêu cầu; transactional outbox cho event quan trọng, worker at-least-once và consumer idempotent.
+- A05: Scoring chỉ tính điểm tổng hợp có version; Quiz sở hữu chấm kiến thức; Reporting đọc kết quả đã phát hành, không tính lại. Workflow điều phối nhưng module sở hữu chuyển trạng thái.
+- A06: Laravel 13/PHP 8.5 target, PHP 8.3–8.5 được framework hỗ trợ; Vue starter kit + Inertia 3; khóa phiên bản thực tế ở 05 sau test dependencies/host. MySQL 8.4 LTS dự kiến.
+- A07: Linux Nginx/PHP-FPM production, Windows local native hoặc WSL2; chưa chốt host/capacity, benchmark và SLA là đề xuất. Không tự tạo infra.
+- A08: mã ID, trạng thái enum, table/index, snapshot và outbox schema chốt bước 04; không tự chọn công thức A/B, role, exemption, retake hoặc lịch Passport; Q01–Q12 giữ nguyên.
