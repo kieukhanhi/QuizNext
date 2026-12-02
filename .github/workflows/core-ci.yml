@@ -1,0 +1,89 @@
+name: QuizNext Core CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [feature/phase-05-core]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci-disposable-root
+          MYSQL_DATABASE: quiznext_ci
+          MYSQL_USER: quiznext_ci
+          MYSQL_PASSWORD: ci-disposable-user
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: mbstring, dom, curl, pdo_sqlite, pdo_mysql, zip
+          coverage: none
+          tools: composer:v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install dependencies
+        run: |
+          composer install --no-interaction --prefer-dist
+          if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
+          cp .env.example .env
+          php artisan key:generate
+      - name: Preserve resolved dependency locks for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: candidate-lockfiles
+          path: |
+            composer.lock
+            package-lock.json
+          if-no-files-found: warn
+      - name: PHP syntax check
+        run: |
+          find app bootstrap config database routes tests -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Build and typecheck
+        run: |
+          npm run types:check
+          npm run build
+      - name: Isolated SQLite tests
+        run: php artisan test
+      - name: Isolated MySQL 8.4 tests
+        env:
+          QUIZNEXT_ALLOW_MYSQL_TESTS: '1'
+          DB_HOST: 127.0.0.1
+          DB_PORT: '3306'
+          DB_USERNAME: quiznext_ci
+          DB_PASSWORD: ci-disposable-user
+          DB_COLLATION: utf8mb4_0900_ai_ci
+        run: vendor/bin/phpunit --configuration phpunit.mysql.xml
+      - name: Browser smoke
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:browser
+      - name: Dependency audit
+        run: |
+          composer audit --no-interaction
+          npm audit --audit-level=high
+      - name: Coding and static checks
+        run: |
+          composer lint
+          composer types:check
+      - name: Require reviewed locks for acceptance
+        run: git ls-files --error-unmatch composer.lock package-lock.json
