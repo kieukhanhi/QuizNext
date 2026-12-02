@@ -1,0 +1,2 @@
+<script setup lang="ts">import {computed} from 'vue';const props=defineProps<{value:number;label:string}>();const pct=computed(()=>Math.max(0,Math.min(100,props.value)));</script>
+<template><div class="qn-progress" role="progressbar" :aria-label="label" :aria-valuenow="pct" aria-valuemin="0" aria-valuemax="100"><span :style="{width:pct+'%'}"/></div></template>

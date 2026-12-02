@@ -1,0 +1,8 @@
+<script setup lang="ts">
+import { computed } from 'vue';
+const props=withDefaults(defineProps<{name:string;size?:number}>(),{size:20});
+const paths:Record<string,string>={
+dashboard:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',users:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M17 5a4 4 0 0 1 0 8 M22 21v-2a4 4 0 0 0-3-4',calendar:'M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18',book:'M4 4h7v16H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2 M13 4h7a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-7',check:'M5 12l4 4L19 6',clipboard:'M9 4H5v17h14V4h-4 M8 3h8v4H8z M8 12h8 M8 16h6',chart:'M3 3v18h18 M8 16v-5 M13 16V6 M18 16v-8',shield:'M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11 M8 12l3 3 5-6',bell:'M18 8a6 6 0 0 0-12 0c0 7-3 8-3 9h18c0-1-3-2-3-9 M10 21h4',settings:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M12 2v3 M12 19v3 M2 12h3 M19 12h3 M5 5l2 2 M17 17l2 2 M5 19l2-2 M17 7l2-2',menu:'M3 6h18 M3 12h18 M3 18h18',close:'M6 6l12 12 M18 6L6 18',plus:'M12 5v14 M5 12h14',search:'M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16 M16 16l5 5',arrow:'M5 12h14 M13 6l6 6-6 6',clock:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20 M12 6v6l4 2',alert:'M12 3L2 21h20L12 3 M12 9v5 M12 17v.1',info:'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20 M12 11v6 M12 7v.1',layers:'M12 3 2 8l10 5 10-5-10-5 M2 12l10 5 10-5 M2 16l10 5 10-5',home:'M3 10l9-7 9 7v11H3z M9 21v-7h6v7'};
+const path=computed(()=>paths[props.name]??paths.info);
+</script>
+<template><svg :width="size" :height="size" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0"><path :d="path"/></svg></template>
