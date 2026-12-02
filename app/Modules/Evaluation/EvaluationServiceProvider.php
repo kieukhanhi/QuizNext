@@ -8,5 +8,8 @@ use Illuminate\Support\ServiceProvider;
 
 final class EvaluationServiceProvider extends ServiceProvider
 {
-    // Business implementation is deferred to its approved phase.
+    public function register(): void
+    {
+        $this->app->bind(EvaluationContext::class, DatabaseEvaluationContext::class);
+    }
 }
