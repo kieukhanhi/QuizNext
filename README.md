@@ -1,5 +1,5 @@
 # QuizNext
-Hệ thống đánh giá năng lực và hiệu suất nhân viên. Bước 05: Laravel Core Framework — source ban đầu, kiểm thử runtime và lockfiles còn chờ. Chưa có login, nghiệp vụ hoặc giao diện chính thức.
+Hệ thống đánh giá năng lực và hiệu suất nhân viên. Bước 05: Laravel Core Framework — source và lockfiles đã có; kiểm thử CI cuối còn chờ. Chưa có login, nghiệp vụ hoặc giao diện chính thức.
 
 ## Local Windows (PowerShell)
 PHP 8.5 mục tiêu (Laravel 13 hỗ trợ PHP 8.3–8.5), Composer 2, Node >=22.12.0, npm, pdo_sqlite, mbstring, openssl, DOM/XML, fileinfo, curl, zip. Chỉ môi trường độc lập; không dùng .env hoặc credential production.
@@ -8,7 +8,7 @@ PHP 8.5 mục tiêu (Laravel 13 hỗ trợ PHP 8.3–8.5), Composer 2, Node >=22
 git clone -b feature/phase-05-core https://github.com/kieukhanhi/QuizNext.git
 cd QuizNext
 composer install
-npm install
+npm ci
 Copy-Item .env.example .env
 php artisan key:generate
 if (-not (Test-Path database/database.sqlite)) { New-Item -ItemType File database/database.sqlite }
@@ -27,4 +27,4 @@ npx playwright install chromium
 npm run test:browser
 ```
 Dừng artisan serve trước Browser Test. PHPUnit mặc định ép SQLite :memory:, guard bổ sung; MySQL CI riêng. Không có tài khoản mặc định, không seed dữ liệu thật.
-Lockfiles chưa có do sandbox thiếu Composer/network; install lần đầu tạo lockfiles, review và commit trước nghiệm thu, sau đó dùng composer install/npm ci. Xem [hướng dẫn](docs/05-core/LOCAL_SETUP.md), [báo cáo test](docs/05-core/TEST_REPORT.md), [kế hoạch](docs/PROJECT_PLAN.md), [tiến độ](docs/PROJECT_STATUS.md), [database](docs/04-database/DATABASE_DESIGN.md).
+Lockfiles đã được tạo từ CI, kiểm tra checksum và lưu trong Git. Dùng composer install/npm ci. Xem [hướng dẫn](docs/05-core/LOCAL_SETUP.md), [báo cáo test](docs/05-core/TEST_REPORT.md), [kế hoạch](docs/PROJECT_PLAN.md), [tiến độ](docs/PROJECT_STATUS.md), [database](docs/04-database/DATABASE_DESIGN.md).

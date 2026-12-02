@@ -6,6 +6,6 @@
 | 2026-12-02 | Bước 02 | Chủ dự án nghiệm thu; PR #2 merged c39ec3599e6ec68de01ae3f340e310f80b50af1e |
 | 2026-12-02 | Bước 03 | Chủ dự án nghiệm thu; PR #3 merged c26de3fdfef2a0452a89047783730b6bc787ff65 |
 | 2026-12-02 | Bước 04 | Chủ dự án nghiệm thu; PR #4 merged 93043467645a0e297c980b1d4231eb5e2555ac63 |
-| 2026-12-02 | Bước 05 | Đã bàn giao source nền tảng; kiểm thử runtime/lockfiles còn chờ; chưa nghiệm thu |
+| 2026-12-02 | Bước 05 | Đã bàn giao source và lockfiles; chờ CI cuối và nghiệm thu |
 
 Chủ dự án cho phép Bước 05 Laravel Core Framework, chỉ kiểm thử môi trường độc lập, không sửa Quiz hay database production. Bước 06 trở đi chưa được phép; PR chỉ merge sau nghiệm thu.
