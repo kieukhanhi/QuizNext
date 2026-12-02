@@ -1,10 +1,10 @@
 # Tiến độ — 2026-12-02
-Kế hoạch 15 giai đoạn được chủ dự án xác nhận. Baseline kế hoạch ở main; Bước 01 đã merge vào develop theo PR #1.
+Kế hoạch 15 giai đoạn được chủ dự án xác nhận. Baseline kế hoạch ở main; Bước 01–02 đã merge vào develop theo PR #1–2.
 | Bước | Trạng thái |
 |---|---|
 | 01 Business Analysis | Đã nghiệm thu và merge PR #1 |
-| 02 Security | Hồ sơ rà soát và thiết kế đã lập; chờ nghiệm thu |
-| 03 Architecture | Chưa bắt đầu |
+| 02 Security | Đã nghiệm thu và merge PR #2 |
+| 03 Architecture | Đang thực hiện |
 | 04 Database | Chưa bắt đầu |
 | 05 Core | Chưa bắt đầu |
 | 06 UI | Chưa bắt đầu |
@@ -17,4 +17,4 @@ Kế hoạch 15 giai đoạn được chủ dự án xác nhận. Baseline kế 
 | 13 Reporting | Chưa bắt đầu |
 | 14 Migration/Testing | Chưa bắt đầu |
 | 15 Deployment | Chưa bắt đầu |
-Đã nghiệm thu 1/15. Không tự chuyển bước. Chưa chạy hệ thống, chưa kiểm tra dữ liệu production, chưa sửa source Quiz hay database.
+Đã nghiệm thu 2/15. Không tự chuyển bước. Chưa chạy hệ thống, chưa kiểm tra dữ liệu production, chưa sửa source Quiz hay database.

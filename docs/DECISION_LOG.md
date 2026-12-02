@@ -20,9 +20,11 @@
 
 - D03 (2026-12-02): Chủ dự án nghiệm thu Bước 01, cho phép Bước 02 Security; không sửa repo Quiz, không thay đổi database. Các Q01–Q12 vẫn mở nếu chưa có quyết định riêng.
 
-## Bước 02 — đề xuất chưa nghiệm thu
+## Bước 02 — baseline thiết kế đã nghiệm thu (tham số cụ thể và vận hành vẫn cần xác nhận)
 - S01: ưu tiên reset bắt buộc cho tài khoản legacy vì dữ liệu/khóa cũ có nguy cơ lộ; chỉ chuyển hash khi có đánh giá rủi ro và duyệt ngoại lệ.
 - S02: auth session same-origin, CSRF, MFA bắt buộc cho quyền đặc biệt (đề xuất); chính sách cụ thể trong AUTHENTICATION_POLICY.
 - S03: deny-by-default, action + resource scope; không dùng title làm authorization; ma trận nghiệp vụ chốt ở bước 07.
 - S04: private storage, dữ liệu tổng hợp cho test, audit có kiểm soát truy cập và retention; giá trị retention chốt cùng chủ dữ liệu.
 - S05: repo Quiz và QuizNext vẫn public tại lần kiểm tra; yêu cầu chủ repo xử lý riêng, chưa thực hiện rotation, thu hồi hoặc thay quyền riêng tư.
+
+- D04 (2026-12-02): Chủ dự án nghiệm thu Bước 02 và cho phép Bước 03 thiết kế kiến trúc Modular Monolith trên Laravel. Không triển khai nghiệp vụ, không sửa Quiz, không thay đổi database; chưa được sang bước 04. Nghiệm thu hồ sơ không tự đóng Q01–Q12 hoặc xác nhận mọi ngưỡng chính sách; S05 vẫn tồn đọng.
