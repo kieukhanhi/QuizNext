@@ -7,10 +7,10 @@ use Illuminate\Support\Facades\DB;
 final class RoleCatalog
 {
     public const ROLES = [
-        'system_admin' => ['identity.manage', 'organization.read', 'organization.manage', 'organization.export', 'organization.import', 'profile.read'],
-        'hr' => ['organization.read', 'organization.manage', 'organization.export', 'organization.import', 'profile.read'],
-        'manager' => ['organization.read', 'profile.read'],
-        'employee' => ['profile.read'],
+        'system_admin' => ['identity.manage', 'organization.read', 'organization.manage', 'organization.export', 'organization.import', 'profile.read', 'evaluation.read', 'evaluation.manage'],
+        'hr' => ['organization.read', 'organization.manage', 'organization.export', 'organization.import', 'profile.read', 'evaluation.read', 'evaluation.manage'],
+        'manager' => ['organization.read', 'profile.read', 'evaluation.read'],
+        'employee' => ['profile.read', 'evaluation.read'],
     ];
 
     public function install(): void
