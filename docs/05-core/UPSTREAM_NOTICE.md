@@ -1,0 +1,2 @@
+# Upstream attribution
+Laravel Vue starter kit (laravel/vue-starter-kit, c292d27f62be5f8c2a8c25cc697fc64a97bccf89) declares MIT license in composer.json. Core entrypoints, framework configs, cache/jobs migrations and editor/git config adapted from it; see https://github.com/laravel/vue-starter-kit and https://github.com/laravel/framework. QuizNext module providers, preview, contracts, tests and event migrations are project additions. No source or data copied from Quiz legacy into runtime.

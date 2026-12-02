@@ -42,3 +42,8 @@
 /.vscode/
 .DS_Store
 Thumbs.db
+
+# Runtime placeholders
+!/storage/logs/.gitignore
+/bootstrap/ssr/
+/database/*.sqlite*

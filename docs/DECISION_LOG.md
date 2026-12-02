@@ -50,3 +50,10 @@
 - B06: Q01–Q12 vẫn mở; production DDL và reconciliation chưa xác minh; không chạy migration.
 
 - D06 (2026-12-02): nghiệm thu Bước 04, cho phép khởi tạo Laravel Core tại QuizNext; không sửa Quiz, không tác động DB production, chỉ test độc lập. Q01–Q12 vẫn mở. Bước 06 chờ nghiệm thu.
+
+## Bước 05 — quyết định triển khai cần xác nhận
+- C01: scaffold tối giản theo Laravel/Vue conventions, không cài full starter auth để tránh self-registration/schema users trái thiết kế; Identity ở 07.
+- C02: Laravel 13 + Inertia 3 + Vue 3 + Vite 8 + Tailwind 4; lockfiles pending vì sandbox thiếu Composer/network.
+- C03: SQLite local/memory, MySQL 8.4 disposable CI, migration 7 bảng framework + 3 bảng platform (audit/outbox/dedupe); 66 bảng ứng dụng còn lại theo module sau. Không kết nối production.
+- C04: trang preview kỹ thuật không phải UI 06; auth và API nghiệp vụ chưa mở; không tài khoản mặc định.
+- C05: test, dependency audit, lockfiles và MySQL DDL còn chờ bằng chứng; không coi đạt.
