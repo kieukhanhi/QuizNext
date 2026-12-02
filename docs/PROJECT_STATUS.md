@@ -6,7 +6,7 @@ Kế hoạch 15 giai đoạn được chủ dự án xác nhận. Baseline kế 
 | 02 Security | Đã nghiệm thu và merge PR #2 |
 | 03 Architecture | Đã nghiệm thu và merge PR #3 |
 | 04 Database | Đã nghiệm thu và merge PR #4 |
-| 05 Core | Đang thực hiện |
+| 05 Core | Source và lockfiles đã bàn giao; CI lần đầu runtime đạt, Pint đã sửa; chờ CI cuối và nghiệm thu |
 | 06 UI | Chưa bắt đầu |
 | 07 Organization | Chưa bắt đầu |
 | 08 Evaluation | Chưa bắt đầu |
