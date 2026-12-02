@@ -57,3 +57,5 @@
 - C03: SQLite local/memory, MySQL 8.4 disposable CI, migration 7 bảng framework + 3 bảng platform (audit/outbox/dedupe); 66 bảng ứng dụng còn lại theo module sau. Không kết nối production.
 - C04: trang preview kỹ thuật không phải UI 06; auth và API nghiệp vụ chưa mở; không tài khoản mặc định.
 - C05: CI ban đầu đạt runtime/build/audit/MySQL foundation; Pint đã sửa, lockfiles đã commit; chờ kết quả CI cuối.
+
+- D07 (2026-12-02): CI cuối Bước 05 PASS; chủ dự án yêu cầu bắt đầu Bước 06, được hiểu là đồng ý chuyển tiếp. Merge PR #5; chỉ xây dựng UI demo, chưa xác thực hay nghiệp vụ. Bước 07 chưa được phép.
