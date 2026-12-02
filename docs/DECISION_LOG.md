@@ -29,7 +29,7 @@
 
 - D04 (2026-12-02): Chủ dự án nghiệm thu Bước 02 và cho phép Bước 03 thiết kế kiến trúc Modular Monolith trên Laravel. Không triển khai nghiệp vụ, không sửa Quiz, không thay đổi database; chưa được sang bước 04. Nghiệm thu hồ sơ không tự đóng Q01–Q12 hoặc xác nhận mọi ngưỡng chính sách; S05 vẫn tồn đọng.
 
-## Bước 03 — đề xuất kiến trúc chờ nghiệm thu
+## Bước 03 — baseline kiến trúc đã nghiệm thu (các tham số và nghiệp vụ mở vẫn cần xác nhận)
 - A01: một Laravel modular monolith, một ứng dụng Vue/Inertia, DB mới dùng chung nhưng có owner từng nhóm bảng; không microservices, không frontend deployment riêng.
 - A02: module nội bộ qua contract/use case, DTO bất biến, event sau commit; không import Eloquent model/controller của module khác; enforce dependency tests.
 - A03: UI server routing Inertia, JSON same-origin cho thao tác tương tác; REST tích hợp /api/v1 chỉ khi được duyệt, không tạo HTTP giữa module.
@@ -38,3 +38,5 @@
 - A06: Laravel 13/PHP 8.5 target, PHP 8.3–8.5 được framework hỗ trợ; Vue starter kit + Inertia 3; khóa phiên bản thực tế ở 05 sau test dependencies/host. MySQL 8.4 LTS dự kiến.
 - A07: Linux Nginx/PHP-FPM production, Windows local native hoặc WSL2; chưa chốt host/capacity, benchmark và SLA là đề xuất. Không tự tạo infra.
 - A08: mã ID, trạng thái enum, table/index, snapshot và outbox schema chốt bước 04; không tự chọn công thức A/B, role, exemption, retake hoặc lịch Passport; Q01–Q12 giữ nguyên.
+
+- D05 (2026-12-02): Chủ dự án nghiệm thu Bước 03, cho phép thiết kế ERD, data dictionary, constraints và mapping 17 bảng legacy ở Bước 04. Không chạy migration, không sửa repo Quiz hay database. Q01–Q12 chưa tự đóng; bước 05 chờ nghiệm thu.
