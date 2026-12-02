@@ -1,21 +1,35 @@
 <?php
 
+use App\Modules\Assessment\AssessmentServiceProvider;
+use App\Modules\Evaluation\EvaluationServiceProvider;
+use App\Modules\Identity\IdentityServiceProvider;
+use App\Modules\Notification\NotificationServiceProvider;
+use App\Modules\Organization\OrganizationServiceProvider;
+use App\Modules\Passport\PassportServiceProvider;
+use App\Modules\Performance\PerformanceServiceProvider;
+use App\Modules\QuestionBank\QuestionBankServiceProvider;
+use App\Modules\Quiz\QuizServiceProvider;
+use App\Modules\Reporting\ReportingServiceProvider;
+use App\Modules\Scoring\ScoringServiceProvider;
+use App\Modules\Support\SupportServiceProvider;
+use App\Modules\Workflow\WorkflowServiceProvider;
+
 return [
     'phase' => '05-core',
     'business_timezone' => env('QUIZNEXT_BUSINESS_TIMEZONE', 'Asia/Ho_Chi_Minh'),
     'providers' => [
-        App\Modules\Identity\IdentityServiceProvider::class,
-        App\Modules\Organization\OrganizationServiceProvider::class,
-        App\Modules\Evaluation\EvaluationServiceProvider::class,
-        App\Modules\QuestionBank\QuestionBankServiceProvider::class,
-        App\Modules\Quiz\QuizServiceProvider::class,
-        App\Modules\Assessment\AssessmentServiceProvider::class,
-        App\Modules\Performance\PerformanceServiceProvider::class,
-        App\Modules\Scoring\ScoringServiceProvider::class,
-        App\Modules\Workflow\WorkflowServiceProvider::class,
-        App\Modules\Passport\PassportServiceProvider::class,
-        App\Modules\Notification\NotificationServiceProvider::class,
-        App\Modules\Support\SupportServiceProvider::class,
-        App\Modules\Reporting\ReportingServiceProvider::class,
+        IdentityServiceProvider::class,
+        OrganizationServiceProvider::class,
+        EvaluationServiceProvider::class,
+        QuestionBankServiceProvider::class,
+        QuizServiceProvider::class,
+        AssessmentServiceProvider::class,
+        PerformanceServiceProvider::class,
+        ScoringServiceProvider::class,
+        WorkflowServiceProvider::class,
+        PassportServiceProvider::class,
+        NotificationServiceProvider::class,
+        SupportServiceProvider::class,
+        ReportingServiceProvider::class,
     ],
 ];

@@ -1,0 +1,35 @@
+name: Phase 05 one-time reviewed lockfile import
+on:
+  push:
+    branches: [feature/phase-05-core]
+    paths:
+      - '.github/workflows/phase05-lock-import.yml'
+permissions:
+  contents: write
+  actions: read
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/phase-05-core
+      - name: Download exact reviewed artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          gh api repos/kieukhanhi/QuizNext/actions/artifacts/15590809738/zip > "$RUNNER_TEMP/phase05-locks.zip"
+          unzip -p "$RUNNER_TEMP/phase05-locks.zip" composer.lock > composer.lock
+          unzip -p "$RUNNER_TEMP/phase05-locks.zip" package-lock.json > package-lock.json
+          printf '%s\n' '41f186f8b95ef36402a90f69975f71dd5e21d5c01928965a959326f52fedf8ee  composer.lock' 'a4cee69d47b686a00495025c32b6d3214e635c406be561296cbc416c1cceb093  package-lock.json' | sha256sum --check
+          python -m json.tool composer.lock >/dev/null
+          python -m json.tool package-lock.json >/dev/null
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- composer.lock package-lock.json
+          test "$(git diff --cached --name-only | paste -sd ' ' -)" = "composer.lock package-lock.json"
+          git commit -m 'build(phase-05): pin reviewed CI-resolved dependency locks'
+          git push origin HEAD:refs/heads/feature/phase-05-core
