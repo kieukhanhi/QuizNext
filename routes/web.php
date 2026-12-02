@@ -91,3 +91,5 @@ Route::prefix('preview')->group(function () {
         ]);
     })->whereIn('portal', ['admin', 'employee']);
 });
+
+require __DIR__.'/identity.php';
