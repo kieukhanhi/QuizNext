@@ -1,0 +1,96 @@
+import { test, expect } from '@playwright/test';
+import { mkdir } from 'node:fs/promises';
+
+const screenshots = 'test-results/ui-preview';
+test.beforeEach(async () => { await mkdir(screenshots, { recursive: true }); });
+
+test('preview directory and login are explicitly non-authenticating', async ({ page }) => {
+    await page.goto('/preview');
+    await expect(page.getByRole('heading', { name: 'Không gian xem thử giao diện' })).toBeVisible();
+    await page.getByRole('link', { name: /Login/ }).click();
+    await expect(page.getByLabel('Tên đăng nhập')).not.toBeEditable();
+    await page.getByRole('button', { name: 'Hiện', exact: true }).click();
+    await expect(page.getByLabel('Mật khẩu mẫu')).toHaveAttribute('type', 'text');
+    await page.getByRole('button', { name: 'Đăng nhập mẫu' }).click();
+    await expect(page.getByRole('status')).toContainText('Bước 07');
+    await page.screenshot({ path: screenshots + '/01-login.png', fullPage: true });
+});
+test('admin dashboard changes synthetic cycle and links to employees', async ({ page }) => {
+    await page.goto('/preview/admin');
+    await expect(page.getByRole('heading', { name: 'Tổng quan đánh giá' })).toBeVisible();
+    await expect(page.getByText('240', { exact: true })).toBeVisible();
+    await page.getByLabel('Kỳ mẫu').selectOption('1');
+    await expect(page.getByText('200', { exact: true })).toBeVisible();
+    await page.getByLabel('Kỳ mẫu').selectOption('2');
+    await page.screenshot({ path: screenshots + '/02-admin-dashboard.png', fullPage: true });
+    await page.getByRole('link', { name: 'Danh sách nhân viên' }).click();
+    await expect(page.getByRole('heading', { name: 'Danh sách nhân viên' })).toBeVisible();
+});
+test('grid filters, pages, sorts and edits a local mock row', async ({ page }) => {
+    await page.goto('/preview/admin/employees');
+    await expect(page.getByText('12 bản ghi · Trang 1 / 3')).toBeVisible();
+    await page.getByRole('button', { name: 'Sau', exact: true }).click();
+    await expect(page.getByText('12 bản ghi · Trang 2 / 3')).toBeVisible();
+    await page.getByRole('button', { name: 'Mã nhân viên', exact: false }).click();
+    await expect(page.getByText('12 bản ghi · Trang 1 / 3')).toBeVisible();
+    await page.getByLabel('Tìm kiếm').fill('DEMO-002');
+    await expect(page.getByText('1 bản ghi · Trang 1 / 1')).toBeVisible();
+    await page.getByRole('button', { name: 'Chỉnh sửa DEMO-002' }).click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.getByLabel('Tên mẫu *').fill('Tên chỉnh sửa mẫu');
+    await page.screenshot({ path: screenshots + '/04-employee-drawer.png', fullPage: true });
+    await page.getByRole('button', { name: 'Lưu mẫu' }).click();
+    await expect(page.getByText('Tên chỉnh sửa mẫu', { exact: true })).toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: 'Không lưu database' })).toBeVisible();
+    await page.getByRole('button', { name: 'Đóng thông báo' }).click();
+    await page.getByLabel('Tìm kiếm').fill('NO-MATCH');
+    await expect(page.getByText('Không có dữ liệu', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Xóa bộ lọc' }).click();
+    await page.screenshot({ path: screenshots + '/03-employee-grid.png', fullPage: true });
+    await page.reload();
+    await expect(page.getByText('Tên chỉnh sửa mẫu', { exact: true })).toHaveCount(0);
+});
+test('employee preview and sample quiz navigate without scoring', async ({ page }) => {
+    await page.goto('/preview/employee');
+    await page.screenshot({ path: screenshots + '/05-employee-home.png', fullPage: true });
+    await page.getByRole('link', { name: 'Xem bài thi mẫu' }).click();
+    await page.getByRole('radio', { name: 'Dữ liệu giả lập', exact: true }).check();
+    await page.getByRole('button', { name: 'Câu tiếp theo' }).click();
+    await expect(page.getByText('Câu 2 / 3')).toBeVisible();
+    await page.getByRole('button', { name: 'Đến câu 1' }).click();
+    await expect(page.getByRole('radio', { name: 'Dữ liệu giả lập', exact: true })).toBeChecked();
+    await page.screenshot({ path: screenshots + '/06-quiz-preview.png', fullPage: true });
+    await page.getByRole('button', { name: 'Kết thúc mẫu', exact: true }).click();
+    await page.getByRole('button', { name: 'Xác nhận kết thúc' }).click();
+    await expect(page.getByText('Đã kết thúc bản xem thử')).toBeVisible();
+});
+test('components support dialog escape, validation, state and toast', async ({ page }) => {
+    await page.goto('/preview/components');
+    const button = page.getByRole('button', { name: 'Mở modal' });
+    await button.click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).not.toBeVisible();
+    await expect(button).toBeFocused();
+    await page.getByRole('button', { name: 'Kiểm tra form' }).click();
+    await expect(page.getByText('Vui lòng nhập nội dung mẫu.')).toBeVisible();
+    await page.getByLabel('Nội dung mẫu *').fill('Ví dụ');
+    await page.getByRole('button', { name: 'Kiểm tra form' }).click();
+    await expect(page.getByText('Form mẫu hợp lệ.')).toBeVisible();
+    await page.getByRole('button', { name: 'error', exact: true }).click();
+    await expect(page.getByRole('alert')).toContainText('Không thể tải dữ liệu');
+    await page.getByRole('button', { name: 'Thử lại' }).click();
+    await expect(page.getByText('Không có dữ liệu', { exact: true })).toBeVisible();
+    await page.screenshot({ path: screenshots + '/07-design-system.png', fullPage: true });
+});
+test('mobile navigation opens, closes and prevents page overflow', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/preview/admin');
+    await page.getByRole('button', { name: 'Mở menu' }).click();
+    await expect(page.getByRole('navigation', { name: 'Menu quản trị' })).toBeVisible();
+    await page.getByRole('navigation', { name: 'Menu quản trị' }).getByRole('link', { name: 'Dữ liệu gốc & Nhân sự' }).click();
+    await expect(page.getByRole('heading', { name: 'Danh sách nhân viên' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Mở menu' })).toHaveAttribute('aria-expanded', 'false');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+    await page.screenshot({ path: screenshots + '/08-mobile-grid.png', fullPage: true });
+});

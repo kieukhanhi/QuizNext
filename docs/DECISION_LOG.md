@@ -59,3 +59,9 @@
 - C05: CI ban đầu đạt runtime/build/audit/MySQL foundation; Pint đã sửa, lockfiles đã commit; chờ kết quả CI cuối.
 
 - D07 (2026-12-02): CI cuối Bước 05 PASS; chủ dự án yêu cầu bắt đầu Bước 06, được hiểu là đồng ý chuyển tiếp. Merge PR #5; chỉ xây dựng UI demo, chưa xác thực hay nghiệp vụ. Bước 07 chưa được phép.
+
+## Bước 06 — đề xuất chờ nghiệm thu
+- UI01: Modern Enterprise, light theme, navy sidebar, blue primary, Vietnamese default. Brand mark Q là placeholder, chưa phải logo chính thức.
+- UI02: một PortalLayout cấu hình admin/employee, AuthLayout riêng, component CSS tokens/Tailwind; không thêm dependency mới. DataGrid client-side chỉ demo, server pagination/filter/sort theo API contract khi triển khai nghiệp vụ.
+- UI03: preview route chỉ local/testing; login readonly mẫu, không lưu credentials; quiz không chấm/đếm giờ thật; form dữ liệu giả lập chỉ memory; menu module tương lai có placeholder.
+- UI04: WCAG 2.2 AA là mục tiêu; native dialog, keyboard, focus, labels, responsive và reduced motion. Chưa chứng nhận accessibility toàn diện.

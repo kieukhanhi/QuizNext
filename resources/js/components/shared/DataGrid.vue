@@ -1,0 +1,11 @@
+<script setup lang="ts" generic="T extends Record<string, unknown>">
+import {computed,ref,watch} from 'vue';import QButton from './QButton.vue';import StatePanel from './StatePanel.vue';
+const props=defineProps<{rows:T[];columns:{key:string;label:string;sortable?:boolean}[];rowKey:string;pageSize?:number;label:string}>();
+const page=ref(1);const sort=ref('');const asc=ref(true);const size=computed(()=>props.pageSize??5);
+const sorted=computed(()=>sort.value?[...props.rows].sort((a,b)=>String(a[sort.value]??'').localeCompare(String(b[sort.value]??''),'vi',{numeric:true})*(asc.value?1:-1)):props.rows);
+const totalPages=computed(()=>Math.max(1,Math.ceil(sorted.value.length/size.value)));
+const shown=computed(()=>sorted.value.slice((page.value-1)*size.value,page.value*size.value));
+watch(()=>props.rows,()=>{page.value=1;});watch(totalPages,(n)=>{page.value=Math.min(page.value,n);});
+function toggle(key:string){if(sort.value===key)asc.value=!asc.value;else{sort.value=key;asc.value=true;}page.value=1;}
+</script>
+<template><div><div v-if="rows.length" class="qn-table-scroll" tabindex="0" :aria-label="label"><table class="qn-table"><thead><tr><th v-for="col in columns" :key="col.key" scope="col" :aria-sort="sort===col.key?(asc?'ascending':'descending'):undefined"><button v-if="col.sortable" class="inline-flex items-center gap-2" type="button" @click="toggle(col.key)">{{col.label}} <span aria-hidden="true">{{sort===col.key?(asc?'↑':'↓'):'↕'}}</span></button><span v-else>{{col.label}}</span></th><th v-if="$slots.actions" scope="col">Thao tác</th></tr></thead><tbody><tr v-for="row in shown" :key="String(row[rowKey])"><td v-for="col in columns" :key="col.key"><slot :name="'cell-'+col.key" :row="row">{{row[col.key]}}</slot></td><td v-if="$slots.actions"><slot name="actions" :row="row"/></td></tr></tbody></table></div><StatePanel v-else kind="empty"/><div class="qn-between border-t border-slate-200 pt-4 mt-2"><span class="qn-muted" aria-live="polite">{{rows.length}} bản ghi · Trang {{page}} / {{totalPages}}</span><div class="qn-row"><QButton variant="secondary" :disabled="page<=1" @click="page--">Trước</QButton><QButton variant="secondary" :disabled="page>=totalPages" @click="page++">Sau</QButton></div></div></div></template>

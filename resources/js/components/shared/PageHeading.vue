@@ -1,0 +1,2 @@
+<script setup lang="ts">defineProps<{title:string;subtitle:string;eyebrow?:string}>();</script>
+<template><div class="qn-page-head"><div><p v-if="eyebrow" class="qn-kicker">{{eyebrow}}</p><h1 class="qn-h1">{{title}}</h1><p class="qn-muted">{{subtitle}}</p></div><div class="qn-row"><slot/></div></div></template>

@@ -1,0 +1,5 @@
+<script setup lang="ts">
+import {Head,Link} from '@inertiajs/vue3';import PortalLayout from '../../layouts/PortalLayout.vue';import PageHeading from '../../components/shared/PageHeading.vue';import Icon from '../../components/shared/Icon.vue';
+defineProps<{portal:'admin'|'employee';title:string;phase:number}>();
+</script>
+<template><Head :title="title"/><PortalLayout :portal="portal" :title="title"><PageHeading :title="title" subtitle="Vị trí menu theo kiến trúc đã nghiệm thu." eyebrow="Module Preview"/><div class="qn-card qn-empty"><span class="qn-state-icon"><Icon name="layers"/></span><h2 class="qn-h2">Nghiệp vụ sẽ được triển khai tại Bước {{String(phase).padStart(2,'0')}}</h2><p class="qn-muted mt-3">Chưa tải dữ liệu hoặc cho phép thao tác nghiệp vụ tại bước giao diện.</p><Link :href="portal==='admin'?'/preview/admin':'/preview/employee'" class="qn-button secondary mt-5">Về tổng quan</Link></div></PortalLayout></template>
