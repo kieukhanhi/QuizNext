@@ -146,4 +146,17 @@ final class OrganizationIdentityTest extends TestCase
         $this->assertDatabaseMissing('password_reset_tokens', ['email' => $user->email]);
         $this->post('/reset-password', $payload)->assertSessionHasErrors('email');
     }
+
+    public function test_account_disable_enable_and_audit(): void
+    {
+        $admin = $this->admin();
+        $user = $this->account($this->employee('SYN-STATE'), 'test-state');
+        $this->authenticateAs($admin);
+        $this->post('/admin/accounts/'.$user->id.'/disable', ['current_password' => self::PASSWORD])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('users', ['id' => $user->id, 'state' => 'disabled']);
+        $this->post('/admin/accounts/'.$user->id.'/enable', ['current_password' => self::PASSWORD])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('users', ['id' => $user->id, 'state' => 'pending', 'password' => null]);
+        $this->withoutVite()->get('/admin/audit')->assertOk()->assertInertia(fn ($page) => $page->component('Admin/AuditHistory'));
+        $this->assertDatabaseHas('audit_logs', ['action' => 'identity.enable_pending', 'resource_id' => (string) $user->id]);
+    }
 }

@@ -97,4 +97,24 @@ final class AccountController
 
         return back()->with('status', 'Đã khóa tài khoản.');
     }
+
+    public function enable(Request $request, int $user, AccessControl $access, AuditWriter $audit): RedirectResponse
+    {
+        $actor = $this->authorizeRequest($request, $access, true);
+        abort_if($actor === $user, 403);
+        DB::transaction(function () use ($actor, $user, $audit): void {
+            DB::table('users')->orderBy('id')->lockForUpdate()->get(['id']);
+            abort_unless(app(AccessControl::class)->global($actor, 'identity.manage'), 403);
+            $target = DB::table('users')->where('id', $user)->first();
+            abort_if($target === null, 404);
+            if ($target->state !== 'disabled' || $target->email === null || $target->email_verified_at === null) {
+                throw ValidationException::withMessages(['current_password' => 'Chỉ mở khóa tài khoản đã xác minh email và đang bị khóa.']);
+            }
+            DB::table('users')->where('id', $user)->update(['state' => 'pending', 'password' => null, 'password_reset_required' => true, 'auth_version' => (int) $target->auth_version + 1, 'updated_at' => now('UTC')]);
+            DB::table('password_reset_tokens')->where('email', $target->email)->delete();
+            $audit->record($actor, 'identity.enable_pending', 'user', (string) $user);
+        });
+
+        return back()->with('status', 'Tài khoản đã chuyển sang chờ đặt mật khẩu mới.');
+    }
 }

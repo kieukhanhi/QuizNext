@@ -18,6 +18,7 @@ const links=computed(()=>[
 {label:'Danh sách nhân viên',href:'/admin/employees',icon:'users',show:identity.value?.canRead},
 {label:'Dữ liệu gốc & Tuyến quản lý',href:'/admin/catalogs',icon:'layers',show:identity.value?.canManage},
 {label:'Tài khoản & Phân quyền',href:'/admin/accounts',icon:'shield',show:identity.value?.canIdentity},
+{label:'Lịch sử thao tác',href:'/admin/audit',icon:'clock',show:identity.value?.canIdentity||identity.value?.canManage},
 {label:'Hồ sơ cá nhân',href:'/profile',icon:'users',show:identity.value?.canProfile},
 ].filter(x=>x.show));
 async function openMenu(){previousOverflow=document.body.style.overflow;mobile.value=true;document.body.style.overflow='hidden';await nextTick();close.value?.focus();}

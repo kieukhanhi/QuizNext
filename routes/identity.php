@@ -2,6 +2,7 @@
 
 use App\Modules\Identity\Contracts\AccessControl;
 use App\Modules\Identity\Http\AccountController;
+use App\Modules\Identity\Http\AuditController;
 use App\Modules\Identity\Http\DevelopmentOnly;
 use App\Modules\Identity\Http\RecoveryController;
 use App\Modules\Identity\Http\RequireActiveSession;
@@ -43,10 +44,12 @@ Route::middleware(DevelopmentOnly::class)->group(function () {
         Route::get('/admin/catalogs', [CatalogController::class, 'index']);
         Route::post('/admin/catalogs/{kind}/{id?}', [CatalogController::class, 'save'])->whereNumber('id');
         Route::post('/admin/manager-links', [CatalogController::class, 'manager']);
+        Route::get('/admin/audit', [AuditController::class, 'index']);
         Route::get('/admin/accounts', [AccountController::class, 'index']);
         Route::post('/admin/accounts', [AccountController::class, 'store'])->middleware('throttle:10,1');
         Route::post('/admin/grants', [AccountController::class, 'grant'])->middleware('throttle:10,1');
         Route::delete('/admin/grants/{grant}', [AccountController::class, 'revoke'])->whereNumber('grant')->middleware('throttle:10,1');
         Route::post('/admin/accounts/{user}/disable', [AccountController::class, 'disable'])->whereNumber('user')->middleware('throttle:10,1');
+        Route::post('/admin/accounts/{user}/enable', [AccountController::class, 'enable'])->whereNumber('user')->middleware('throttle:10,1');
     });
 });
