@@ -35,7 +35,7 @@ final class OrganizationIdentityTest extends TestCase
         return User::query()->create(['employee_id' => $employee, 'login' => $login, 'email' => $login.'@example.invalid', 'email_verified_at' => now(), 'password' => Hash::make(self::PASSWORD), 'state' => 'active', 'password_reset_required' => false, 'auth_version' => 1]);
     }
 
-    private function session(User $user): self
+    private function authenticateAs(User $user): self
     {
         $user->refresh();
 
@@ -63,7 +63,7 @@ final class OrganizationIdentityTest extends TestCase
 
     public function test_admin_employee_crud_and_duplicate_validation(): void
     {
-        $this->session($this->admin());
+        $this->authenticateAs($this->admin());
         $data = ['code' => 'SYN-001', 'full_name' => 'Synthetic Employee', 'employment_status' => 'active'];
         $this->post('/admin/employees', $data)->assertSessionHasNoErrors();
         $this->assertDatabaseHas('employees', $data);
@@ -85,11 +85,11 @@ final class OrganizationIdentityTest extends TestCase
         app(GrantService::class)->grant((int) $admin->id, (int) $manager->id, 'manager', 'supervised', null);
         app(GrantService::class)->grant((int) $admin->id, (int) $outsider->id, 'employee', 'self', null);
         DB::table('employee_manager_links')->insert(['employee_id' => $reportId, 'manager_id' => $managerId, 'relation_type' => 'team_leader', 'valid_from' => now()->subMinute(), 'valid_until' => null, 'source_quality' => 'verified', 'created_at' => now(), 'updated_at' => now()]);
-        $this->session($manager)->withoutVite()->get('/admin/employees')->assertOk()->assertInertia(fn ($p) => $p->where('employees.total', 1)->where('employees.data.0.code', 'SYN-REPORT'));
+        $this->authenticateAs($manager)->withoutVite()->get('/admin/employees')->assertOk()->assertInertia(fn ($p) => $p->where('employees.total', 1)->where('employees.data.0.code', 'SYN-REPORT'));
         $this->get('/admin/accounts')->assertForbidden();
         $this->post('/admin/employees', ['code' => 'NO'])->assertForbidden();
         $this->get('/admin/employees/export')->assertForbidden();
-        $this->session($outsider)->get('/admin/employees')->assertForbidden();
+        $this->authenticateAs($outsider)->get('/admin/employees')->assertForbidden();
         $this->withoutVite()->get('/profile')->assertOk()->assertInertia(fn ($p) => $p->where('profile.code', 'SYN-OUT'));
     }
 
@@ -97,10 +97,10 @@ final class OrganizationIdentityTest extends TestCase
     {
         $admin = $this->admin();
         $user = $this->account($this->employee('SYN-A'), 'test-user');
-        $this->session($admin);
+        $this->authenticateAs($admin);
         $this->post('/admin/grants', ['user_id' => $user->id, 'role' => 'employee', 'scope' => 'organization', 'current_password' => self::PASSWORD])->assertSessionHasErrors('role');
         $this->post('/admin/grants', ['user_id' => $user->id, 'role' => 'employee', 'scope' => 'self', 'current_password' => self::PASSWORD])->assertSessionHasNoErrors();
-        $this->session($user);
+        $this->authenticateAs($user);
         DB::table('users')->where('id', $user->id)->increment('auth_version');
         // Refresh guard model to simulate the next request's user retrieval.
         $user->refresh();
@@ -110,7 +110,7 @@ final class OrganizationIdentityTest extends TestCase
 
     public function test_catalog_and_manager_cycle_rejected(): void
     {
-        $this->session($this->admin());
+        $this->authenticateAs($this->admin());
         $this->post('/admin/catalogs/units', ['code' => 'U1', 'name' => 'Unit 1', 'state' => 'active'])->assertSessionHasNoErrors();
         $unit = DB::table('org_units')->where('code', 'U1')->value('id');
         $this->post('/admin/catalogs/units/'.$unit, ['code' => 'U1', 'name' => 'Unit 1', 'state' => 'active', 'parent_id' => $unit])->assertSessionHasErrors('parent_id');
@@ -122,7 +122,7 @@ final class OrganizationIdentityTest extends TestCase
 
     public function test_csv_import_all_or_nothing_and_export(): void
     {
-        $this->session($this->admin());
+        $this->authenticateAs($this->admin());
         $bad = UploadedFile::fake()->createWithContent('bad.csv', "code,full_name,employment_status\nSYN-A,Synthetic A,active\nSYN-A,Synthetic Duplicate,active\n");
         $this->post('/admin/employees/import', ['file' => $bad])->assertSessionHasErrors('file');
         $this->assertDatabaseCount('employees', 0);
