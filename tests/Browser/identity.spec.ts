@@ -12,8 +12,16 @@ test('real isolated login, employee create and logout', async ({ page }) => {
     await page.getByRole('button', { name: 'Thêm nhân viên' }).click();
     await page.getByLabel('Mã nhân viên *').fill('BROWSER-SYN-001');
     await page.getByLabel('Họ và tên *').fill('Synthetic Browser Employee');
+    const saved = page.waitForResponse(r => new URL(r.url()).pathname === '/admin/employees' && r.request().method() === 'POST');
     await page.getByRole('button', { name: 'Lưu', exact: true }).click();
-    await expect(page.getByText('Synthetic Browser Employee', { exact: true })).toBeVisible();
+    const response = await saved;
+    console.log('Employee POST status:', response.status(), 'location:', response.headers()['location'] ?? '');
+    try {
+        await expect(page.getByText('Synthetic Browser Employee', { exact: true })).toBeVisible({ timeout: 10000 });
+    } catch (error) {
+        console.log('Employee page after submit:', new URL(page.url()).pathname, (await page.locator('body').innerText()).slice(0, 4000));
+        throw error;
+    }
     await page.reload();
     await expect(page.getByText('Synthetic Browser Employee', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Đăng xuất' }).click();

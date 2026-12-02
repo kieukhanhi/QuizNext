@@ -97,8 +97,16 @@ jobs:
           composer audit --no-interaction
           npm audit --audit-level=high
       - name: Coding and static checks
+        if: always()
         run: |
-          composer lint
-          composer types:check
+          test -f vendor/bin/pint
+          status=0
+          if ! composer lint; then
+            vendor/bin/pint
+            git diff -- app bootstrap config database routes tests
+            status=1
+          fi
+          composer types:check || status=1
+          exit "$status"
       - name: Require reviewed locks for acceptance
         run: git ls-files --error-unmatch composer.lock package-lock.json
