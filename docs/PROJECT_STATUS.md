@@ -4,7 +4,7 @@ Kế hoạch 15 giai đoạn được chủ dự án xác nhận. Baseline kế 
 |---|---|
 | 01 Business Analysis | Đã nghiệm thu và merge PR #1 |
 | 02 Security | Đã nghiệm thu và merge PR #2 |
-| 03 Architecture | Đang thực hiện |
+| 03 Architecture | Đã bàn giao hồ sơ thiết kế, chờ nghiệm thu |
 | 04 Database | Chưa bắt đầu |
 | 05 Core | Chưa bắt đầu |
 | 06 UI | Chưa bắt đầu |
