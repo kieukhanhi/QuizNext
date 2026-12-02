@@ -73,3 +73,5 @@
 - O02: 4 role template system_admin/HR/manager/employee; không map title; assigned deny. Manager read subtree, HR/global admin write toàn tổ chức; role editor tùy biến chưa triển khai.
 - O03: active/leave login, inactive/resigned deny; không tự map legacy. Account pending/reset, admin xác minh email thủ công. Session version, rate limit, re-auth sensitive.
 - O04: local/testing only, no MFA and full password blocklist yet, production blocked. CSV create-only/export with caps; Excel later; profile readonly. User confirmation required for role/status/security decisions.
+
+- D09: CI Bước 07 PASS (46905538985, 46905554060, SHA 24ebf84); yêu cầu tiếp tục Bước 08 được hiểu là đồng ý chuyển tiếp. Merge PR #7, giữ nguyên các điểm còn mở (MFA, mail, role mapping, production guard). Áp dụng kế hoạch CI bổ sung; không tự chuyển bước 09.
