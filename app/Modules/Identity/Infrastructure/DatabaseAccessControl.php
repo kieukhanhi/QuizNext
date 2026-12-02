@@ -14,7 +14,7 @@ final class DatabaseAccessControl implements AccessControl
     /** @return Collection<int, object> */
     private function grants(int $actorId, string $permission): Collection
     {
-        $now = now('UTC');
+        $now = now('UTC')->format('Y-m-d H:i:s.u');
 
         return DB::table('user_role_grants as g')->join('users as u', 'u.id', '=', 'g.user_id')
             ->join('roles as r', 'r.id', '=', 'g.role_id')

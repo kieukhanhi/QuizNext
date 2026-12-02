@@ -12,6 +12,12 @@ final class BootstrapAdministrator
     public function create(string $login, string $password): void
     {
         abort_unless(app()->environment('local', 'testing'), 403);
+        $connection = config('database.default');
+        $database = config('database.connections.'.$connection.'.database');
+        $url = config('database.connections.'.$connection.'.url');
+        $safe = $connection === 'sqlite' && ($database === ':memory:' || $database === database_path('database.sqlite'));
+        $ci = app()->environment('testing') && $connection === 'mysql' && $database === 'quiznext_ci' && config('database.connections.mysql.host') === '127.0.0.1' && config('database.connections.mysql.username') === 'quiznext_ci' && getenv('QUIZNEXT_ALLOW_MYSQL_TESTS') === '1';
+        abort_unless(empty($url) && ($safe || $ci), 403, 'Refusing bootstrap on a non-isolated database.');
         if (! preg_match('/^[a-z0-9._-]{3,100}$/D', $login) || mb_strlen($password) < 15 || mb_strlen($password) > 128) {
             throw ValidationException::withMessages(['login' => 'Tên đăng nhập hoặc mật khẩu chưa hợp lệ.']);
         }

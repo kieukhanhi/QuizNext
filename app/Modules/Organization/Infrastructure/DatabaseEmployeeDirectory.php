@@ -15,7 +15,7 @@ final class DatabaseEmployeeDirectory implements EmployeeDirectory
     /** @return list<int> */
     public function supervisedIds(int $employeeId): array
     {
-        $now = now('UTC');
+        $now = now('UTC')->format('Y-m-d H:i:s.u');
         $seen = [$employeeId => true];
         $front = [$employeeId];
         while ($front !== []) {

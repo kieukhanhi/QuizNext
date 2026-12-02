@@ -52,6 +52,8 @@ final class AccountController
             'verified' => ['accepted'],
         ]);
         DB::transaction(function () use ($input, $actor, $audit): void {
+            DB::table('users')->orderBy('id')->lockForUpdate()->get(['id']);
+            abort_unless(app(AccessControl::class)->global($actor, 'identity.manage'), 403);
             $now = now('UTC');
             $id = DB::table('users')->insertGetId(['login' => $input['login'], 'employee_id' => $input['employee_id'], 'email' => strtolower($input['email']), 'email_verified_at' => $now, 'password' => null, 'state' => 'pending', 'password_reset_required' => true, 'auth_version' => 1, 'last_login_at' => null, 'created_at' => $now, 'updated_at' => $now]);
             $audit->record($actor, 'identity.provision', 'user', (string) $id);

@@ -50,7 +50,7 @@ final class GrantService
             abort_if($grant === null, 404);
             abort_if((int) $grant->user_id === $actor, 403);
             if ($grant->revoked_at === null) {
-                DB::table('user_role_grants')->where('id', $grantId)->update(['revoked_at' => now('UTC'), 'updated_at' => now('UTC')]);
+                DB::table('user_role_grants')->where('id', $grantId)->update(['revoked_at' => now('UTC')->format('Y-m-d H:i:s.u'), 'updated_at' => now('UTC')]);
                 DB::table('users')->where('id', $grant->user_id)->increment('auth_version');
                 $this->audit->record($actor, 'identity.revoke', 'grant', (string) $grantId);
             }
