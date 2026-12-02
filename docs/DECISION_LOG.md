@@ -17,3 +17,5 @@
 | Q10 | Hạ tầng, quy mô, concurrency, retention | Khảo sát trước thiết kế/kiểm thử | 03/14 |
 | Q11 | Dữ liệu và secret trong legacy, repo public | Chủ repo chuyển Private và thay thông tin xác thực; không thực hiện trong bước 01 | 02/khẩn cấp |
 | Q12 | KPI đa chỉ tiêu, 360, SSO, các kiểu câu hỏi mới | Để backlog sau parity, không mặc định triển khai | Sau duyệt phạm vi |
+
+- D03 (2026-12-02): Chủ dự án nghiệm thu Bước 01, cho phép Bước 02 Security; không sửa repo Quiz, không thay đổi database. Các Q01–Q12 vẫn mở nếu chưa có quyết định riêng.
