@@ -1,0 +1,2 @@
+<script setup lang="ts">import Icon from './Icon.vue';defineProps<{message:string}>();defineEmits<{dismiss:[]}>();</script>
+<template><div v-if="message" class="qn-toast" role="status"><div class="qn-row flex-nowrap"><Icon name="check"/><span class="flex-1">{{message}}</span><button type="button" aria-label="Đóng thông báo" class="qn-button ghost" @click="$emit('dismiss')"><Icon name="close" :size="16"/></button></div></div></template>

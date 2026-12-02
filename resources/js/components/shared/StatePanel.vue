@@ -1,0 +1,4 @@
+<script setup lang="ts">
+import Icon from './Icon.vue';import QButton from './QButton.vue';defineProps<{kind:'empty'|'error'|'loading';title?:string;message?:string}>();defineEmits<{retry:[]}>();
+</script>
+<template><div v-if="kind==='loading'" class="qn-card grid gap-4" role="status"><span class="qn-muted">Đang tải dữ liệu…</span><div v-for="n in 3" :key="n" class="qn-skeleton" :style="{width:(100-n*12)+'%'}"/></div><div v-else class="qn-empty" :role="kind==='error'?'alert':'status'"><span class="qn-state-icon"><Icon :name="kind==='error'?'alert':'search'"/></span><p class="font-bold">{{title??(kind==='error'?'Không thể tải dữ liệu':'Không có dữ liệu')}}</p><p class="qn-muted mt-2">{{message??(kind==='error'?'Vui lòng thử lại.':'Thử thay đổi bộ lọc hoặc từ khóa.')}}</p><QButton v-if="kind==='error'" class="mt-4" variant="secondary" @click="$emit('retry')">Thử lại</QButton></div></template>

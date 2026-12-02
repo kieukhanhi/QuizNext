@@ -1,0 +1,69 @@
+# Quyết định
+## Đã xác nhận
+- D01: chọn phương án 3 Laravel và 15 bước; source mới ở QuizNext.
+- D02: không sửa repo Quiz, không thay đổi database; chờ nghiệm thu từng bước.
+## Đề xuất / cần xác nhận
+| ID | Nội dung | Đề xuất để xem xét | Chốt tại |
+|---|---|---|---|
+| Q01 | Công thức danh sách/export 70/30 rồi 70/30 so với chi tiết 80/20 và ma trận khác | Lấy nghiệp vụ được chủ dự án xác nhận làm chuẩn, lưu cả kết quả lịch sử | 01/11 |
+| Q02 | Miễn thi: trạng thái maternity và các trạng thái khác | Phân biệt miễn thi, nghỉ việc, không đủ điều kiện | 01/08 |
+| Q03 | Một hay nhiều kỳ active, cách chọn đề | Ràng buộc theo kỳ và đối tượng | 01/08/09 |
+| Q04 | Thi lại và ảnh hưởng đánh giá thái độ | Giữ lịch sử bất biến; xác định lượt tính điểm | 01/09 |
+| Q05 | Vai trò SS/KAS/KATL, RSM/KAM/MSM/MCM, HR/SC/HO/SD/ADM/SM | Xác nhận ma trận quyền thực tế và tuyến phê duyệt; không coi menu là kiểm soát quyền | 01/07 |
+| Q06 | 9 tiêu chí, 360 điểm; thang mức thái độ khác giữa dashboard và báo cáo | Chốt tiêu chí, thang điểm, ngưỡng và xử lý thiếu | 01/10/11 |
+| Q07 | Passport hai đợt, giới hạn thời gian, đạt >=4 mục | Chốt lịch và quy tắc đạt/duyệt | 01/12 |
+| Q08 | Mốc kết thúc thi 00:00; mất mạng/rời trang | Chốt hạn cuối và chính sách resume | 01/09 |
+| Q09 | Bảng article không có model rõ, users_view thiếu trong dump | Xác minh schema triển khai thật và quyết định giữ/loại | 04 |
+| Q10 | Hạ tầng, quy mô, concurrency, retention | Khảo sát trước thiết kế/kiểm thử | 03/14 |
+| Q11 | Dữ liệu và secret trong legacy, repo public | Chủ repo chuyển Private và thay thông tin xác thực; không thực hiện trong bước 01 | 02/khẩn cấp |
+| Q12 | KPI đa chỉ tiêu, 360, SSO, các kiểu câu hỏi mới | Để backlog sau parity, không mặc định triển khai | Sau duyệt phạm vi |
+
+- D03 (2026-12-02): Chủ dự án nghiệm thu Bước 01, cho phép Bước 02 Security; không sửa repo Quiz, không thay đổi database. Các Q01–Q12 vẫn mở nếu chưa có quyết định riêng.
+
+## Bước 02 — baseline thiết kế đã nghiệm thu (tham số cụ thể và vận hành vẫn cần xác nhận)
+- S01: ưu tiên reset bắt buộc cho tài khoản legacy vì dữ liệu/khóa cũ có nguy cơ lộ; chỉ chuyển hash khi có đánh giá rủi ro và duyệt ngoại lệ.
+- S02: auth session same-origin, CSRF, MFA bắt buộc cho quyền đặc biệt (đề xuất); chính sách cụ thể trong AUTHENTICATION_POLICY.
+- S03: deny-by-default, action + resource scope; không dùng title làm authorization; ma trận nghiệp vụ chốt ở bước 07.
+- S04: private storage, dữ liệu tổng hợp cho test, audit có kiểm soát truy cập và retention; giá trị retention chốt cùng chủ dữ liệu.
+- S05: repo Quiz và QuizNext vẫn public tại lần kiểm tra; yêu cầu chủ repo xử lý riêng, chưa thực hiện rotation, thu hồi hoặc thay quyền riêng tư.
+
+- D04 (2026-12-02): Chủ dự án nghiệm thu Bước 02 và cho phép Bước 03 thiết kế kiến trúc Modular Monolith trên Laravel. Không triển khai nghiệp vụ, không sửa Quiz, không thay đổi database; chưa được sang bước 04. Nghiệm thu hồ sơ không tự đóng Q01–Q12 hoặc xác nhận mọi ngưỡng chính sách; S05 vẫn tồn đọng.
+
+## Bước 03 — baseline kiến trúc đã nghiệm thu (các tham số và nghiệp vụ mở vẫn cần xác nhận)
+- A01: một Laravel modular monolith, một ứng dụng Vue/Inertia, DB mới dùng chung nhưng có owner từng nhóm bảng; không microservices, không frontend deployment riêng.
+- A02: module nội bộ qua contract/use case, DTO bất biến, event sau commit; không import Eloquent model/controller của module khác; enforce dependency tests.
+- A03: UI server routing Inertia, JSON same-origin cho thao tác tương tác; REST tích hợp /api/v1 chỉ khi được duyệt, không tạo HTTP giữa module.
+- A04: database queue/cache/session ban đầu nếu benchmark phù hợp, Redis khi tải yêu cầu; transactional outbox cho event quan trọng, worker at-least-once và consumer idempotent.
+- A05: Scoring chỉ tính điểm tổng hợp có version; Quiz sở hữu chấm kiến thức; Reporting đọc kết quả đã phát hành, không tính lại. Workflow điều phối nhưng module sở hữu chuyển trạng thái.
+- A06: Laravel 13/PHP 8.5 target, PHP 8.3–8.5 được framework hỗ trợ; Vue starter kit + Inertia 3; khóa phiên bản thực tế ở 05 sau test dependencies/host. MySQL 8.4 LTS dự kiến.
+- A07: Linux Nginx/PHP-FPM production, Windows local native hoặc WSL2; chưa chốt host/capacity, benchmark và SLA là đề xuất. Không tự tạo infra.
+- A08: mã ID, trạng thái enum, table/index, snapshot và outbox schema chốt bước 04; không tự chọn công thức A/B, role, exemption, retake hoặc lịch Passport; Q01–Q12 giữ nguyên.
+
+- D05 (2026-12-02): Chủ dự án nghiệm thu Bước 03, cho phép thiết kế ERD, data dictionary, constraints và mapping 17 bảng legacy ở Bước 04. Không chạy migration, không sửa repo Quiz hay database. Q01–Q12 chưa tự đóng; bước 05 chờ nghiệm thu.
+
+## Bước 04 — baseline thiết kế đã nghiệm thu (kiểm thử thực tế còn mở)
+- B01: BIGINT UNSIGNED, UTC DATETIME(6), utf8mb4, DECIMAL(18,6), case normalization verified.
+- B02: 69 bảng ứng dụng dự kiến, framework tables riêng; chi tiết SCHEMA_CATALOG.json.
+- B03: FK RESTRICT, composite consistency, versioning and published pointer, application cross-row invariants.
+- B04: legacy attempt archived nếu thiếu exam version; giữ dữ liệu gốc, không suy ra trạng thái/điểm/công thức.
+- B05: crosswalk, protected archive/quarantine, reset credentials, no implicit grants.
+- B06: Q01–Q12 vẫn mở; production DDL và reconciliation chưa xác minh; không chạy migration.
+
+- D06 (2026-12-02): nghiệm thu Bước 04, cho phép khởi tạo Laravel Core tại QuizNext; không sửa Quiz, không tác động DB production, chỉ test độc lập. Q01–Q12 vẫn mở. Bước 06 chờ nghiệm thu.
+
+## Bước 05 — quyết định triển khai cần xác nhận
+- C01: scaffold tối giản theo Laravel/Vue conventions, không cài full starter auth để tránh self-registration/schema users trái thiết kế; Identity ở 07.
+- C02: Laravel 13 + Inertia 3 + Vue 3 + Vite 8 + Tailwind 4; lockfiles đã resolve từ CI và commit, hash xác minh.
+- C03: SQLite local/memory, MySQL 8.4 disposable CI, migration 7 bảng framework + 3 bảng platform (audit/outbox/dedupe); 66 bảng ứng dụng còn lại theo module sau. Không kết nối production.
+- C04: trang preview kỹ thuật không phải UI 06; auth và API nghiệp vụ chưa mở; không tài khoản mặc định.
+- C05: CI ban đầu đạt runtime/build/audit/MySQL foundation; Pint đã sửa, lockfiles đã commit; chờ kết quả CI cuối.
+
+- D07 (2026-12-02): CI cuối Bước 05 PASS; chủ dự án yêu cầu bắt đầu Bước 06, được hiểu là đồng ý chuyển tiếp. Merge PR #5; chỉ xây dựng UI demo, chưa xác thực hay nghiệp vụ. Bước 07 chưa được phép.
+
+## Bước 06 — đề xuất chờ nghiệm thu
+- UI01: Modern Enterprise, light theme, navy sidebar, blue primary, Vietnamese default. Brand mark Q là placeholder, chưa phải logo chính thức.
+- UI02: một PortalLayout cấu hình admin/employee, AuthLayout riêng, component CSS tokens/Tailwind; không thêm dependency mới. DataGrid client-side chỉ demo, server pagination/filter/sort theo API contract khi triển khai nghiệp vụ.
+- UI03: preview route chỉ local/testing; login readonly mẫu, không lưu credentials; quiz không chấm/đếm giờ thật; form dữ liệu giả lập chỉ memory; menu module tương lai có placeholder.
+- UI04: WCAG 2.2 AA là mục tiêu; native dialog, keyboard, focus, labels, responsive và reduced motion. Chưa chứng nhận accessibility toàn diện.
+
+- D08 (2026-12-02): CI Bước 06 PASS; yêu cầu triển khai tiếp bước 7 được hiểu là đồng ý chuyển tiếp; PR #6 merge. Chỉ triển khai Organization & Identity, test độc lập. Q01–Q12 còn mở; không tự ánh xạ quyền legacy.

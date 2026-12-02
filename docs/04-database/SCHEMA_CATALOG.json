@@ -1,0 +1,6626 @@
+{
+  "status": "design_only",
+  "target": "MySQL 8.4",
+  "summary": {
+    "tables": 69,
+    "columns": 637,
+    "foreignKeys": 100,
+    "uniqueKeys": 75,
+    "explicitIndexes": 66,
+    "checks": 86,
+    "applicationChecks": 6
+  },
+  "tables": [
+    {
+      "owner": "Organization",
+      "name": "org_units",
+      "purpose": "Cây đơn vị",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "parent_id",
+          "BIGINT UNSIGNED",
+          "NULL",
+          "root null"
+        ],
+        [
+          "code",
+          "VARCHAR(100)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "name",
+          "VARCHAR(255)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "state",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "code"
+        ]
+      ],
+      "indexes": [
+        [
+          "parent_id",
+          "state"
+        ]
+      ],
+      "checks": [
+        "state IN ('active','inactive')"
+      ],
+      "fks": [
+        {
+          "columns": [
+            "parent_id"
+          ],
+          "table": "org_units",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": [
+        "parent_id IS NULL OR parent_id <> id"
+      ]
+    },
+    {
+      "owner": "Organization",
+      "name": "positions",
+      "purpose": "Chức danh độc lập với quyền",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "code",
+          "VARCHAR(100)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "name",
+          "VARCHAR(255)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "state",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "code"
+        ]
+      ],
+      "indexes": [],
+      "checks": [
+        "state IN ('active','inactive')"
+      ],
+      "fks": [],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Organization",
+      "name": "employee_groups",
+      "purpose": "Nhóm legacy và phân loại đối tượng",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "code",
+          "VARCHAR(100)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "name",
+          "VARCHAR(255)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "level",
+          "INT UNSIGNED",
+          "NULL",
+          ""
+        ],
+        [
+          "state",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "code"
+        ]
+      ],
+      "indexes": [],
+      "checks": [
+        "state IN ('active','inactive')"
+      ],
+      "fks": [],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Organization",
+      "name": "employees",
+      "purpose": "Hồ sơ; dữ liệu cá nhân restricted scope",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "code",
+          "VARCHAR(100)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "full_name",
+          "VARCHAR(255)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "org_unit_id",
+          "BIGINT UNSIGNED",
+          "NULL",
+          ""
+        ],
+        [
+          "position_id",
+          "BIGINT UNSIGNED",
+          "NULL",
+          ""
+        ],
+        [
+          "group_id",
+          "BIGINT UNSIGNED",
+          "NULL",
+          ""
+        ],
+        [
+          "location",
+          "VARCHAR(255)",
+          "NULL",
+          ""
+        ],
+        [
+          "email",
+          "VARCHAR(254)",
+          "NULL",
+          ""
+        ],
+        [
+          "phone",
+          "VARCHAR(32)",
+          "NULL",
+          ""
+        ],
+        [
+          "identity_document",
+          "VARBINARY(1024)",
+          "NULL",
+          "encrypted if approved"
+        ],
+        [
+          "address",
+          "TEXT",
+          "NULL",
+          ""
+        ],
+        [
+          "employment_status",
+          "VARCHAR(64)",
+          "NOT NULL",
+          "normalized approved mapping"
+        ],
+        [
+          "started_on",
+          "DATE",
+          "NULL",
+          ""
+        ],
+        [
+          "ended_on",
+          "DATE",
+          "NULL",
+          ""
+        ],
+        [
+          "notes",
+          "TEXT",
+          "NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "code"
+        ]
+      ],
+      "indexes": [
+        [
+          "org_unit_id",
+          "employment_status"
+        ],
+        [
+          "group_id",
+          "employment_status"
+        ],
+        [
+          "position_id"
+        ],
+        [
+          "full_name"
+        ]
+      ],
+      "checks": [
+        "ended_on IS NULL OR started_on IS NULL OR ended_on >= started_on"
+      ],
+      "fks": [
+        {
+          "columns": [
+            "org_unit_id"
+          ],
+          "table": "org_units",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "position_id"
+          ],
+          "table": "positions",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "group_id"
+          ],
+          "table": "employee_groups",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Organization",
+      "name": "employee_manager_links",
+      "purpose": "Quan hệ quản lý có hiệu lực theo thời gian",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "employee_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "manager_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "relation_type",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "valid_from",
+          "DATETIME(6)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "valid_until",
+          "DATETIME(6)",
+          "NULL",
+          ""
+        ],
+        [
+          "source_quality",
+          "VARCHAR(64)",
+          "NOT NULL",
+          "verified or legacy_current"
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "employee_id",
+          "relation_type",
+          "valid_from"
+        ]
+      ],
+      "indexes": [
+        [
+          "manager_id",
+          "relation_type",
+          "valid_until"
+        ],
+        [
+          "employee_id",
+          "valid_until"
+        ]
+      ],
+      "checks": [
+        "valid_until IS NULL OR valid_until > valid_from"
+      ],
+      "fks": [
+        {
+          "columns": [
+            "employee_id"
+          ],
+          "table": "employees",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "manager_id"
+          ],
+          "table": "employees",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": [
+        "employee_id <> manager_id"
+      ]
+    },
+    {
+      "owner": "Identity",
+      "name": "users",
+      "purpose": "Tài khoản, credentials mới hoặc reset pending",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "employee_id",
+          "BIGINT UNSIGNED",
+          "NULL",
+          ""
+        ],
+        [
+          "login",
+          "VARCHAR(100)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "email",
+          "VARCHAR(254)",
+          "NULL",
+          ""
+        ],
+        [
+          "email_verified_at",
+          "DATETIME(6)",
+          "NULL",
+          ""
+        ],
+        [
+          "password",
+          "VARCHAR(255)",
+          "NULL",
+          "modern hash only"
+        ],
+        [
+          "state",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "password_reset_required",
+          "BOOLEAN",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "auth_version",
+          "INT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "last_login_at",
+          "DATETIME(6)",
+          "NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "employee_id"
+        ],
+        [
+          "login"
+        ]
+      ],
+      "indexes": [
+        [
+          "state"
+        ],
+        [
+          "email"
+        ]
+      ],
+      "checks": [
+        "state IN ('pending','active','disabled')",
+        "auth_version >= 1"
+      ],
+      "fks": [
+        {
+          "columns": [
+            "employee_id"
+          ],
+          "table": "employees",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Identity",
+      "name": "roles",
+      "purpose": "Vai trò",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "code",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "name",
+          "VARCHAR(160)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "state",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "code"
+        ]
+      ],
+      "indexes": [],
+      "checks": [
+        "state IN ('active','inactive')"
+      ],
+      "fks": [],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Identity",
+      "name": "permissions",
+      "purpose": "Quyền action",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "code",
+          "VARCHAR(120)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "description",
+          "VARCHAR(255)",
+          "NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "code"
+        ]
+      ],
+      "indexes": [],
+      "checks": [],
+      "fks": [],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Identity",
+      "name": "role_permissions",
+      "purpose": "Quyền được cấp theo role",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "role_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "permission_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "role_id",
+          "permission_id"
+        ]
+      ],
+      "indexes": [
+        [
+          "permission_id"
+        ]
+      ],
+      "checks": [],
+      "fks": [
+        {
+          "columns": [
+            "role_id"
+          ],
+          "table": "roles",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "permission_id"
+          ],
+          "table": "permissions",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Identity",
+      "name": "user_role_grants",
+      "purpose": "Grant theo scope; lịch sử revoke",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "user_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "role_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "scope_type",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "org_unit_id",
+          "BIGINT UNSIGNED",
+          "NULL",
+          ""
+        ],
+        [
+          "scope_key",
+          "VARCHAR(100)",
+          "NOT NULL",
+          "canonical nonnull scope identity"
+        ],
+        [
+          "granted_by",
+          "BIGINT UNSIGNED",
+          "NULL",
+          ""
+        ],
+        [
+          "valid_from",
+          "DATETIME(6)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "valid_until",
+          "DATETIME(6)",
+          "NULL",
+          ""
+        ],
+        [
+          "revoked_at",
+          "DATETIME(6)",
+          "NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "user_id",
+          "role_id",
+          "scope_key",
+          "valid_from"
+        ]
+      ],
+      "indexes": [
+        [
+          "user_id",
+          "revoked_at",
+          "valid_until"
+        ],
+        [
+          "role_id"
+        ],
+        [
+          "org_unit_id"
+        ]
+      ],
+      "checks": [
+        "scope_type IN ('self','assigned','supervised','organization')",
+        "valid_until IS NULL OR valid_until > valid_from"
+      ],
+      "fks": [
+        {
+          "columns": [
+            "user_id"
+          ],
+          "table": "users",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "role_id"
+          ],
+          "table": "roles",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "org_unit_id"
+          ],
+          "table": "org_units",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "granted_by"
+          ],
+          "table": "users",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Evaluation",
+      "name": "evaluation_cycles",
+      "purpose": "Kỳ đánh giá và lock",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "code",
+          "VARCHAR(100)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "name",
+          "VARCHAR(255)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "state",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "starts_at",
+          "DATETIME(6)",
+          "NULL",
+          ""
+        ],
+        [
+          "ends_at",
+          "DATETIME(6)",
+          "NULL",
+          ""
+        ],
+        [
+          "locked_at",
+          "DATETIME(6)",
+          "NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "code"
+        ]
+      ],
+      "indexes": [
+        [
+          "state",
+          "starts_at"
+        ]
+      ],
+      "checks": [
+        "state IN ('draft','scheduled','active','reviewing','completed','archived')",
+        "ends_at IS NULL OR starts_at IS NULL OR ends_at > starts_at"
+      ],
+      "fks": [],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Evaluation",
+      "name": "cycle_versions",
+      "purpose": "Cấu hình kỳ đóng băng",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "cycle_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "revision",
+          "INT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "config",
+          "JSON",
+          "NOT NULL",
+          "approved component/eligibility/time policy schema"
+        ],
+        [
+          "state",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "published_at",
+          "DATETIME(6)",
+          "NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "cycle_id",
+          "revision"
+        ],
+        [
+          "id",
+          "cycle_id"
+        ]
+      ],
+      "indexes": [],
+      "checks": [
+        "revision >= 1",
+        "state IN ('draft','published','retired')"
+      ],
+      "fks": [
+        {
+          "columns": [
+            "cycle_id"
+          ],
+          "table": "evaluation_cycles",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Evaluation",
+      "name": "evaluation_participants",
+      "purpose": "Một employee/kỳ; snapshot scope và eligibility",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "cycle_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "cycle_version_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "employee_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "group_id",
+          "BIGINT UNSIGNED",
+          "NULL",
+          ""
+        ],
+        [
+          "scope_snapshot",
+          "JSON",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "eligibility_state",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "eligibility_reason",
+          "VARCHAR(255)",
+          "NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "cycle_id",
+          "employee_id"
+        ],
+        [
+          "id",
+          "cycle_id"
+        ]
+      ],
+      "indexes": [
+        [
+          "employee_id",
+          "cycle_id"
+        ],
+        [
+          "cycle_id",
+          "group_id",
+          "eligibility_state"
+        ]
+      ],
+      "checks": [
+        "eligibility_state IN ('pending','eligible','exempt','ineligible','unknown')"
+      ],
+      "fks": [
+        {
+          "columns": [
+            "cycle_id"
+          ],
+          "table": "evaluation_cycles",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "cycle_version_id",
+            "cycle_id"
+          ],
+          "table": "cycle_versions",
+          "references": [
+            "id",
+            "cycle_id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "employee_id"
+          ],
+          "table": "employees",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "group_id"
+          ],
+          "table": "employee_groups",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": []
+    },
+    {
+      "owner": "QuestionBank",
+      "name": "question_categories",
+      "purpose": "Danh mục",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "code",
+          "VARCHAR(100)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "name",
+          "VARCHAR(255)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "state",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "code"
+        ]
+      ],
+      "indexes": [],
+      "checks": [
+        "state IN ('active','inactive')"
+      ],
+      "fks": [],
+      "applicationChecks": []
+    },
+    {
+      "owner": "QuestionBank",
+      "name": "questions",
+      "purpose": "Danh tính câu hỏi",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "code",
+          "VARCHAR(100)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "state",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "code"
+        ]
+      ],
+      "indexes": [],
+      "checks": [
+        "state IN ('draft','active','retired')"
+      ],
+      "fks": [],
+      "applicationChecks": []
+    },
+    {
+      "owner": "QuestionBank",
+      "name": "question_versions",
+      "purpose": "Phiên bản nội dung; key đáp án nội bộ",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "question_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "revision",
+          "INT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "category_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "group_id",
+          "BIGINT UNSIGNED",
+          "NULL",
+          ""
+        ],
+        [
+          "difficulty",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "question_type",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "prompt",
+          "MEDIUMTEXT",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "explanation",
+          "MEDIUMTEXT",
+          "NULL",
+          ""
+        ],
+        [
+          "prompt_file_id",
+          "BIGINT UNSIGNED",
+          "NULL",
+          ""
+        ],
+        [
+          "state",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "published_at",
+          "DATETIME(6)",
+          "NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "question_id",
+          "revision"
+        ]
+      ],
+      "indexes": [
+        [
+          "category_id",
+          "difficulty",
+          "state"
+        ],
+        [
+          "group_id"
+        ]
+      ],
+      "checks": [
+        "revision >= 1",
+        "question_type = 'single_choice'",
+        "state IN ('draft','published','retired')"
+      ],
+      "fks": [
+        {
+          "columns": [
+            "question_id"
+          ],
+          "table": "questions",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "category_id"
+          ],
+          "table": "question_categories",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "group_id"
+          ],
+          "table": "employee_groups",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "prompt_file_id"
+          ],
+          "table": "stored_files",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": []
+    },
+    {
+      "owner": "QuestionBank",
+      "name": "question_options",
+      "purpose": "Lựa chọn versioned",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "question_version_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "ordinal",
+          "INT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "label",
+          "MEDIUMTEXT",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "is_correct",
+          "BOOLEAN",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "file_id",
+          "BIGINT UNSIGNED",
+          "NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "question_version_id",
+          "ordinal"
+        ]
+      ],
+      "indexes": [],
+      "checks": [
+        "ordinal >= 1"
+      ],
+      "fks": [
+        {
+          "columns": [
+            "question_version_id"
+          ],
+          "table": "question_versions",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "file_id"
+          ],
+          "table": "stored_files",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Quiz",
+      "name": "exams",
+      "purpose": "Đề thuộc kỳ",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "cycle_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "code",
+          "VARCHAR(100)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "name",
+          "VARCHAR(255)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "description",
+          "MEDIUMTEXT",
+          "NULL",
+          ""
+        ],
+        [
+          "state",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "cycle_id",
+          "code"
+        ],
+        [
+          "id",
+          "cycle_id"
+        ]
+      ],
+      "indexes": [
+        [
+          "cycle_id",
+          "state"
+        ]
+      ],
+      "checks": [
+        "state IN ('draft','published','retired')"
+      ],
+      "fks": [
+        {
+          "columns": [
+            "cycle_id"
+          ],
+          "table": "evaluation_cycles",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Quiz",
+      "name": "exam_versions",
+      "purpose": "Blueprint version",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "exam_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "cycle_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "revision",
+          "INT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "duration_seconds",
+          "INT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "opens_at",
+          "DATETIME(6)",
+          "NULL",
+          ""
+        ],
+        [
+          "closes_at",
+          "DATETIME(6)",
+          "NULL",
+          ""
+        ],
+        [
+          "policy",
+          "JSON",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "state",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "published_at",
+          "DATETIME(6)",
+          "NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "exam_id",
+          "revision"
+        ],
+        [
+          "id",
+          "cycle_id"
+        ]
+      ],
+      "indexes": [
+        [
+          "cycle_id",
+          "state",
+          "opens_at"
+        ]
+      ],
+      "checks": [
+        "revision >= 1",
+        "duration_seconds > 0",
+        "closes_at IS NULL OR opens_at IS NULL OR closes_at > opens_at",
+        "state IN ('draft','published','retired')"
+      ],
+      "fks": [
+        {
+          "columns": [
+            "exam_id",
+            "cycle_id"
+          ],
+          "table": "exams",
+          "references": [
+            "id",
+            "cycle_id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Quiz",
+      "name": "exam_version_groups",
+      "purpose": "Đối tượng đề theo nhóm",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "exam_version_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "group_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "exam_version_id",
+          "group_id"
+        ]
+      ],
+      "indexes": [
+        [
+          "group_id"
+        ]
+      ],
+      "checks": [],
+      "fks": [
+        {
+          "columns": [
+            "exam_version_id"
+          ],
+          "table": "exam_versions",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "group_id"
+          ],
+          "table": "employee_groups",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Quiz",
+      "name": "exam_rules",
+      "purpose": "Số câu theo chủ đề/độ khó",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "exam_version_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "category_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "difficulty",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "question_count",
+          "INT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "exam_version_id",
+          "category_id",
+          "difficulty"
+        ]
+      ],
+      "indexes": [],
+      "checks": [
+        "question_count > 0"
+      ],
+      "fks": [
+        {
+          "columns": [
+            "exam_version_id"
+          ],
+          "table": "exam_versions",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "category_id"
+          ],
+          "table": "question_categories",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Quiz",
+      "name": "exam_attempts",
+      "purpose": "Lượt thi; legacy thiếu exam version thì chỉ import archive",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "participant_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "cycle_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "exam_version_id",
+          "BIGINT UNSIGNED",
+          "NULL",
+          ""
+        ],
+        [
+          "attempt_no",
+          "INT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "state",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "origin",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "started_at",
+          "DATETIME(6)",
+          "NULL",
+          ""
+        ],
+        [
+          "deadline_at",
+          "DATETIME(6)",
+          "NULL",
+          ""
+        ],
+        [
+          "finalized_at",
+          "DATETIME(6)",
+          "NULL",
+          ""
+        ],
+        [
+          "last_saved_at",
+          "DATETIME(6)",
+          "NULL",
+          ""
+        ],
+        [
+          "lock_version",
+          "INT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "legacy_resolution",
+          "VARCHAR(64)",
+          "NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "participant_id",
+          "attempt_no"
+        ],
+        [
+          "id",
+          "participant_id"
+        ],
+        [
+          "id",
+          "cycle_id"
+        ]
+      ],
+      "indexes": [
+        [
+          "state",
+          "deadline_at"
+        ],
+        [
+          "participant_id",
+          "state"
+        ],
+        [
+          "cycle_id",
+          "state"
+        ]
+      ],
+      "checks": [
+        "attempt_no >= 1",
+        "lock_version >= 1",
+        "state IN ('in_progress','submitted','expired','graded','published','legacy_archived')",
+        "origin IN ('native','legacy')",
+        "deadline_at IS NULL OR started_at IS NULL OR deadline_at >= started_at",
+        "state <> 'legacy_archived' OR origin = 'legacy'"
+      ],
+      "fks": [
+        {
+          "columns": [
+            "participant_id",
+            "cycle_id"
+          ],
+          "table": "evaluation_participants",
+          "references": [
+            "id",
+            "cycle_id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "exam_version_id",
+            "cycle_id"
+          ],
+          "table": "exam_versions",
+          "references": [
+            "id",
+            "cycle_id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": [
+        "origin = 'legacy' OR (exam_version_id IS NOT NULL AND started_at IS NOT NULL AND deadline_at IS NOT NULL)"
+      ]
+    },
+    {
+      "owner": "Quiz",
+      "name": "attempt_questions",
+      "purpose": "Snapshot câu hỏi độc lập với bank",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "attempt_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "question_version_id",
+          "BIGINT UNSIGNED",
+          "NULL",
+          ""
+        ],
+        [
+          "ordinal",
+          "INT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "prompt",
+          "MEDIUMTEXT",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "category_label",
+          "VARCHAR(255)",
+          "NULL",
+          ""
+        ],
+        [
+          "difficulty",
+          "VARCHAR(64)",
+          "NULL",
+          ""
+        ],
+        [
+          "question_type",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "prompt_file_id",
+          "BIGINT UNSIGNED",
+          "NULL",
+          ""
+        ],
+        [
+          "max_points",
+          "DECIMAL(18,6)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "snapshot_quality",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "attempt_id",
+          "ordinal"
+        ],
+        [
+          "id",
+          "attempt_id"
+        ]
+      ],
+      "indexes": [],
+      "checks": [
+        "ordinal >= 1",
+        "max_points >= 0"
+      ],
+      "fks": [
+        {
+          "columns": [
+            "attempt_id"
+          ],
+          "table": "exam_attempts",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "question_version_id"
+          ],
+          "table": "question_versions",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "prompt_file_id"
+          ],
+          "table": "stored_files",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Quiz",
+      "name": "attempt_options",
+      "purpose": "Snapshot lựa chọn, key không xuất API",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "attempt_question_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "ordinal",
+          "INT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "label",
+          "MEDIUMTEXT",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "is_correct",
+          "BOOLEAN",
+          "NULL",
+          "unknown legacy only"
+        ],
+        [
+          "file_id",
+          "BIGINT UNSIGNED",
+          "NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "attempt_question_id",
+          "ordinal"
+        ],
+        [
+          "id",
+          "attempt_question_id"
+        ]
+      ],
+      "indexes": [],
+      "checks": [
+        "ordinal >= 1"
+      ],
+      "fks": [
+        {
+          "columns": [
+            "attempt_question_id"
+          ],
+          "table": "attempt_questions",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "file_id"
+          ],
+          "table": "stored_files",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Quiz",
+      "name": "attempt_answers",
+      "purpose": "Một đáp án single choice hiện hành; khóa khi finalized",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "attempt_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "attempt_question_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "selected_option_id",
+          "BIGINT UNSIGNED",
+          "NULL",
+          ""
+        ],
+        [
+          "saved_at",
+          "DATETIME(6)",
+          "NULL",
+          ""
+        ],
+        [
+          "answer_version",
+          "INT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "awarded_points",
+          "DECIMAL(18,6)",
+          "NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "attempt_question_id"
+        ]
+      ],
+      "indexes": [
+        [
+          "attempt_id"
+        ]
+      ],
+      "checks": [
+        "answer_version >= 1",
+        "awarded_points IS NULL OR awarded_points >= 0"
+      ],
+      "fks": [
+        {
+          "columns": [
+            "attempt_question_id",
+            "attempt_id"
+          ],
+          "table": "attempt_questions",
+          "references": [
+            "id",
+            "attempt_id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "selected_option_id",
+            "attempt_question_id"
+          ],
+          "table": "attempt_options",
+          "references": [
+            "id",
+            "attempt_question_id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Quiz",
+      "name": "knowledge_results",
+      "purpose": "Kết quả kiến thức đóng băng theo lượt",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "attempt_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "question_count",
+          "INT UNSIGNED",
+          "NULL",
+          ""
+        ],
+        [
+          "correct_count",
+          "INT UNSIGNED",
+          "NULL",
+          ""
+        ],
+        [
+          "raw_score",
+          "DECIMAL(18,6)",
+          "NULL",
+          ""
+        ],
+        [
+          "max_score",
+          "DECIMAL(18,6)",
+          "NULL",
+          ""
+        ],
+        [
+          "percentage",
+          "DECIMAL(18,6)",
+          "NULL",
+          ""
+        ],
+        [
+          "grading_version",
+          "VARCHAR(100)",
+          "NULL",
+          ""
+        ],
+        [
+          "computed_at",
+          "DATETIME(6)",
+          "NULL",
+          ""
+        ],
+        [
+          "origin",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "quality",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "attempt_id"
+        ]
+      ],
+      "indexes": [],
+      "checks": [
+        "correct_count IS NULL OR question_count IS NULL OR correct_count <= question_count",
+        "max_score IS NULL OR max_score >= 0",
+        "origin IN ('native','legacy')"
+      ],
+      "fks": [
+        {
+          "columns": [
+            "attempt_id"
+          ],
+          "table": "exam_attempts",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Quiz",
+      "name": "retake_grants",
+      "purpose": "Quyền thi lại, không xóa attempt cũ",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "participant_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "prior_attempt_id",
+          "BIGINT UNSIGNED",
+          "NULL",
+          ""
+        ],
+        [
+          "granted_by",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "reason",
+          "TEXT",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "state",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "expires_at",
+          "DATETIME(6)",
+          "NULL",
+          ""
+        ],
+        [
+          "consumed_attempt_id",
+          "BIGINT UNSIGNED",
+          "NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "consumed_attempt_id"
+        ]
+      ],
+      "indexes": [
+        [
+          "participant_id",
+          "state"
+        ]
+      ],
+      "checks": [
+        "state IN ('granted','consumed','revoked','expired')"
+      ],
+      "fks": [
+        {
+          "columns": [
+            "participant_id"
+          ],
+          "table": "evaluation_participants",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "prior_attempt_id",
+            "participant_id"
+          ],
+          "table": "exam_attempts",
+          "references": [
+            "id",
+            "participant_id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "consumed_attempt_id",
+            "participant_id"
+          ],
+          "table": "exam_attempts",
+          "references": [
+            "id",
+            "participant_id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "granted_by"
+          ],
+          "table": "users",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Assessment",
+      "name": "assessment_templates",
+      "purpose": "Bộ tiêu chí",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "code",
+          "VARCHAR(100)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "name",
+          "VARCHAR(255)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "state",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "code"
+        ]
+      ],
+      "indexes": [],
+      "checks": [
+        "state IN ('draft','active','retired')"
+      ],
+      "fks": [],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Assessment",
+      "name": "assessment_template_versions",
+      "purpose": "Bộ tiêu chí phiên bản",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "template_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "revision",
+          "INT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "state",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "published_at",
+          "DATETIME(6)",
+          "NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "template_id",
+          "revision"
+        ]
+      ],
+      "indexes": [],
+      "checks": [
+        "revision >= 1",
+        "state IN ('draft','published','retired')"
+      ],
+      "fks": [
+        {
+          "columns": [
+            "template_id"
+          ],
+          "table": "assessment_templates",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Assessment",
+      "name": "assessment_criteria",
+      "purpose": "Tiêu chí và thang điểm đã version",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "template_version_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "ordinal",
+          "INT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "prompt",
+          "TEXT",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "scale",
+          "JSON",
+          "NOT NULL",
+          "allowed values and labels"
+        ],
+        [
+          "weight",
+          "DECIMAL(18,6)",
+          "NULL",
+          ""
+        ],
+        [
+          "max_points",
+          "DECIMAL(18,6)",
+          "NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "template_version_id",
+          "ordinal"
+        ],
+        [
+          "id",
+          "template_version_id"
+        ]
+      ],
+      "indexes": [],
+      "checks": [
+        "ordinal >= 1",
+        "max_points IS NULL OR max_points >= 0",
+        "weight IS NULL OR weight >= 0"
+      ],
+      "fks": [
+        {
+          "columns": [
+            "template_version_id"
+          ],
+          "table": "assessment_template_versions",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Assessment",
+      "name": "assessments",
+      "purpose": "Một dòng revision của đánh giá; historical unmapped archive",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "participant_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "template_version_id",
+          "BIGINT UNSIGNED",
+          "NULL",
+          ""
+        ],
+        [
+          "revision",
+          "INT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "reviewer_id",
+          "BIGINT UNSIGNED",
+          "NULL",
+          ""
+        ],
+        [
+          "state",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "score",
+          "DECIMAL(18,6)",
+          "NULL",
+          ""
+        ],
+        [
+          "submitted_at",
+          "DATETIME(6)",
+          "NULL",
+          ""
+        ],
+        [
+          "decided_at",
+          "DATETIME(6)",
+          "NULL",
+          ""
+        ],
+        [
+          "reviewer_comment",
+          "MEDIUMTEXT",
+          "NULL",
+          ""
+        ],
+        [
+          "approver_comment",
+          "MEDIUMTEXT",
+          "NULL",
+          ""
+        ],
+        [
+          "rejection_reason",
+          "TEXT",
+          "NULL",
+          ""
+        ],
+        [
+          "origin",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "lock_version",
+          "INT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "participant_id",
+          "revision"
+        ],
+        [
+          "id",
+          "template_version_id"
+        ]
+      ],
+      "indexes": [
+        [
+          "participant_id",
+          "state"
+        ],
+        [
+          "reviewer_id",
+          "state"
+        ]
+      ],
+      "checks": [
+        "revision >= 1",
+        "lock_version >= 1",
+        "origin IN ('native','legacy')",
+        "state IN ('draft','submitted','approved','rejected','legacy_archived')"
+      ],
+      "fks": [
+        {
+          "columns": [
+            "participant_id"
+          ],
+          "table": "evaluation_participants",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "template_version_id"
+          ],
+          "table": "assessment_template_versions",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "reviewer_id"
+          ],
+          "table": "users",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": [
+        "origin = 'legacy' OR template_version_id IS NOT NULL"
+      ]
+    },
+    {
+      "owner": "Assessment",
+      "name": "assessment_answers",
+      "purpose": "Chi tiết tiêu chí và snapshot cho lịch sử",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "assessment_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "template_version_id",
+          "BIGINT UNSIGNED",
+          "NULL",
+          ""
+        ],
+        [
+          "criterion_id",
+          "BIGINT UNSIGNED",
+          "NULL",
+          ""
+        ],
+        [
+          "ordinal",
+          "INT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "prompt_snapshot",
+          "TEXT",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "points",
+          "DECIMAL(18,6)",
+          "NULL",
+          ""
+        ],
+        [
+          "comment",
+          "TEXT",
+          "NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "assessment_id",
+          "ordinal"
+        ]
+      ],
+      "indexes": [],
+      "checks": [
+        "ordinal >= 1"
+      ],
+      "fks": [
+        {
+          "columns": [
+            "assessment_id"
+          ],
+          "table": "assessments",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "assessment_id",
+            "template_version_id"
+          ],
+          "table": "assessments",
+          "references": [
+            "id",
+            "template_version_id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "criterion_id",
+            "template_version_id"
+          ],
+          "table": "assessment_criteria",
+          "references": [
+            "id",
+            "template_version_id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": [
+        "criterion_id IS NULL OR template_version_id IS NOT NULL"
+      ]
+    },
+    {
+      "owner": "Performance",
+      "name": "performance_results",
+      "purpose": "Revision điểm kinh doanh",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "participant_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "revision",
+          "INT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "score",
+          "DECIMAL(18,6)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "state",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "source_kind",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "recorded_by",
+          "BIGINT UNSIGNED",
+          "NULL",
+          ""
+        ],
+        [
+          "recorded_at",
+          "DATETIME(6)",
+          "NULL",
+          ""
+        ],
+        [
+          "reason",
+          "TEXT",
+          "NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "participant_id",
+          "revision"
+        ]
+      ],
+      "indexes": [
+        [
+          "participant_id",
+          "state"
+        ]
+      ],
+      "checks": [
+        "revision >= 1",
+        "state IN ('draft','approved','superseded','legacy_archived')"
+      ],
+      "fks": [
+        {
+          "columns": [
+            "participant_id"
+          ],
+          "table": "evaluation_participants",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "recorded_by"
+          ],
+          "table": "users",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Scoring",
+      "name": "scoring_rules",
+      "purpose": "Danh tính quy tắc",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "code",
+          "VARCHAR(100)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "name",
+          "VARCHAR(255)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "state",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "code"
+        ]
+      ],
+      "indexes": [],
+      "checks": [
+        "state IN ('draft','active','retired')"
+      ],
+      "fks": [],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Scoring",
+      "name": "scoring_rule_versions",
+      "purpose": "Cấu hình công thức allowlisted; không arbitrary code",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "rule_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "revision",
+          "INT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "formula_kind",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "config",
+          "JSON",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "rounding_policy",
+          "JSON",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "state",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "published_at",
+          "DATETIME(6)",
+          "NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "rule_id",
+          "revision"
+        ]
+      ],
+      "indexes": [],
+      "checks": [
+        "revision >= 1",
+        "state IN ('draft','published','retired')"
+      ],
+      "fks": [
+        {
+          "columns": [
+            "rule_id"
+          ],
+          "table": "scoring_rules",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Scoring",
+      "name": "rating_bands",
+      "purpose": "Ngưỡng phân loại versioned",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "rule_version_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "ordinal",
+          "INT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "rating_code",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "label",
+          "VARCHAR(160)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "lower_bound",
+          "DECIMAL(18,6)",
+          "NULL",
+          ""
+        ],
+        [
+          "upper_bound",
+          "DECIMAL(18,6)",
+          "NULL",
+          ""
+        ],
+        [
+          "lower_inclusive",
+          "BOOLEAN",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "upper_inclusive",
+          "BOOLEAN",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "condition_config",
+          "JSON",
+          "NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "rule_version_id",
+          "ordinal"
+        ]
+      ],
+      "indexes": [],
+      "checks": [
+        "ordinal >= 1",
+        "upper_bound IS NULL OR lower_bound IS NULL OR upper_bound >= lower_bound"
+      ],
+      "fks": [
+        {
+          "columns": [
+            "rule_version_id"
+          ],
+          "table": "scoring_rule_versions",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Scoring",
+      "name": "evaluation_results",
+      "purpose": "Kết quả tổng hợp versioned, canonical published pointer",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "participant_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "revision",
+          "INT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "rule_version_id",
+          "BIGINT UNSIGNED",
+          "NULL",
+          ""
+        ],
+        [
+          "knowledge_result_id",
+          "BIGINT UNSIGNED",
+          "NULL",
+          ""
+        ],
+        [
+          "assessment_id",
+          "BIGINT UNSIGNED",
+          "NULL",
+          ""
+        ],
+        [
+          "performance_result_id",
+          "BIGINT UNSIGNED",
+          "NULL",
+          ""
+        ],
+        [
+          "input_snapshot",
+          "JSON",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "intermediate_values",
+          "JSON",
+          "NULL",
+          ""
+        ],
+        [
+          "final_score",
+          "DECIMAL(18,6)",
+          "NULL",
+          ""
+        ],
+        [
+          "rating_code",
+          "VARCHAR(64)",
+          "NULL",
+          ""
+        ],
+        [
+          "state",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "origin",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "published_at",
+          "DATETIME(6)",
+          "NULL",
+          ""
+        ],
+        [
+          "lock_version",
+          "INT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "participant_id",
+          "revision"
+        ],
+        [
+          "id",
+          "participant_id"
+        ]
+      ],
+      "indexes": [
+        [
+          "participant_id",
+          "state"
+        ],
+        [
+          "published_at"
+        ]
+      ],
+      "checks": [
+        "revision >= 1",
+        "lock_version >= 1",
+        "origin IN ('native','legacy')",
+        "state IN ('incomplete','draft','approved','published','superseded','legacy_archived')"
+      ],
+      "fks": [
+        {
+          "columns": [
+            "participant_id"
+          ],
+          "table": "evaluation_participants",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "rule_version_id"
+          ],
+          "table": "scoring_rule_versions",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "knowledge_result_id"
+          ],
+          "table": "knowledge_results",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "assessment_id"
+          ],
+          "table": "assessments",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "performance_result_id"
+          ],
+          "table": "performance_results",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": [
+        "origin = 'legacy' OR rule_version_id IS NOT NULL"
+      ]
+    },
+    {
+      "owner": "Scoring",
+      "name": "published_result_pointers",
+      "purpose": "Một revision công bố hiện hành/participant",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "participant_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "result_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "published_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "participant_id"
+        ],
+        [
+          "result_id"
+        ]
+      ],
+      "indexes": [],
+      "checks": [],
+      "fks": [
+        {
+          "columns": [
+            "participant_id"
+          ],
+          "table": "evaluation_participants",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "result_id",
+            "participant_id"
+          ],
+          "table": "evaluation_results",
+          "references": [
+            "id",
+            "participant_id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Workflow",
+      "name": "workflow_templates",
+      "purpose": "Định nghĩa luồng",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "code",
+          "VARCHAR(100)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "name",
+          "VARCHAR(255)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "state",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "code"
+        ]
+      ],
+      "indexes": [],
+      "checks": [
+        "state IN ('draft','active','retired')"
+      ],
+      "fks": [],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Workflow",
+      "name": "workflow_versions",
+      "purpose": "Luồng phê duyệt đóng băng",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "template_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "revision",
+          "INT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "definition",
+          "JSON",
+          "NOT NULL",
+          "ordered steps/permission and scope"
+        ],
+        [
+          "state",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "template_id",
+          "revision"
+        ]
+      ],
+      "indexes": [],
+      "checks": [
+        "revision >= 1",
+        "state IN ('draft','published','retired')"
+      ],
+      "fks": [
+        {
+          "columns": [
+            "template_id"
+          ],
+          "table": "workflow_templates",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Workflow",
+      "name": "workflow_instances",
+      "purpose": "Luồng đang chạy; polymorphic owner enforced by contract",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "workflow_version_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "resource_type",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "resource_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "resource_revision",
+          "INT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "cycle_id",
+          "BIGINT UNSIGNED",
+          "NULL",
+          ""
+        ],
+        [
+          "state",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "current_step",
+          "INT UNSIGNED",
+          "NULL",
+          ""
+        ],
+        [
+          "lock_version",
+          "INT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "resource_type",
+          "resource_id",
+          "resource_revision"
+        ]
+      ],
+      "indexes": [
+        [
+          "state",
+          "current_step"
+        ],
+        [
+          "cycle_id"
+        ]
+      ],
+      "checks": [
+        "lock_version >= 1",
+        "state IN ('pending','approved','rejected','cancelled')"
+      ],
+      "fks": [
+        {
+          "columns": [
+            "workflow_version_id"
+          ],
+          "table": "workflow_versions",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "cycle_id"
+          ],
+          "table": "evaluation_cycles",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Workflow",
+      "name": "workflow_actions",
+      "purpose": "Nhật ký quyết định append-only",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "instance_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "sequence_no",
+          "INT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "step_no",
+          "INT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "actor_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "decision",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "reason",
+          "TEXT",
+          "NULL",
+          ""
+        ],
+        [
+          "acted_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "instance_id",
+          "sequence_no"
+        ]
+      ],
+      "indexes": [],
+      "checks": [
+        "sequence_no >= 1"
+      ],
+      "fks": [
+        {
+          "columns": [
+            "instance_id"
+          ],
+          "table": "workflow_instances",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "actor_id"
+          ],
+          "table": "users",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Passport",
+      "name": "passport_periods",
+      "purpose": "Năm/đợt độc lập",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "year",
+          "SMALLINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "period_no",
+          "INT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "name",
+          "VARCHAR(255)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "starts_at",
+          "DATETIME(6)",
+          "NULL",
+          ""
+        ],
+        [
+          "ends_at",
+          "DATETIME(6)",
+          "NULL",
+          ""
+        ],
+        [
+          "completion_policy",
+          "JSON",
+          "NULL",
+          ""
+        ],
+        [
+          "state",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "year",
+          "period_no"
+        ]
+      ],
+      "indexes": [
+        [
+          "state",
+          "starts_at"
+        ]
+      ],
+      "checks": [
+        "period_no >= 1",
+        "ends_at IS NULL OR starts_at IS NULL OR ends_at > starts_at",
+        "state IN ('draft','active','closed','archived')"
+      ],
+      "fks": [],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Passport",
+      "name": "passport_tasks",
+      "purpose": "Danh tính nhiệm vụ",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "code",
+          "VARCHAR(100)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "name",
+          "VARCHAR(255)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "state",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "code"
+        ]
+      ],
+      "indexes": [],
+      "checks": [
+        "state IN ('draft','active','retired')"
+      ],
+      "fks": [],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Passport",
+      "name": "passport_task_versions",
+      "purpose": "Nội dung/version và điều kiện phản hồi",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "task_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "revision",
+          "INT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "name",
+          "VARCHAR(255)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "description",
+          "MEDIUMTEXT",
+          "NULL",
+          ""
+        ],
+        [
+          "note",
+          "TEXT",
+          "NULL",
+          ""
+        ],
+        [
+          "feedback_required",
+          "BOOLEAN",
+          "NULL",
+          ""
+        ],
+        [
+          "assigned_admin_id",
+          "BIGINT UNSIGNED",
+          "NULL",
+          ""
+        ],
+        [
+          "state",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "task_id",
+          "revision"
+        ]
+      ],
+      "indexes": [],
+      "checks": [
+        "revision >= 1",
+        "state IN ('draft','published','retired')"
+      ],
+      "fks": [
+        {
+          "columns": [
+            "task_id"
+          ],
+          "table": "passport_tasks",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "assigned_admin_id"
+          ],
+          "table": "users",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Passport",
+      "name": "passport_period_tasks",
+      "purpose": "Gán phiên bản nhiệm vụ cho đợt",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "period_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "task_version_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "period_id",
+          "task_version_id"
+        ]
+      ],
+      "indexes": [
+        [
+          "task_version_id"
+        ]
+      ],
+      "checks": [],
+      "fks": [
+        {
+          "columns": [
+            "period_id"
+          ],
+          "table": "passport_periods",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "task_version_id"
+          ],
+          "table": "passport_task_versions",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Passport",
+      "name": "passport_task_groups",
+      "purpose": "Đối tượng nhóm theo version",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "task_version_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "group_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "task_version_id",
+          "group_id"
+        ]
+      ],
+      "indexes": [
+        [
+          "group_id"
+        ]
+      ],
+      "checks": [],
+      "fks": [
+        {
+          "columns": [
+            "task_version_id"
+          ],
+          "table": "passport_task_versions",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "group_id"
+          ],
+          "table": "employee_groups",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Passport",
+      "name": "passport_submissions",
+      "purpose": "Revision hoạt động theo employee/đợt/task",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "employee_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "period_task_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "revision",
+          "INT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "task_name",
+          "VARCHAR(255)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "comment",
+          "MEDIUMTEXT",
+          "NULL",
+          ""
+        ],
+        [
+          "completed_on",
+          "DATE",
+          "NULL",
+          ""
+        ],
+        [
+          "state",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "submitted_at",
+          "DATETIME(6)",
+          "NULL",
+          ""
+        ],
+        [
+          "origin",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "employee_id",
+          "period_task_id",
+          "revision"
+        ]
+      ],
+      "indexes": [
+        [
+          "period_task_id",
+          "state"
+        ],
+        [
+          "employee_id",
+          "state"
+        ]
+      ],
+      "checks": [
+        "revision >= 1",
+        "state IN ('draft','submitted','confirmed','rejected','legacy_archived')",
+        "origin IN ('native','legacy')"
+      ],
+      "fks": [
+        {
+          "columns": [
+            "employee_id"
+          ],
+          "table": "employees",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "period_task_id"
+          ],
+          "table": "passport_period_tasks",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Passport",
+      "name": "passport_feedback",
+      "purpose": "Phản hồi theo submission",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "submission_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "author_id",
+          "BIGINT UNSIGNED",
+          "NULL",
+          ""
+        ],
+        [
+          "body",
+          "TEXT",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "posted_at",
+          "DATETIME(6)",
+          "NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [],
+      "indexes": [
+        [
+          "submission_id",
+          "posted_at"
+        ]
+      ],
+      "checks": [],
+      "fks": [
+        {
+          "columns": [
+            "submission_id"
+          ],
+          "table": "passport_submissions",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "author_id"
+          ],
+          "table": "users",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Passport",
+      "name": "passport_submission_files",
+      "purpose": "Minh chứng private",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "submission_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "file_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "submission_id",
+          "file_id"
+        ]
+      ],
+      "indexes": [],
+      "checks": [],
+      "fks": [
+        {
+          "columns": [
+            "submission_id"
+          ],
+          "table": "passport_submissions",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "file_id"
+          ],
+          "table": "stored_files",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Notification",
+      "name": "notification_templates",
+      "purpose": "Mẫu có revision",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "code",
+          "VARCHAR(100)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "revision",
+          "INT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "subject",
+          "VARCHAR(255)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "body",
+          "MEDIUMTEXT",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "state",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "code",
+          "revision"
+        ]
+      ],
+      "indexes": [],
+      "checks": [
+        "revision >= 1",
+        "state IN ('draft','active','retired')"
+      ],
+      "fks": [],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Notification",
+      "name": "notifications",
+      "purpose": "Inbox, nội dung tối thiểu",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "user_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "template_id",
+          "BIGINT UNSIGNED",
+          "NULL",
+          ""
+        ],
+        [
+          "event_key",
+          "VARCHAR(180)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "payload",
+          "JSON",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "read_at",
+          "DATETIME(6)",
+          "NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "user_id",
+          "event_key"
+        ]
+      ],
+      "indexes": [
+        [
+          "user_id",
+          "read_at",
+          "created_at"
+        ]
+      ],
+      "checks": [],
+      "fks": [
+        {
+          "columns": [
+            "user_id"
+          ],
+          "table": "users",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "template_id"
+          ],
+          "table": "notification_templates",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Notification",
+      "name": "notification_deliveries",
+      "purpose": "Delivery status per channel",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "notification_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "channel",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "dedupe_key",
+          "VARCHAR(180)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "state",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "attempt_count",
+          "INT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "sent_at",
+          "DATETIME(6)",
+          "NULL",
+          ""
+        ],
+        [
+          "provider_ref",
+          "VARCHAR(255)",
+          "NULL",
+          ""
+        ],
+        [
+          "last_error_code",
+          "VARCHAR(64)",
+          "NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "dedupe_key"
+        ]
+      ],
+      "indexes": [
+        [
+          "state",
+          "created_at"
+        ],
+        [
+          "notification_id"
+        ]
+      ],
+      "checks": [
+        "state IN ('queued','sending','sent','failed','unknown')"
+      ],
+      "fks": [
+        {
+          "columns": [
+            "notification_id"
+          ],
+          "table": "notifications",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Support",
+      "name": "support_feedback",
+      "purpose": "Phản hồi legacy có thể chưa khớp employee",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "employee_id",
+          "BIGINT UNSIGNED",
+          "NULL",
+          ""
+        ],
+        [
+          "group_id",
+          "BIGINT UNSIGNED",
+          "NULL",
+          ""
+        ],
+        [
+          "sender_snapshot",
+          "JSON",
+          "NULL",
+          "restricted legacy contact"
+        ],
+        [
+          "body",
+          "TEXT",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "state",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "submitted_at",
+          "DATETIME(6)",
+          "NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [],
+      "indexes": [
+        [
+          "state",
+          "submitted_at"
+        ],
+        [
+          "employee_id"
+        ]
+      ],
+      "checks": [],
+      "fks": [
+        {
+          "columns": [
+            "employee_id"
+          ],
+          "table": "employees",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "group_id"
+          ],
+          "table": "employee_groups",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Support",
+      "name": "help_articles",
+      "purpose": "Nội dung trợ giúp; không auto map article legacy",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "title",
+          "VARCHAR(255)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "body",
+          "MEDIUMTEXT",
+          "NULL",
+          ""
+        ],
+        [
+          "video_file_id",
+          "BIGINT UNSIGNED",
+          "NULL",
+          ""
+        ],
+        [
+          "state",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "published_at",
+          "DATETIME(6)",
+          "NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [],
+      "indexes": [
+        [
+          "state",
+          "published_at"
+        ]
+      ],
+      "checks": [
+        "state IN ('draft','published','archived')"
+      ],
+      "fks": [
+        {
+          "columns": [
+            "video_file_id"
+          ],
+          "table": "stored_files",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Support",
+      "name": "help_article_groups",
+      "purpose": "Đối tượng trợ giúp",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "article_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "group_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "article_id",
+          "group_id"
+        ]
+      ],
+      "indexes": [
+        [
+          "group_id"
+        ]
+      ],
+      "checks": [],
+      "fks": [
+        {
+          "columns": [
+            "article_id"
+          ],
+          "table": "help_articles",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "group_id"
+          ],
+          "table": "employee_groups",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Reporting",
+      "name": "report_projections",
+      "purpose": "Read model rebuildable; scope at query",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "projection_type",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "resource_key",
+          "VARCHAR(160)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "cycle_id",
+          "BIGINT UNSIGNED",
+          "NULL",
+          ""
+        ],
+        [
+          "source_revision",
+          "INT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "payload",
+          "JSON",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "projected_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "projection_type",
+          "resource_key"
+        ]
+      ],
+      "indexes": [
+        [
+          "projection_type",
+          "cycle_id",
+          "projected_at"
+        ]
+      ],
+      "checks": [],
+      "fks": [
+        {
+          "columns": [
+            "cycle_id"
+          ],
+          "table": "evaluation_cycles",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Reporting",
+      "name": "report_exports",
+      "purpose": "Export filters, revision/as-of and private artifact",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "requested_by",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "cycle_id",
+          "BIGINT UNSIGNED",
+          "NULL",
+          ""
+        ],
+        [
+          "report_type",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "filters",
+          "JSON",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "snapshot_ref",
+          "JSON",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "state",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "file_id",
+          "BIGINT UNSIGNED",
+          "NULL",
+          ""
+        ],
+        [
+          "expires_at",
+          "DATETIME(6)",
+          "NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [],
+      "indexes": [
+        [
+          "requested_by",
+          "state"
+        ],
+        [
+          "state",
+          "expires_at"
+        ]
+      ],
+      "checks": [
+        "state IN ('queued','running','ready','failed','expired')"
+      ],
+      "fks": [
+        {
+          "columns": [
+            "requested_by"
+          ],
+          "table": "users",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "cycle_id"
+          ],
+          "table": "evaluation_cycles",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "file_id"
+          ],
+          "table": "stored_files",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Platform",
+      "name": "stored_files",
+      "purpose": "Private storage metadata; no public path",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "storage_key",
+          "VARCHAR(255)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "original_name",
+          "VARCHAR(255)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "mime_type",
+          "VARCHAR(120)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "byte_size",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "sha256",
+          "CHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "state",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "uploaded_by",
+          "BIGINT UNSIGNED",
+          "NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "storage_key"
+        ]
+      ],
+      "indexes": [
+        [
+          "state",
+          "created_at"
+        ],
+        [
+          "sha256"
+        ]
+      ],
+      "checks": [
+        "state IN ('quarantined','ready','rejected','deleted')"
+      ],
+      "fks": [
+        {
+          "columns": [
+            "uploaded_by"
+          ],
+          "table": "users",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Platform",
+      "name": "audit_logs",
+      "purpose": "Append-only audit; actor IDs may be service or deleted historical reference",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "event_uuid",
+          "CHAR(36)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "occurred_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "actor_id",
+          "BIGINT UNSIGNED",
+          "NULL",
+          ""
+        ],
+        [
+          "actor_kind",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "action",
+          "VARCHAR(120)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "resource_type",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "resource_id",
+          "VARCHAR(100)",
+          "NULL",
+          ""
+        ],
+        [
+          "cycle_id",
+          "BIGINT UNSIGNED",
+          "NULL",
+          ""
+        ],
+        [
+          "outcome",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "reason_code",
+          "VARCHAR(64)",
+          "NULL",
+          ""
+        ],
+        [
+          "correlation_id",
+          "CHAR(36)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "metadata",
+          "JSON",
+          "NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "event_uuid"
+        ]
+      ],
+      "indexes": [
+        [
+          "actor_id",
+          "occurred_at"
+        ],
+        [
+          "resource_type",
+          "resource_id",
+          "occurred_at"
+        ],
+        [
+          "correlation_id"
+        ],
+        [
+          "cycle_id",
+          "occurred_at"
+        ]
+      ],
+      "checks": [],
+      "fks": [],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Platform",
+      "name": "outbox_events",
+      "purpose": "Critical events persisted with owner mutation",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "event_uuid",
+          "CHAR(36)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "event_type",
+          "VARCHAR(120)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "schema_version",
+          "INT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "aggregate_type",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "aggregate_id",
+          "VARCHAR(100)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "aggregate_revision",
+          "INT UNSIGNED",
+          "NULL",
+          ""
+        ],
+        [
+          "payload",
+          "JSON",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "occurred_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "available_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "lease_until",
+          "DATETIME(6)",
+          "NULL",
+          ""
+        ],
+        [
+          "lease_token",
+          "CHAR(36)",
+          "NULL",
+          ""
+        ],
+        [
+          "published_at",
+          "DATETIME(6)",
+          "NULL",
+          ""
+        ],
+        [
+          "attempt_count",
+          "INT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "event_uuid"
+        ]
+      ],
+      "indexes": [
+        [
+          "published_at",
+          "available_at",
+          "lease_until"
+        ],
+        [
+          "aggregate_type",
+          "aggregate_id"
+        ]
+      ],
+      "checks": [
+        "schema_version >= 1"
+      ],
+      "fks": [],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Platform",
+      "name": "processed_events",
+      "purpose": "Consumer dedupe transaction",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "event_uuid",
+          "CHAR(36)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "handler",
+          "VARCHAR(120)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "processed_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "event_uuid",
+          "handler"
+        ]
+      ],
+      "indexes": [],
+      "checks": [],
+      "fks": [],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Platform",
+      "name": "idempotency_keys",
+      "purpose": "Scoped request receipt",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "actor_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "action",
+          "VARCHAR(120)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "resource_key",
+          "VARCHAR(120)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "request_key",
+          "VARCHAR(128)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "request_hash",
+          "CHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "response_status",
+          "SMALLINT UNSIGNED",
+          "NULL",
+          ""
+        ],
+        [
+          "receipt",
+          "JSON",
+          "NULL",
+          "allowlisted no secrets"
+        ],
+        [
+          "expires_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "actor_id",
+          "action",
+          "resource_key",
+          "request_key"
+        ]
+      ],
+      "indexes": [
+        [
+          "expires_at"
+        ]
+      ],
+      "checks": [],
+      "fks": [
+        {
+          "columns": [
+            "actor_id"
+          ],
+          "table": "users",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Platform",
+      "name": "import_batches",
+      "purpose": "Generic import job tracking, owner handles writes",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "owner_module",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "requested_by",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "file_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "state",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "stats",
+          "JSON",
+          "NULL",
+          ""
+        ],
+        [
+          "confirmed_at",
+          "DATETIME(6)",
+          "NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [],
+      "indexes": [
+        [
+          "owner_module",
+          "state"
+        ],
+        [
+          "requested_by"
+        ]
+      ],
+      "checks": [],
+      "fks": [
+        {
+          "columns": [
+            "requested_by"
+          ],
+          "table": "users",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        },
+        {
+          "columns": [
+            "file_id"
+          ],
+          "table": "stored_files",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Platform",
+      "name": "import_row_errors",
+      "purpose": "Sanitized row error, no raw PII",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "batch_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "row_no",
+          "INT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "error_code",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "field_name",
+          "VARCHAR(100)",
+          "NULL",
+          ""
+        ],
+        [
+          "message",
+          "VARCHAR(255)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [],
+      "indexes": [
+        [
+          "batch_id",
+          "row_no"
+        ]
+      ],
+      "checks": [],
+      "fks": [
+        {
+          "columns": [
+            "batch_id"
+          ],
+          "table": "import_batches",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Migration",
+      "name": "migration_runs",
+      "purpose": "Controlled ETL manifest, no actual ETL yet",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "source_system",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "snapshot_digest",
+          "CHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "mapping_version",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "state",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "started_at",
+          "DATETIME(6)",
+          "NULL",
+          ""
+        ],
+        [
+          "finished_at",
+          "DATETIME(6)",
+          "NULL",
+          ""
+        ],
+        [
+          "stats",
+          "JSON",
+          "NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "source_system",
+          "snapshot_digest",
+          "mapping_version"
+        ]
+      ],
+      "indexes": [
+        [
+          "state"
+        ]
+      ],
+      "checks": [],
+      "fks": [],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Migration",
+      "name": "legacy_id_maps",
+      "purpose": "Crosswalk source table/key to target entity, one-to-many via target slot",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "source_system",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "source_table",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "source_key",
+          "VARCHAR(180)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "target_table",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "target_slot",
+          "VARCHAR(100)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "target_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "source_digest",
+          "CHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "run_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "source_system",
+          "source_table",
+          "source_key",
+          "target_table",
+          "target_slot"
+        ]
+      ],
+      "indexes": [
+        [
+          "target_table",
+          "target_id"
+        ],
+        [
+          "run_id"
+        ]
+      ],
+      "checks": [],
+      "fks": [
+        {
+          "columns": [
+            "run_id"
+          ],
+          "table": "migration_runs",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Migration",
+      "name": "migration_exceptions",
+      "purpose": "Quarantine ledger; raw evidence stored separately protected",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "run_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "source_table",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "source_key",
+          "VARCHAR(180)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "field_name",
+          "VARCHAR(100)",
+          "NULL",
+          ""
+        ],
+        [
+          "error_code",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "state",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "protected_ref",
+          "VARCHAR(255)",
+          "NULL",
+          ""
+        ],
+        [
+          "resolution",
+          "TEXT",
+          "NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [],
+      "indexes": [
+        [
+          "run_id",
+          "state"
+        ],
+        [
+          "source_table",
+          "source_key"
+        ]
+      ],
+      "checks": [],
+      "fks": [
+        {
+          "columns": [
+            "run_id"
+          ],
+          "table": "migration_runs",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": []
+    },
+    {
+      "owner": "Migration",
+      "name": "legacy_archives",
+      "purpose": "Restricted reference for unresolved/retained original metadata; no password",
+      "cols": [
+        [
+          "id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          "AUTO_INCREMENT; PK"
+        ],
+        [
+          "run_id",
+          "BIGINT UNSIGNED",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "source_table",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "source_key",
+          "VARCHAR(180)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "source_digest",
+          "CHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "protected_ref",
+          "VARCHAR(255)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "reason_code",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "state",
+          "VARCHAR(64)",
+          "NOT NULL",
+          ""
+        ],
+        [
+          "created_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes"
+        ],
+        [
+          "updated_at",
+          "DATETIME(6)",
+          "NOT NULL",
+          "UTC; application writes (append-only rows keep original value)"
+        ]
+      ],
+      "unique": [
+        [
+          "run_id",
+          "source_table",
+          "source_key"
+        ]
+      ],
+      "indexes": [],
+      "checks": [],
+      "fks": [
+        {
+          "columns": [
+            "run_id"
+          ],
+          "table": "migration_runs",
+          "references": [
+            "id"
+          ],
+          "onDelete": "RESTRICT",
+          "onUpdate": "RESTRICT"
+        }
+      ],
+      "applicationChecks": []
+    }
+  ]
+}

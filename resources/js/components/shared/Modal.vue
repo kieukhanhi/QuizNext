@@ -1,0 +1,8 @@
+<script setup lang="ts">
+import {ref,watch,nextTick,onBeforeUnmount,useId} from 'vue';import Icon from './Icon.vue';
+const props=withDefaults(defineProps<{open:boolean;title:string;drawer?:boolean}>(),{drawer:false});const emit=defineEmits<{'update:open':[value:boolean]}>();const el=ref<HTMLDialogElement|null>(null);const titleId=useId();let opener:HTMLElement|null=null;let overflow='';
+watch(()=>props.open,async(open)=>{await nextTick();if(!el.value)return;if(open&&!el.value.open){opener=document.activeElement instanceof HTMLElement?document.activeElement:null;overflow=document.body.style.overflow;document.body.style.overflow='hidden';el.value.showModal();}else if(!open&&el.value.open)el.value.close();},{immediate:true});
+function closed(){document.body.style.overflow=overflow;emit('update:open',false);opener?.focus();opener=null;}
+onBeforeUnmount(()=>{if(el.value?.open){el.value.close();document.body.style.overflow=overflow;}});
+</script>
+<template><dialog ref="el" :class="['qn-dialog',drawer?'qn-drawer':'']" :aria-labelledby="titleId" @close="closed"><div class="qn-dialog-head qn-between"><h2 :id="titleId" class="qn-h2">{{title}}</h2><button type="button" aria-label="Đóng hộp thoại" class="qn-button secondary" @click="emit('update:open',false)"><Icon name="close" :size="18"/></button></div><div class="qn-dialog-body"><slot/></div><div v-if="$slots.footer" class="qn-dialog-foot"><slot name="footer"/></div></dialog></template>
