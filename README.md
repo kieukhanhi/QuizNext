@@ -1,11 +1,11 @@
 # QuizNext
-Hệ thống đánh giá năng lực và hiệu suất nhân viên. Bước 07: Organization & Identity — đăng nhập và quản lý nhân sự trên môi trường độc lập; chưa cho phép production.
+Hệ thống đánh giá năng lực và hiệu suất nhân viên. Bước 08: Evaluation Engine — kỳ đánh giá có phiên bản và phạm vi quyền, chỉ local/testing.
 
 ## Local Windows (PowerShell)
 PHP 8.5 mục tiêu (Laravel 13 hỗ trợ PHP 8.3–8.5), Composer 2, Node >=22.12.0, npm, pdo_sqlite, mbstring, openssl, DOM/XML, fileinfo, curl, zip. Chỉ môi trường độc lập; không dùng .env hoặc credential production.
 
 ```powershell
-git clone -b feature/phase-07-organization https://github.com/kieukhanhi/QuizNext.git
+git clone -b feature/phase-08-evaluation https://github.com/kieukhanhi/QuizNext.git
 cd QuizNext
 composer install
 npm ci
@@ -42,3 +42,6 @@ Chỉ local/testing, không có dữ liệu thật. [Tài liệu Bước 06](doc
 
 ## Phase 07 nghiệp vụ
 Chỉ trên DB SQLite local mới, hoặc DB thử nghiệm riêng đã xác nhận. Không dùng dữ liệu thật. Bootstrap-admin chỉ chạy local/testing, khi users trống; nhập login chữ thường và passphrase >=15 ký tự, không có mật khẩu mặc định. Mở http://127.0.0.1:8000/login ; workspace tự hiển thị menu theo quyền. Tạo hồ sơ nhân viên, danh mục, tài khoản pending và grant. Recovery cần mail sandbox SMTP (không dùng mailer log hoặc mail thật); mặc định MAIL_MAILER=array không gửi email ra ngoài. Không production. [Implementation](docs/07-organization/IMPLEMENTATION.md).
+
+## Phase 08
+Sau khi kiểm tra .env SQLite local độc lập, `php artisan migrate` thêm 3 bảng và quyền evaluation cho role template hiện có. `/evaluations` sau đăng nhập, chọn Kỳ đánh giá. Dùng UTC cho lịch, tạo kỳ nháp, thêm nhân viên, rà soát điều kiện, công bố. Không có dữ liệu thật/production. [Tài liệu](docs/08-evaluation/IMPLEMENTATION.md). CI theo PROJECT_PLAN.md, không merge khi chưa PASS và nghiệm thu.
