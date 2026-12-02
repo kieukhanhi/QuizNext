@@ -17,10 +17,12 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->prepend(RequestCorrelation::class);
+        $middleware->trimStrings(except: ['current_password', 'password', 'password_confirmation']);
         $middleware->append(BaselineHeaders::class);
         $middleware->web(append: [HandleInertiaRequests::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->dontFlash(['current_password', 'password', 'password_confirmation', 'token']);
         $exceptions->shouldRenderJsonWhen(fn (Request $request): bool => $request->is('internal/v1/*') || $request->expectsJson());
         $exceptions->render(fn (Throwable $e, Request $request) => $request->is('internal/v1/*') ? JsonErrors::render($e, $request) : null);
     })->create();

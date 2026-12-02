@@ -67,3 +67,9 @@
 - UI04: WCAG 2.2 AA là mục tiêu; native dialog, keyboard, focus, labels, responsive và reduced motion. Chưa chứng nhận accessibility toàn diện.
 
 - D08 (2026-12-02): CI Bước 06 PASS; yêu cầu triển khai tiếp bước 7 được hiểu là đồng ý chuyển tiếp; PR #6 merge. Chỉ triển khai Organization & Identity, test độc lập. Q01–Q12 còn mở; không tự ánh xạ quyền legacy.
+
+## Bước 07 — đề xuất chờ nghiệm thu
+- O01: 10 bảng catalog; thêm UNIQUE users.email nullable để reset không nhầm. Code viết hoa, login/email viết thường. 
+- O02: 4 role template system_admin/HR/manager/employee; không map title; assigned deny. Manager read subtree, HR/global admin write toàn tổ chức; role editor tùy biến chưa triển khai.
+- O03: active/leave login, inactive/resigned deny; không tự map legacy. Account pending/reset, admin xác minh email thủ công. Session version, rate limit, re-auth sensitive.
+- O04: local/testing only, no MFA and full password blocklist yet, production blocked. CSV create-only/export with caps; Excel later; profile readonly. User confirmation required for role/status/security decisions.

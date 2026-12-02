@@ -14,6 +14,7 @@ final class GrantService
     public function grant(int $actor, int $userId, string $role, string $scope, ?int $unitId): void
     {
         DB::transaction(function () use ($actor, $userId, $role, $scope, $unitId): void {
+            DB::table('users')->orderBy('id')->lockForUpdate()->get(['id']);
             abort_unless($this->access->global($actor, 'identity.manage'), 403);
             abort_if($actor === $userId, 403);
             $user = DB::table('users')->where('id', $userId)->lockForUpdate()->first();
@@ -29,7 +30,7 @@ final class GrantService
                 throw ValidationException::withMessages(['role' => 'Vai trò hoặc phạm vi không hợp lệ.']);
             }
             $key = $scope === 'organization' ? 'organization:'.($unitId ?? 'all') : $scope;
-            $now = now('UTC');
+            $now = now('UTC')->format('Y-m-d H:i:s.u');
             $existing = DB::table('user_role_grants')->where('user_id', $userId)->where('role_id', $roleId)->where('scope_key', $key)->whereNull('revoked_at')->where(fn ($q) => $q->whereNull('valid_until')->orWhere('valid_until', '>', $now))->exists();
             if ($existing) {
                 throw ValidationException::withMessages(['role' => 'Quyền đã tồn tại.']);
@@ -43,6 +44,7 @@ final class GrantService
     public function revoke(int $actor, int $grantId): void
     {
         DB::transaction(function () use ($actor, $grantId): void {
+            DB::table('users')->orderBy('id')->lockForUpdate()->get(['id']);
             abort_unless($this->access->global($actor, 'identity.manage'), 403);
             $grant = DB::table('user_role_grants')->where('id', $grantId)->lockForUpdate()->first();
             abort_if($grant === null, 404);

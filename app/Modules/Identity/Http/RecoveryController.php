@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -46,7 +47,7 @@ final class RecoveryController
                 $url = rtrim((string) config('app.url'), '/').route('password.reset', ['token' => $token, 'email' => $email], false);
                 try {
                     Mail::raw('Liên kết đặt mật khẩu QuizNext (30 phút): '.$url, fn ($m) => $m->to($email)->subject('QuizNext - Đặt mật khẩu'));
-                } catch (\Throwable) {
+                } catch (Throwable) {
                     $audit->record(null, 'identity.recovery_delivery', 'user', null, 'failed', 'mail_failure');
                 }
             }
@@ -65,7 +66,7 @@ final class RecoveryController
         $input = $request->validate([
             'email' => ['required', 'email', 'max:254'],
             'token' => ['required', 'regex:/^[a-f0-9]{64}$/D'],
-            'password' => ['required', 'string', 'min:15', 'max:128', 'confirmed'],
+            'password' => ['required', 'string', 'min:15', 'max:128', 'confirmed', 'not_in:passwordpassword,123456789012345,1234567890123456,qwertyuiopasdfgh'],
         ]);
         $email = Str::lower(trim($input['email']));
         DB::transaction(function () use ($email, $input, $audit): void {

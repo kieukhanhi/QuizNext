@@ -44,6 +44,7 @@ final class AccountController
     public function store(Request $request, AccessControl $access, AuditWriter $audit): RedirectResponse
     {
         $actor = $this->authorizeRequest($request, $access, true);
+        $request->merge(['email' => strtolower(trim((string) $request->input('email')))]);
         $input = $request->validate([
             'login' => ['required', 'regex:/^[a-z0-9._-]{3,100}$/D', Rule::unique('users', 'login')],
             'employee_id' => ['required', 'integer', 'exists:employees,id', Rule::unique('users', 'employee_id')],
@@ -81,7 +82,9 @@ final class AccountController
         $actor = $this->authorizeRequest($request, $access, true);
         abort_if($actor === $user, 403);
         DB::transaction(function () use ($actor, $user, $audit): void {
-            $target = DB::table('users')->where('id', $user)->lockForUpdate()->first();
+            DB::table('users')->orderBy('id')->lockForUpdate()->get(['id']);
+            abort_unless(app(AccessControl::class)->global($actor, 'identity.manage'), 403);
+            $target = DB::table('users')->where('id', $user)->first();
             abort_if($target === null, 404);
             DB::table('users')->where('id', $user)->update(['state' => 'disabled', 'auth_version' => (int) $target->auth_version + 1, 'updated_at' => now('UTC')]);
             if ($target->email !== null) {

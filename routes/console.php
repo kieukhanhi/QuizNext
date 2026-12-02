@@ -1,5 +1,6 @@
 <?php
 
+use App\Modules\Identity\Application\BootstrapAdministrator;
 use Illuminate\Support\Facades\Artisan;
 
 Artisan::command('quiznext:core-check', function (): void {
@@ -27,6 +28,6 @@ Artisan::command('quiznext:bootstrap-admin', function (): void {
 
         return;
     }
-    app(\App\Modules\Identity\Application\BootstrapAdministrator::class)->create($login, $password);
+    app(BootstrapAdministrator::class)->create($login, $password);
     $this->info('Administrator created.');
 })->purpose('Bootstrap a single administrator on an empty local identity database');

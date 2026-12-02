@@ -84,7 +84,7 @@ final class CatalogController
         DB::transaction(function () use ($input, $actor, $audit): void {
             // Serializes graph edits across all relation types in this initial implementation.
             DB::table('employees')->orderBy('id')->lockForUpdate()->get(['id']);
-            $now = now('UTC');
+            $now = now('UTC')->format('Y-m-d H:i:s.u');
             $links = DB::table('employee_manager_links')->where('valid_from', '<=', $now)->where(fn ($q) => $q->whereNull('valid_until')->orWhere('valid_until', '>', $now))->get();
             $front = [(int) $input['manager_id']];
             $seen = [];

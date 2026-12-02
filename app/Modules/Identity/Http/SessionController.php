@@ -35,7 +35,7 @@ final class SessionController
         RateLimiter::hit($ipKey, 60);
         $user = User::query()->where('login', $login)->first();
         $valid = $user instanceof User && is_string($user->password) && Hash::check($input['password'], $user->password);
-        if (! $valid || $user->state !== 'active' || $user->password_reset_required || ($user->employee_id !== null && ! $directory->canAuthenticate((int) $user->employee_id))) {
+        if (! $user instanceof User || ! $valid || $user->state !== 'active' || $user->password_reset_required || ($user->employee_id !== null && ! $directory->canAuthenticate((int) $user->employee_id))) {
             $audit->record(null, 'identity.login', 'user', null, 'denied', 'invalid_credentials');
             throw ValidationException::withMessages(['login' => 'Thông tin đăng nhập không hợp lệ.']);
         }
