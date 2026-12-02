@@ -1,0 +1,19 @@
+# Quyết định
+## Đã xác nhận
+- D01: chọn phương án 3 Laravel và 15 bước; source mới ở QuizNext.
+- D02: không sửa repo Quiz, không thay đổi database; chờ nghiệm thu từng bước.
+## Đề xuất / cần xác nhận
+| ID | Nội dung | Đề xuất để xem xét | Chốt tại |
+|---|---|---|---|
+| Q01 | Công thức danh sách/export 70/30 rồi 70/30 so với chi tiết 80/20 và ma trận khác | Lấy nghiệp vụ được chủ dự án xác nhận làm chuẩn, lưu cả kết quả lịch sử | 01/11 |
+| Q02 | Miễn thi: trạng thái maternity và các trạng thái khác | Phân biệt miễn thi, nghỉ việc, không đủ điều kiện | 01/08 |
+| Q03 | Một hay nhiều kỳ active, cách chọn đề | Ràng buộc theo kỳ và đối tượng | 01/08/09 |
+| Q04 | Thi lại và ảnh hưởng đánh giá thái độ | Giữ lịch sử bất biến; xác định lượt tính điểm | 01/09 |
+| Q05 | Vai trò SS/KAS/KATL, RSM/KAM/MSM/MCM, HR/SC/HO/SD/ADM/SM | Xác nhận ma trận quyền thực tế và tuyến phê duyệt; không coi menu là kiểm soát quyền | 01/07 |
+| Q06 | 9 tiêu chí, 360 điểm; thang mức thái độ khác giữa dashboard và báo cáo | Chốt tiêu chí, thang điểm, ngưỡng và xử lý thiếu | 01/10/11 |
+| Q07 | Passport hai đợt, giới hạn thời gian, đạt >=4 mục | Chốt lịch và quy tắc đạt/duyệt | 01/12 |
+| Q08 | Mốc kết thúc thi 00:00; mất mạng/rời trang | Chốt hạn cuối và chính sách resume | 01/09 |
+| Q09 | Bảng article không có model rõ, users_view thiếu trong dump | Xác minh schema triển khai thật và quyết định giữ/loại | 04 |
+| Q10 | Hạ tầng, quy mô, concurrency, retention | Khảo sát trước thiết kế/kiểm thử | 03/14 |
+| Q11 | Dữ liệu và secret trong legacy, repo public | Chủ repo chuyển Private và thay thông tin xác thực; không thực hiện trong bước 01 | 02/khẩn cấp |
+| Q12 | KPI đa chỉ tiêu, 360, SSO, các kiểu câu hỏi mới | Để backlog sau parity, không mặc định triển khai | Sau duyệt phạm vi |
