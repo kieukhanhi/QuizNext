@@ -40,6 +40,7 @@ final class RequireActiveSession
             'canRead' => $this->access->employeeIds($actor, 'organization.read') !== [],
             'canManage' => $this->access->global($actor, 'organization.manage'),
             'canIdentity' => $this->access->global($actor, 'identity.manage'),
+            'canEvaluation' => $this->access->employeeIds($actor, 'evaluation.read') !== [],
             'canProfile' => $user->employee_id !== null && $this->access->employeeIds($actor, 'profile.read') !== [],
         ]);
         $response = $next($request);

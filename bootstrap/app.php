@@ -30,6 +30,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 return null;
             }
             $destination = match (true) {
+                $request->is('evaluations', 'evaluations/*') => '/evaluations'.($request->route('cycle') !== null ? '/'.(int) $request->route('cycle') : ''),
                 $request->is('admin/employees', 'admin/employees/*') => '/admin/employees',
                 $request->is('admin/catalogs', 'admin/catalogs/*', 'admin/manager-links') => '/admin/catalogs',
                 $request->is('admin/accounts', 'admin/accounts/*', 'admin/grants', 'admin/grants/*') => '/admin/accounts',
