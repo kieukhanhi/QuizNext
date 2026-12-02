@@ -40,3 +40,11 @@
 - A08: mã ID, trạng thái enum, table/index, snapshot và outbox schema chốt bước 04; không tự chọn công thức A/B, role, exemption, retake hoặc lịch Passport; Q01–Q12 giữ nguyên.
 
 - D05 (2026-12-02): Chủ dự án nghiệm thu Bước 03, cho phép thiết kế ERD, data dictionary, constraints và mapping 17 bảng legacy ở Bước 04. Không chạy migration, không sửa repo Quiz hay database. Q01–Q12 chưa tự đóng; bước 05 chờ nghiệm thu.
+
+## Bước 04 — đề xuất chờ nghiệm thu
+- B01: BIGINT UNSIGNED, UTC DATETIME(6), utf8mb4, DECIMAL(18,6), case normalization verified.
+- B02: 69 bảng ứng dụng dự kiến, framework tables riêng; chi tiết SCHEMA_CATALOG.json.
+- B03: FK RESTRICT, composite consistency, versioning and published pointer, application cross-row invariants.
+- B04: legacy attempt archived nếu thiếu exam version; giữ dữ liệu gốc, không suy ra trạng thái/điểm/công thức.
+- B05: crosswalk, protected archive/quarantine, reset credentials, no implicit grants.
+- B06: Q01–Q12 vẫn mở; production DDL và reconciliation chưa xác minh; không chạy migration.
