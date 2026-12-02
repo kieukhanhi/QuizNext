@@ -1,0 +1,5 @@
+<script setup lang="ts">
+import {Head} from '@inertiajs/vue3';import WorkspaceLayout from '../../layouts/WorkspaceLayout.vue';import PageHeading from '../../components/shared/PageHeading.vue';
+defineProps<{profile:{code:string;full_name:string;employment_status:string;location:string|null;email:string|null;phone:string|null}|null}>();
+</script>
+<template><Head title="Hồ sơ cá nhân"/><WorkspaceLayout title="Hồ sơ cá nhân"><PageHeading title="Hồ sơ cá nhân" subtitle="Thông tin được quản lý bởi nhân sự."/><section v-if="profile" class="qn-card"><dl class="grid gap-5 sm:grid-cols-2"><div><dt class="qn-muted">Mã nhân viên</dt><dd>{{profile.code}}</dd></div><div><dt class="qn-muted">Họ và tên</dt><dd>{{profile.full_name}}</dd></div><div><dt class="qn-muted">Trạng thái</dt><dd>{{profile.employment_status}}</dd></div><div><dt class="qn-muted">Địa điểm</dt><dd>{{profile.location??'—'}}</dd></div><div><dt class="qn-muted">Email hồ sơ</dt><dd>{{profile.email??'—'}}</dd></div><div><dt class="qn-muted">Điện thoại</dt><dd>{{profile.phone??'—'}}</dd></div></dl></section></WorkspaceLayout></template>

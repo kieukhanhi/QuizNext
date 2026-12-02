@@ -8,6 +8,7 @@ use App\Modules\Organization\Contracts\EmployeeDirectory;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Inertia\Inertia;
 use Symfony\Component\HttpFoundation\Response;
 
 final class RequireActiveSession
@@ -31,6 +32,14 @@ final class RequireActiveSession
             return redirect()->route('login');
         }
         $request->session()->put('identity.last', $now);
+        $actor = (int) $user->id;
+        Inertia::share('identity', [
+            'login' => $user->login,
+            'canRead' => $access->employeeIds($actor, 'organization.read') !== [],
+            'canManage' => $access->global($actor, 'organization.manage'),
+            'canIdentity' => $access->global($actor, 'identity.manage'),
+            'canProfile' => $user->employee_id !== null && $access->employeeIds($actor, 'profile.read') !== [],
+        ]);
         $response = $next($request);
         $response->headers->set('Cache-Control', 'no-store, private');
 

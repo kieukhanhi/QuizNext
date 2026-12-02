@@ -12,6 +12,9 @@ final class DevelopmentOnly
     {
         abort_unless(app()->environment('local', 'testing'), 404);
 
-        return $next($request);
+        $response = $next($request);
+        $response->headers->set('Cache-Control', 'no-store, private');
+
+        return $response;
     }
 }
