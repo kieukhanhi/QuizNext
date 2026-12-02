@@ -43,7 +43,6 @@ return new class extends Migration
             $table->dateTime('updated_at', 6);
             $table->unique(['code'], 'roles_uq_1');
 
-
         });
         if (DB::connection()->getDriverName() === 'mysql') {
             DB::statement('ALTER TABLE roles ADD CONSTRAINT roles_ck_1 CHECK (state IN (\'active\',\'inactive\'))');
@@ -57,9 +56,7 @@ return new class extends Migration
             $table->dateTime('updated_at', 6);
             $table->unique(['code'], 'permissions_uq_1');
 
-
         });
-
 
         Schema::create('role_permissions', function (Blueprint $table) {
             $table->id();
@@ -72,7 +69,6 @@ return new class extends Migration
             $table->foreign(['role_id'], 'role_permissions_fk_1')->references(['id'])->on('roles')->restrictOnDelete()->restrictOnUpdate();
             $table->foreign(['permission_id'], 'role_permissions_fk_2')->references(['id'])->on('permissions')->restrictOnDelete()->restrictOnUpdate();
         });
-
 
         Schema::create('user_role_grants', function (Blueprint $table) {
             $table->id();

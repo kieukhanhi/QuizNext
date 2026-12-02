@@ -6,12 +6,13 @@ use App\Modules\Identity\Contracts\AccessControl;
 use App\Modules\Organization\Contracts\EmployeeDirectory;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use stdClass;
 
 final class DatabaseAccessControl implements AccessControl
 {
     public function __construct(private EmployeeDirectory $directory) {}
 
-    /** @return Collection<int, object> */
+    /** @return Collection<int, stdClass> */
     private function grants(int $actorId, string $permission): Collection
     {
         $now = now('UTC')->format('Y-m-d H:i:s.u');

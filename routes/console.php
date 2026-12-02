@@ -9,7 +9,6 @@ Artisan::command('quiznext:core-check', function (): void {
     $this->line('This command does not connect to or modify any database.');
 })->purpose('Check the QuizNext module registry without database access');
 
-
 Artisan::command('quiznext:bootstrap-admin', function (): void {
     if (! app()->environment('local', 'testing')) {
         $this->error('Only available in local/testing.');

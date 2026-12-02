@@ -67,14 +67,14 @@ final class CatalogController
             if ($id === null) {
                 $key = DB::table($table)->insertGetId([...$input, 'created_at' => now('UTC'), 'updated_at' => now('UTC')]);
             } else {
-                abort_unless(DB::table($table)->where('id', $id)->lockForUpdate()->first(), 404);
+                abort_unless(DB::table($table)->where('id', $id)->lockForUpdate()->first() !== null, 404);
                 DB::table($table)->where('id', $id)->update([...$input, 'updated_at' => now('UTC')]);
                 $key = $id;
             }
             $audit->record($actor, 'organization.catalog_save', $table, (string) $key);
         });
 
-        return back()->with('status', 'Đã lưu danh mục.');
+        return redirect('/admin/catalogs')->with('status', 'Đã lưu danh mục.');
     }
 
     public function manager(Request $request, AccessControl $access, AuditWriter $audit): RedirectResponse
@@ -109,6 +109,6 @@ final class CatalogController
             $audit->record($actor, 'organization.manager_assign', 'manager_link', (string) $id);
         });
 
-        return back()->with('status', 'Đã cập nhật tuyến quản lý.');
+        return redirect('/admin/catalogs')->with('status', 'Đã cập nhật tuyến quản lý.');
     }
 }

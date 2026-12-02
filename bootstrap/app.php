@@ -8,6 +8,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -24,5 +25,27 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->dontFlash(['current_password', 'password', 'password_confirmation', 'token']);
         $exceptions->shouldRenderJsonWhen(fn (Request $request): bool => $request->is('internal/v1/*') || $request->expectsJson());
+        $exceptions->render(function (ValidationException $e, Request $request) {
+            if ($request->expectsJson()) {
+                return null;
+            }
+            $destination = match (true) {
+                $request->is('admin/employees', 'admin/employees/*') => '/admin/employees',
+                $request->is('admin/catalogs', 'admin/catalogs/*', 'admin/manager-links') => '/admin/catalogs',
+                $request->is('admin/accounts', 'admin/accounts/*', 'admin/grants', 'admin/grants/*') => '/admin/accounts',
+                $request->is('login') => '/login',
+                $request->is('forgot-password', 'reset-password') => '/forgot-password',
+                default => null,
+            };
+            if ($request->is('reset-password')) {
+                $token = $request->input('token');
+                $email = $request->input('email');
+                if (is_string($token) && preg_match('/^[a-f0-9]{64}$/D', $token) && is_string($email) && strlen($email) <= 254 && filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                    $destination = route('password.reset', ['token' => $token, 'email' => $email], false);
+                }
+            }
+
+            return $destination === null ? null : redirect($destination)->withErrors($e->errors(), $e->errorBag);
+        });
         $exceptions->render(fn (Throwable $e, Request $request) => $request->is('internal/v1/*') ? JsonErrors::render($e, $request) : null);
     })->create();

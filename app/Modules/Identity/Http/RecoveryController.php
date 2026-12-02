@@ -12,9 +12,9 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
-use Throwable;
 use Inertia\Inertia;
 use Inertia\Response;
+use Throwable;
 
 final class RecoveryController
 {
@@ -53,7 +53,7 @@ final class RecoveryController
             }
         }
 
-        return back()->with('status', 'Nếu địa chỉ hợp lệ, hướng dẫn đặt mật khẩu sẽ được gửi.');
+        return redirect()->route('password.request')->with('status', 'Nếu địa chỉ hợp lệ, hướng dẫn đặt mật khẩu sẽ được gửi.');
     }
 
     public function resetForm(Request $request, string $token): Response

@@ -79,7 +79,7 @@ final class EmployeeController
             $audit->record($actor, 'organization.employee_create', 'employee', (string) $id);
         });
 
-        return back()->with('status', 'Đã thêm nhân viên.');
+        return redirect('/admin/employees')->with('status', 'Đã thêm nhân viên.');
     }
 
     public function update(Request $request, int $employee, AccessControl $access, AuditWriter $audit): RedirectResponse
@@ -88,12 +88,12 @@ final class EmployeeController
         abort_unless($access->global($actor, 'organization.manage'), 403);
         $input = $this->validated($request, $employee);
         DB::transaction(function () use ($employee, $input, $actor, $audit): void {
-            abort_unless(DB::table('employees')->where('id', $employee)->lockForUpdate()->first(), 404);
+            abort_unless(DB::table('employees')->where('id', $employee)->lockForUpdate()->first() !== null, 404);
             DB::table('employees')->where('id', $employee)->update([...$input, 'updated_at' => now('UTC')]);
             $audit->record($actor, 'organization.employee_update', 'employee', (string) $employee);
         });
 
-        return back()->with('status', 'Đã cập nhật nhân viên.');
+        return redirect('/admin/employees')->with('status', 'Đã cập nhật nhân viên.');
     }
 
     public function export(Request $request, AccessControl $access, AuditWriter $audit): StreamedResponse

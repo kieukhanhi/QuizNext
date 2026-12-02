@@ -34,7 +34,6 @@ return new class extends Migration
             $table->dateTime('updated_at', 6);
             $table->unique(['code'], 'positions_uq_1');
 
-
         });
         if (DB::connection()->getDriverName() === 'mysql') {
             DB::statement('ALTER TABLE positions ADD CONSTRAINT positions_ck_1 CHECK (state IN (\'active\',\'inactive\'))');
@@ -49,7 +48,6 @@ return new class extends Migration
             $table->dateTime('created_at', 6);
             $table->dateTime('updated_at', 6);
             $table->unique(['code'], 'employee_groups_uq_1');
-
 
         });
         if (DB::connection()->getDriverName() === 'mysql') {

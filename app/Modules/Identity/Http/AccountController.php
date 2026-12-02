@@ -59,7 +59,7 @@ final class AccountController
             $audit->record($actor, 'identity.provision', 'user', (string) $id);
         });
 
-        return back()->with('status', 'Đã tạo tài khoản chờ đặt mật khẩu. Chưa cấp quyền.');
+        return redirect('/admin/accounts')->with('status', 'Đã tạo tài khoản chờ đặt mật khẩu. Chưa cấp quyền.');
     }
 
     public function grant(Request $request, AccessControl $access, GrantService $grants): RedirectResponse
@@ -68,7 +68,7 @@ final class AccountController
         $input = $request->validate(['user_id' => ['required', 'integer', 'exists:users,id'], 'role' => ['required', 'string', 'max:64'], 'scope' => ['required', 'in:self,supervised,organization'], 'org_unit_id' => ['nullable', 'integer', 'exists:org_units,id']]);
         $grants->grant($actor, (int) $input['user_id'], $input['role'], $input['scope'], isset($input['org_unit_id']) ? (int) $input['org_unit_id'] : null);
 
-        return back()->with('status', 'Đã cấp quyền.');
+        return redirect('/admin/accounts')->with('status', 'Đã cấp quyền.');
     }
 
     public function revoke(Request $request, int $grant, AccessControl $access, GrantService $grants): RedirectResponse
@@ -76,7 +76,7 @@ final class AccountController
         $actor = $this->authorizeRequest($request, $access, true);
         $grants->revoke($actor, $grant);
 
-        return back()->with('status', 'Đã thu hồi quyền.');
+        return redirect('/admin/accounts')->with('status', 'Đã thu hồi quyền.');
     }
 
     public function disable(Request $request, int $user, AccessControl $access, AuditWriter $audit): RedirectResponse
@@ -95,7 +95,7 @@ final class AccountController
             $audit->record($actor, 'identity.disable', 'user', (string) $user);
         });
 
-        return back()->with('status', 'Đã khóa tài khoản.');
+        return redirect('/admin/accounts')->with('status', 'Đã khóa tài khoản.');
     }
 
     public function enable(Request $request, int $user, AccessControl $access, AuditWriter $audit): RedirectResponse
@@ -115,6 +115,6 @@ final class AccountController
             $audit->record($actor, 'identity.enable_pending', 'user', (string) $user);
         });
 
-        return back()->with('status', 'Tài khoản đã chuyển sang chờ đặt mật khẩu mới.');
+        return redirect('/admin/accounts')->with('status', 'Tài khoản đã chuyển sang chờ đặt mật khẩu mới.');
     }
 }

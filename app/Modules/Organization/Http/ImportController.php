@@ -53,6 +53,6 @@ final class ImportController
             }
         });
 
-        return back()->with('status', 'Đã nhập '.count($rows).' nhân viên.');
+        return redirect('/admin/employees')->with('status', 'Đã nhập '.count($rows).' nhân viên.');
     }
 }

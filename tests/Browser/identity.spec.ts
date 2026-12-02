@@ -22,6 +22,13 @@ test('real isolated login, employee create and logout', async ({ page }) => {
         console.log('Employee page after submit:', new URL(page.url()).pathname, (await page.locator('body').innerText()).slice(0, 4000));
         throw error;
     }
+    await page.getByRole('button', { name: 'Thêm nhân viên' }).click();
+    await page.getByLabel('Mã nhân viên *').fill('BROWSER-SYN-001');
+    await page.getByLabel('Họ và tên *').fill('Synthetic Duplicate');
+    await page.getByRole('button', { name: 'Lưu', exact: true }).click();
+    await expect(page.getByRole('alert')).toBeVisible();
+    await expect(page).toHaveURL(/\/admin\/employees$/);
+    await page.getByRole('button', { name: 'Đóng hộp thoại' }).click();
     await page.reload();
     await expect(page.getByText('Synthetic Browser Employee', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Đăng xuất' }).click();
