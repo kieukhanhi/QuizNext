@@ -7,3 +7,5 @@ Hệ thống đánh giá năng lực nhân viên — tái xây dựng trên Lara
 - [Phân tích AS-IS](docs/01-business-analysis/AS_IS_ANALYSIS.md)
 Hiện mới là hồ sơ phân tích, chưa có ứng dụng Laravel, chưa cài đặt hay chạy database. Không commit dữ liệu thật, bí mật hoặc SQL dump.
 - [Kiến trúc tổng thể — Bước 03](docs/03-architecture/ARCHITECTURE_OVERVIEW.md)
+
+- [Database design — Bước 04](docs/04-database/DATABASE_DESIGN.md)
