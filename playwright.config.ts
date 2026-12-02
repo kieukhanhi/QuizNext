@@ -11,7 +11,7 @@ export default defineConfig({
         env: {
             APP_ENV: 'local', APP_DEBUG: 'false',
             SESSION_DRIVER: 'file', CACHE_STORE: 'file', QUEUE_CONNECTION: 'sync',
-            MAIL_MAILER: 'array', DB_CONNECTION: 'sqlite', DB_DATABASE: ':memory:', DB_URL: '',
+            MAIL_MAILER: 'array', DB_CONNECTION: 'sqlite', DB_DATABASE: process.env.CI === 'true' && process.env.QUIZNEXT_BROWSER_DB ? process.env.QUIZNEXT_BROWSER_DB : ':memory:', DB_URL: '',
         },
     },
 });

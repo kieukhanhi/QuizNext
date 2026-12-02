@@ -76,6 +76,14 @@ jobs:
       - name: Browser smoke
         run: |
           npx playwright install --with-deps chromium
+          set -euo pipefail
+          export QUIZNEXT_BROWSER_DB="$RUNNER_TEMP/quiznext-browser-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.sqlite"
+          test ! -e "$QUIZNEXT_BROWSER_DB"
+          touch "$QUIZNEXT_BROWSER_DB"
+          export QUIZNEXT_BROWSER_PASSWORD="$(openssl rand -hex 24)"
+          echo "::add-mask::$QUIZNEXT_BROWSER_PASSWORD"
+          APP_ENV=testing DB_CONNECTION=sqlite DB_DATABASE="$QUIZNEXT_BROWSER_DB" DB_URL='' php artisan migrate --force
+          APP_ENV=testing DB_CONNECTION=sqlite DB_DATABASE="$QUIZNEXT_BROWSER_DB" DB_URL='' php tests/Browser/prepare-identity.php
           npm run test:browser
       - name: Upload browser preview screenshots
         if: always()
