@@ -1,5 +1,5 @@
 # Data Dictionary — candidate MySQL 8.4 schema
-Chỉ thiết kế, không DDL hoặc migration thực thi. {"tables":69,"columns":637,"foreignKeys":100,"uniqueKeys":75,"explicitIndexes":66,"checks":92}. PK id BIGINT UNSIGNED AUTO_INCREMENT; tất cả timestamps UTC; cột NULL được chỉ rõ. Không default ngầm; application ghi các giá trị state, timestamps, counters. BOOLEAN alias TINYINT(1), enforce 0/1 ở application và migration CHECK. Collation utf8mb4_0900_ai_ci cho text; mã định danh/code và key sử dụng normalization được duyệt + binary/case-sensitive collation để tránh collapse; password/token digest binary comparison. DECIMAL(18,6) lưu điểm, không FLOAT, quy tắc làm tròn 11. Các cột JSON có versioned validator (xem DATA_INTEGRITY.md). Ràng buộc FK mặc định RESTRICT, không cascade xóa lịch sử. Mỗi FK có index leading nếu chưa có; index liệt kê dưới đây là explicit, chưa gồm PK/unique/FK supporting. Framework tables riêng (xem DATABASE_DESIGN.md).
+Chỉ thiết kế, không DDL hoặc migration thực thi. {"tables":69,"columns":637,"foreignKeys":100,"uniqueKeys":75,"explicitIndexes":66,"checks":86,"applicationChecks":6}. PK id BIGINT UNSIGNED AUTO_INCREMENT; tất cả timestamps UTC; cột NULL được chỉ rõ. Không default ngầm; application ghi các giá trị state, timestamps, counters. BOOLEAN alias TINYINT(1), enforce 0/1 ở application và migration CHECK. Collation utf8mb4_0900_ai_ci cho text; mã định danh/code và key sử dụng normalization được duyệt + binary/case-sensitive collation để tránh collapse; password/token digest binary comparison. DECIMAL(18,6) lưu điểm, không FLOAT, quy tắc làm tròn 11. Các cột JSON có versioned validator (xem DATA_INTEGRITY.md). Ràng buộc FK mặc định RESTRICT, không cascade xóa lịch sử. Mỗi FK có index leading nếu chưa có; index liệt kê dưới đây là explicit, chưa gồm PK/unique/FK supporting. Framework tables riêng (xem DATABASE_DESIGN.md).
 
 ## Organization / org_units
 Cây đơn vị.
@@ -16,7 +16,8 @@ Cây đơn vị.
 - Unique: code
 - Index: parent_id, state
 - FK: parent_id → org_units(id)
-- CHECK: state IN ('active','inactive'); parent_id IS NULL OR parent_id <> id
+- CHECK: state IN ('active','inactive')
+- Application invariant (not SQL CHECK): parent_id IS NULL OR parent_id <> id
 
 ## Organization / positions
 Chức danh độc lập với quyền.
@@ -95,7 +96,8 @@ Quan hệ quản lý có hiệu lực theo thời gian.
 - Unique: employee_id, relation_type, valid_from
 - Index: manager_id, relation_type, valid_until; employee_id, valid_until
 - FK: employee_id → employees(id); manager_id → employees(id)
-- CHECK: employee_id <> manager_id; valid_until IS NULL OR valid_until > valid_from
+- CHECK: valid_until IS NULL OR valid_until > valid_from
+- Application invariant (not SQL CHECK): employee_id <> manager_id
 
 ## Identity / users
 Tài khoản, credentials mới hoặc reset pending.
@@ -412,7 +414,8 @@ Lượt thi; legacy thiếu exam version thì chỉ import archive.
 - Unique: participant_id, attempt_no; id, participant_id; id, cycle_id
 - Index: state, deadline_at; participant_id, state; cycle_id, state
 - FK: participant_id,cycle_id → evaluation_participants(id,cycle_id); exam_version_id,cycle_id → exam_versions(id,cycle_id)
-- CHECK: attempt_no >= 1; lock_version >= 1; state IN ('in_progress','submitted','expired','graded','published','legacy_archived'); origin IN ('native','legacy'); origin = 'legacy' OR (exam_version_id IS NOT NULL AND started_at IS NOT NULL AND deadline_at IS NOT NULL); deadline_at IS NULL OR started_at IS NULL OR deadline_at >= started_at; state <> 'legacy_archived' OR origin = 'legacy'
+- CHECK: attempt_no >= 1; lock_version >= 1; state IN ('in_progress','submitted','expired','graded','published','legacy_archived'); origin IN ('native','legacy'); deadline_at IS NULL OR started_at IS NULL OR deadline_at >= started_at; state <> 'legacy_archived' OR origin = 'legacy'
+- Application invariant (not SQL CHECK): origin = 'legacy' OR (exam_version_id IS NOT NULL AND started_at IS NOT NULL AND deadline_at IS NOT NULL)
 
 ## Quiz / attempt_questions
 Snapshot câu hỏi độc lập với bank.
@@ -593,7 +596,8 @@ Một dòng revision của đánh giá; historical unmapped archive.
 - Unique: participant_id, revision; id, template_version_id
 - Index: participant_id, state; reviewer_id, state
 - FK: participant_id → evaluation_participants(id); template_version_id → assessment_template_versions(id); reviewer_id → users(id)
-- CHECK: revision >= 1; lock_version >= 1; origin IN ('native','legacy'); origin = 'legacy' OR template_version_id IS NOT NULL; state IN ('draft','submitted','approved','rejected','legacy_archived')
+- CHECK: revision >= 1; lock_version >= 1; origin IN ('native','legacy'); state IN ('draft','submitted','approved','rejected','legacy_archived')
+- Application invariant (not SQL CHECK): origin = 'legacy' OR template_version_id IS NOT NULL
 
 ## Assessment / assessment_answers
 Chi tiết tiêu chí và snapshot cho lịch sử.
@@ -613,7 +617,8 @@ Chi tiết tiêu chí và snapshot cho lịch sử.
 - Unique: assessment_id, ordinal
 - Index: —
 - FK: assessment_id → assessments(id); assessment_id,template_version_id → assessments(id,template_version_id); criterion_id,template_version_id → assessment_criteria(id,template_version_id)
-- CHECK: ordinal >= 1; criterion_id IS NULL OR template_version_id IS NOT NULL
+- CHECK: ordinal >= 1
+- Application invariant (not SQL CHECK): criterion_id IS NULL OR template_version_id IS NOT NULL
 
 ## Performance / performance_results
 Revision điểm kinh doanh.
@@ -719,7 +724,8 @@ Kết quả tổng hợp versioned, canonical published pointer.
 - Unique: participant_id, revision; id, participant_id
 - Index: participant_id, state; published_at
 - FK: participant_id → evaluation_participants(id); rule_version_id → scoring_rule_versions(id); knowledge_result_id → knowledge_results(id); assessment_id → assessments(id); performance_result_id → performance_results(id)
-- CHECK: revision >= 1; lock_version >= 1; origin IN ('native','legacy'); state IN ('incomplete','draft','approved','published','superseded','legacy_archived'); origin = 'legacy' OR rule_version_id IS NOT NULL
+- CHECK: revision >= 1; lock_version >= 1; origin IN ('native','legacy'); state IN ('incomplete','draft','approved','published','superseded','legacy_archived')
+- Application invariant (not SQL CHECK): origin = 'legacy' OR rule_version_id IS NOT NULL
 
 ## Scoring / published_result_pointers
 Một revision công bố hiện hành/participant.

@@ -7,7 +7,8 @@
     "foreignKeys": 100,
     "uniqueKeys": 75,
     "explicitIndexes": 66,
-    "checks": 92
+    "checks": 86,
+    "applicationChecks": 6
   },
   "tables": [
     {
@@ -70,8 +71,7 @@
         ]
       ],
       "checks": [
-        "state IN ('active','inactive')",
-        "parent_id IS NULL OR parent_id <> id"
+        "state IN ('active','inactive')"
       ],
       "fks": [
         {
@@ -85,6 +85,9 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
+      ],
+      "applicationChecks": [
+        "parent_id IS NULL OR parent_id <> id"
       ]
     },
     {
@@ -138,7 +141,8 @@
       "checks": [
         "state IN ('active','inactive')"
       ],
-      "fks": []
+      "fks": [],
+      "applicationChecks": []
     },
     {
       "owner": "Organization",
@@ -197,7 +201,8 @@
       "checks": [
         "state IN ('active','inactive')"
       ],
-      "fks": []
+      "fks": [],
+      "applicationChecks": []
     },
     {
       "owner": "Organization",
@@ -365,7 +370,8 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
-      ]
+      ],
+      "applicationChecks": []
     },
     {
       "owner": "Organization",
@@ -446,7 +452,6 @@
         ]
       ],
       "checks": [
-        "employee_id <> manager_id",
         "valid_until IS NULL OR valid_until > valid_from"
       ],
       "fks": [
@@ -472,6 +477,9 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
+      ],
+      "applicationChecks": [
+        "employee_id <> manager_id"
       ]
     },
     {
@@ -584,7 +592,8 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
-      ]
+      ],
+      "applicationChecks": []
     },
     {
       "owner": "Identity",
@@ -637,7 +646,8 @@
       "checks": [
         "state IN ('active','inactive')"
       ],
-      "fks": []
+      "fks": [],
+      "applicationChecks": []
     },
     {
       "owner": "Identity",
@@ -682,7 +692,8 @@
       ],
       "indexes": [],
       "checks": [],
-      "fks": []
+      "fks": [],
+      "applicationChecks": []
     },
     {
       "owner": "Identity",
@@ -755,7 +766,8 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
-      ]
+      ],
+      "applicationChecks": []
     },
     {
       "owner": "Identity",
@@ -905,7 +917,8 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
-      ]
+      ],
+      "applicationChecks": []
     },
     {
       "owner": "Evaluation",
@@ -982,7 +995,8 @@
         "state IN ('draft','scheduled','active','reviewing','completed','archived')",
         "ends_at IS NULL OR starts_at IS NULL OR ends_at > starts_at"
       ],
-      "fks": []
+      "fks": [],
+      "applicationChecks": []
     },
     {
       "owner": "Evaluation",
@@ -1065,7 +1079,8 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
-      ]
+      ],
+      "applicationChecks": []
     },
     {
       "owner": "Evaluation",
@@ -1204,7 +1219,8 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
-      ]
+      ],
+      "applicationChecks": []
     },
     {
       "owner": "QuestionBank",
@@ -1257,7 +1273,8 @@
       "checks": [
         "state IN ('active','inactive')"
       ],
-      "fks": []
+      "fks": [],
+      "applicationChecks": []
     },
     {
       "owner": "QuestionBank",
@@ -1304,7 +1321,8 @@
       "checks": [
         "state IN ('draft','active','retired')"
       ],
-      "fks": []
+      "fks": [],
+      "applicationChecks": []
     },
     {
       "owner": "QuestionBank",
@@ -1462,7 +1480,8 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
-      ]
+      ],
+      "applicationChecks": []
     },
     {
       "owner": "QuestionBank",
@@ -1551,7 +1570,8 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
-      ]
+      ],
+      "applicationChecks": []
     },
     {
       "owner": "Quiz",
@@ -1638,7 +1658,8 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
-      ]
+      ],
+      "applicationChecks": []
     },
     {
       "owner": "Quiz",
@@ -1755,7 +1776,8 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
-      ]
+      ],
+      "applicationChecks": []
     },
     {
       "owner": "Quiz",
@@ -1828,7 +1850,8 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
-      ]
+      ],
+      "applicationChecks": []
     },
     {
       "owner": "Quiz",
@@ -1912,7 +1935,8 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
-      ]
+      ],
+      "applicationChecks": []
     },
     {
       "owner": "Quiz",
@@ -2043,7 +2067,6 @@
         "lock_version >= 1",
         "state IN ('in_progress','submitted','expired','graded','published','legacy_archived')",
         "origin IN ('native','legacy')",
-        "origin = 'legacy' OR (exam_version_id IS NOT NULL AND started_at IS NOT NULL AND deadline_at IS NOT NULL)",
         "deadline_at IS NULL OR started_at IS NULL OR deadline_at >= started_at",
         "state <> 'legacy_archived' OR origin = 'legacy'"
       ],
@@ -2074,6 +2097,9 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
+      ],
+      "applicationChecks": [
+        "origin = 'legacy' OR (exam_version_id IS NOT NULL AND started_at IS NOT NULL AND deadline_at IS NOT NULL)"
       ]
     },
     {
@@ -2209,7 +2235,8 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
-      ]
+      ],
+      "applicationChecks": []
     },
     {
       "owner": "Quiz",
@@ -2302,7 +2329,8 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
-      ]
+      ],
+      "applicationChecks": []
     },
     {
       "owner": "Quiz",
@@ -2405,7 +2433,8 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
-      ]
+      ],
+      "applicationChecks": []
     },
     {
       "owner": "Quiz",
@@ -2514,7 +2543,8 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
-      ]
+      ],
+      "applicationChecks": []
     },
     {
       "owner": "Quiz",
@@ -2645,7 +2675,8 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
-      ]
+      ],
+      "applicationChecks": []
     },
     {
       "owner": "Assessment",
@@ -2698,7 +2729,8 @@
       "checks": [
         "state IN ('draft','active','retired')"
       ],
-      "fks": []
+      "fks": [],
+      "applicationChecks": []
     },
     {
       "owner": "Assessment",
@@ -2771,7 +2803,8 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
-      ]
+      ],
+      "applicationChecks": []
     },
     {
       "owner": "Assessment",
@@ -2861,7 +2894,8 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
-      ]
+      ],
+      "applicationChecks": []
     },
     {
       "owner": "Assessment",
@@ -2989,7 +3023,6 @@
         "revision >= 1",
         "lock_version >= 1",
         "origin IN ('native','legacy')",
-        "origin = 'legacy' OR template_version_id IS NOT NULL",
         "state IN ('draft','submitted','approved','rejected','legacy_archived')"
       ],
       "fks": [
@@ -3026,6 +3059,9 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
+      ],
+      "applicationChecks": [
+        "origin = 'legacy' OR template_version_id IS NOT NULL"
       ]
     },
     {
@@ -3102,8 +3138,7 @@
       ],
       "indexes": [],
       "checks": [
-        "ordinal >= 1",
-        "criterion_id IS NULL OR template_version_id IS NOT NULL"
+        "ordinal >= 1"
       ],
       "fks": [
         {
@@ -3143,6 +3178,9 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
+      ],
+      "applicationChecks": [
+        "criterion_id IS NULL OR template_version_id IS NOT NULL"
       ]
     },
     {
@@ -3256,7 +3294,8 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
-      ]
+      ],
+      "applicationChecks": []
     },
     {
       "owner": "Scoring",
@@ -3309,7 +3348,8 @@
       "checks": [
         "state IN ('draft','active','retired')"
       ],
-      "fks": []
+      "fks": [],
+      "applicationChecks": []
     },
     {
       "owner": "Scoring",
@@ -3400,7 +3440,8 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
-      ]
+      ],
+      "applicationChecks": []
     },
     {
       "owner": "Scoring",
@@ -3503,7 +3544,8 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
-      ]
+      ],
+      "applicationChecks": []
     },
     {
       "owner": "Scoring",
@@ -3636,8 +3678,7 @@
         "revision >= 1",
         "lock_version >= 1",
         "origin IN ('native','legacy')",
-        "state IN ('incomplete','draft','approved','published','superseded','legacy_archived')",
-        "origin = 'legacy' OR rule_version_id IS NOT NULL"
+        "state IN ('incomplete','draft','approved','published','superseded','legacy_archived')"
       ],
       "fks": [
         {
@@ -3695,6 +3736,9 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
+      ],
+      "applicationChecks": [
+        "origin = 'legacy' OR rule_version_id IS NOT NULL"
       ]
     },
     {
@@ -3774,7 +3818,8 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
-      ]
+      ],
+      "applicationChecks": []
     },
     {
       "owner": "Workflow",
@@ -3827,7 +3872,8 @@
       "checks": [
         "state IN ('draft','active','retired')"
       ],
-      "fks": []
+      "fks": [],
+      "applicationChecks": []
     },
     {
       "owner": "Workflow",
@@ -3900,7 +3946,8 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
-      ]
+      ],
+      "applicationChecks": []
     },
     {
       "owner": "Workflow",
@@ -4017,7 +4064,8 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
-      ]
+      ],
+      "applicationChecks": []
     },
     {
       "owner": "Workflow",
@@ -4118,7 +4166,8 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
-      ]
+      ],
+      "applicationChecks": []
     },
     {
       "owner": "Passport",
@@ -4203,7 +4252,8 @@
         "ends_at IS NULL OR starts_at IS NULL OR ends_at > starts_at",
         "state IN ('draft','active','closed','archived')"
       ],
-      "fks": []
+      "fks": [],
+      "applicationChecks": []
     },
     {
       "owner": "Passport",
@@ -4256,7 +4306,8 @@
       "checks": [
         "state IN ('draft','active','retired')"
       ],
-      "fks": []
+      "fks": [],
+      "applicationChecks": []
     },
     {
       "owner": "Passport",
@@ -4364,7 +4415,8 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
-      ]
+      ],
+      "applicationChecks": []
     },
     {
       "owner": "Passport",
@@ -4437,7 +4489,8 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
-      ]
+      ],
+      "applicationChecks": []
     },
     {
       "owner": "Passport",
@@ -4510,7 +4563,8 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
-      ]
+      ],
+      "applicationChecks": []
     },
     {
       "owner": "Passport",
@@ -4635,7 +4689,8 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
-      ]
+      ],
+      "applicationChecks": []
     },
     {
       "owner": "Passport",
@@ -4716,7 +4771,8 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
-      ]
+      ],
+      "applicationChecks": []
     },
     {
       "owner": "Passport",
@@ -4785,7 +4841,8 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
-      ]
+      ],
+      "applicationChecks": []
     },
     {
       "owner": "Notification",
@@ -4852,7 +4909,8 @@
         "revision >= 1",
         "state IN ('draft','active','retired')"
       ],
-      "fks": []
+      "fks": [],
+      "applicationChecks": []
     },
     {
       "owner": "Notification",
@@ -4945,7 +5003,8 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
-      ]
+      ],
+      "applicationChecks": []
     },
     {
       "owner": "Notification",
@@ -5048,7 +5107,8 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
-      ]
+      ],
+      "applicationChecks": []
     },
     {
       "owner": "Support",
@@ -5144,7 +5204,8 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
-      ]
+      ],
+      "applicationChecks": []
     },
     {
       "owner": "Support",
@@ -5222,7 +5283,8 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
-      ]
+      ],
+      "applicationChecks": []
     },
     {
       "owner": "Support",
@@ -5295,7 +5357,8 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
-      ]
+      ],
+      "applicationChecks": []
     },
     {
       "owner": "Reporting",
@@ -5383,7 +5446,8 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
-      ]
+      ],
+      "applicationChecks": []
     },
     {
       "owner": "Reporting",
@@ -5505,7 +5569,8 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
-      ]
+      ],
+      "applicationChecks": []
     },
     {
       "owner": "Platform",
@@ -5602,7 +5667,8 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
-      ]
+      ],
+      "applicationChecks": []
     },
     {
       "owner": "Platform",
@@ -5724,7 +5790,8 @@
         ]
       ],
       "checks": [],
-      "fks": []
+      "fks": [],
+      "applicationChecks": []
     },
     {
       "owner": "Platform",
@@ -5847,7 +5914,8 @@
       "checks": [
         "schema_version >= 1"
       ],
-      "fks": []
+      "fks": [],
+      "applicationChecks": []
     },
     {
       "owner": "Platform",
@@ -5899,7 +5967,8 @@
       ],
       "indexes": [],
       "checks": [],
-      "fks": []
+      "fks": [],
+      "applicationChecks": []
     },
     {
       "owner": "Platform",
@@ -5999,7 +6068,8 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
-      ]
+      ],
+      "applicationChecks": []
     },
     {
       "owner": "Platform",
@@ -6095,7 +6165,8 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
-      ]
+      ],
+      "applicationChecks": []
     },
     {
       "owner": "Platform",
@@ -6171,7 +6242,8 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
-      ]
+      ],
+      "applicationChecks": []
     },
     {
       "owner": "Migration",
@@ -6252,7 +6324,8 @@
         ]
       ],
       "checks": [],
-      "fks": []
+      "fks": [],
+      "applicationChecks": []
     },
     {
       "owner": "Migration",
@@ -6357,7 +6430,8 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
-      ]
+      ],
+      "applicationChecks": []
     },
     {
       "owner": "Migration",
@@ -6455,7 +6529,8 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
-      ]
+      ],
+      "applicationChecks": []
     },
     {
       "owner": "Migration",
@@ -6544,7 +6619,8 @@
           "onDelete": "RESTRICT",
           "onUpdate": "RESTRICT"
         }
-      ]
+      ],
+      "applicationChecks": []
     }
   ]
 }

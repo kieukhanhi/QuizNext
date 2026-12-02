@@ -1,6 +1,6 @@
 # Data integrity, states, index and transaction rules
 ## DB vs application
-Schema catalog defines 100 FK, 75 additional unique keys, 66 explicit secondary indexes and 92 candidate CHECKs. All FK RESTRICT; add supporting indexes by leftmost prefix, deduplicate during migration review. All boolean fields enforce 0/1 (additional generated CHECKs, not counted in catalog). MySQL nullable UNIQUE allows multiple NULL, intended for optional employee/user and consumed attempt. Composite FK skips validation if any component NULL: native attempts require exam_version_id; assessment native requires template version; answer with NULL option means unanswered. Additional cross-row invariants enforced in transaction not by CHECK. MySQL CHECK expressions are single-row only; no subqueries. No cascade deletion of business history.
+Schema catalog defines 100 FK, 75 additional unique keys, 66 explicit secondary indexes and 86 candidate DB CHECKs + 6 application-only checks. All FK RESTRICT; add supporting indexes by leftmost prefix, deduplicate during migration review. All boolean fields enforce 0/1 (additional generated CHECKs, not counted in catalog). MySQL nullable UNIQUE allows multiple NULL, intended for optional employee/user and consumed attempt. Composite FK skips validation if any component NULL: native attempts require exam_version_id; assessment native requires template version; answer with NULL option means unanswered. Additional cross-row invariants enforced in transaction not by CHECK. MySQL CHECK expressions are single-row only; no subqueries. No cascade deletion of business history.
 | Invariant | Enforcement |
 |---|---|
 | Employee manager hierarchy | no self, no cycle, one effective primary per relation type; lock employee and verify interval overlap; scope checked by owner |
@@ -28,3 +28,12 @@ cycle_versions.config: schema_version, components, schedule, eligibility_policy 
 State strings use explicit CHECK where stable; domain allowed transition tests; business raw legacy values preserved only in protected archive, mapped after review. NULL means unknown/not applicable, never silently zero. Native records required timestamps at state transition, imported incomplete rows archive/quarantine. UTC DATETIME(6); business date DATE, source timezone confirmed before conversion (Asia/Ho_Chi_Minh candidate), invalid/zero dates exception. Use normalized code casing approved, reject collisions. Immutable published snapshots/content cannot be edited by generic CRUD; version new. Retention and anonymization only approved procedure, no delete by default.
 ## Index and query review
 Cycle/participant unique and scope indexes; exam versions groups/rules unique; attempt status/deadline for expiry; answer question unique; result pointer unique; passport period task/revision; audit time/resource; outbox lease/available; export expiry. Review EXPLAIN ANALYZE and load in 14 using MySQL, no measured claims. FK indexes generated if missing; long composite key widths checked in migration design. No actual SQL execution.
+
+## MySQL 8.4 CHECK compatibility
+Official reference: https://dev.mysql.com/doc/refman/8.4/en/create-table-check-constraints.html . AUTO_INCREMENT columns cannot be referenced in CHECK; foreign-key referential actions also constrain CHECK use. Conservatively move conditions involving FK columns or AUTO_INCREMENT ID into application invariants, enforced by owner under transaction and regression tests. No actual DDL run. Moved conditions:
+- org_units: parent_id IS NULL OR parent_id <> id
+- employee_manager_links: employee_id <> manager_id
+- exam_attempts: origin = 'legacy' OR (exam_version_id IS NOT NULL AND started_at IS NOT NULL AND deadline_at IS NOT NULL)
+- assessments: origin = 'legacy' OR template_version_id IS NOT NULL
+- assessment_answers: criterion_id IS NULL OR template_version_id IS NOT NULL
+- evaluation_results: origin = 'legacy' OR rule_version_id IS NOT NULL
