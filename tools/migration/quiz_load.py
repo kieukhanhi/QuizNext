@@ -193,6 +193,8 @@ def verify(db, Reject):
     if any(db.execute(sql).fetchone()[0] for sql in checks):
         raise Reject("unsafe_quiz_rehearsal_state")
     counts = [db.execute("SELECT count(*) FROM " + t).fetchone()[0]
-              for t in ("exam_attempts", "knowledge_results", "legacy_archives")]
+              for t in ("exam_attempts", "knowledge_results")]
+    counts.append(db.execute("SELECT count(*) FROM legacy_archives WHERE source_table IN "
+                             "('eapp_quiz_result','eapp_quiz_result_log')").fetchone()[0])
     if len(set(counts)) != 1:
         raise Reject("historical_count_mismatch")

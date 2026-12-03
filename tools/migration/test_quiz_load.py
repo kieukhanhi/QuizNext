@@ -59,7 +59,7 @@ class QuizMigrationTest(unittest.TestCase):
             self.assertEqual(1, report["tables"]["eapp_quiz_result_log"]["loaded"])
             self.assertEqual(1, report["tables"]["eapp_quiz_result_log"]["rejected"])
             self.assertEqual(1, report["tables"]["eapp_quiz_result_log"]["not_candidate"])
-            self.assertEqual(9, len(report["unimplemented_source_tables"]))
+            self.assertEqual(6, len(report["unimplemented_source_tables"]))
             self.assertFalse(report["release_ready"])
             self.assertEqual(report, native.run(out))
             path = out / "native-rehearsal.sqlite"

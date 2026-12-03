@@ -13,18 +13,21 @@ from contextlib import closing
 
 import rehearsal as stage
 
-VERSION = "phase14-native-quiz-v2"
+VERSION = "phase14-native-assessment-v3"
 SOURCE = "quiz-legacy-synthetic"
 # Fixed test-only timestamp to make two rehearsals byte-value comparable.
 STAMP = "2026-01-01 00:00:00"
 TABLES = ("eapp_users_group", "eapp_users", "eapp_evaluations", "eapp_quiz_category",
-          "eapp_quiz_bank", "eapp_quiz_exam", "eapp_quiz_result", "eapp_quiz_result_log")
+          "eapp_quiz_bank", "eapp_quiz_exam", "eapp_quiz_result", "eapp_quiz_result_log",
+          "eapp_attitude_criterias", "eapp_attitude_results", "eapp_sale_performances")
 TARGETS = ("employee_groups", "employees", "users", "evaluation_cycles",
            "cycle_versions", "question_categories", "questions", "question_versions",
            "question_options", "exams", "exam_versions", "exam_version_groups", "exam_rules",
-           "evaluation_participants", "exam_attempts", "knowledge_results", "legacy_archives")
+           "evaluation_participants", "exam_attempts", "knowledge_results", "legacy_archives",
+           "assessment_templates", "assessment_template_versions", "assessment_criteria",
+           "assessments", "assessment_answers", "performance_results")
 EMPTY = ("user_role_grants", "outbox_events", "audit_logs", "notification_deliveries")
-NOLOAD = ("performance_results", "assessments", "passport_submissions", "retake_grants",
+NOLOAD = ("passport_submissions", "retake_grants",
           "attempt_questions", "attempt_options", "attempt_answers", "stored_files")
 
 
@@ -85,7 +88,7 @@ def source_id(db, table, value, target):
     return match[0][0]
 
 
-def transform(db, run, table, key, dh, row):
+def transform(db, source, run, table, key, dh, row):
     def add(target, fields, slot="primary"):
         return link(db, run, table, key, dh, target, slot, fields)
 
@@ -124,6 +127,9 @@ def transform(db, run, table, key, dh, row):
         add("question_categories", {"code": "LEGACY-CAT-" + key,
                                     "name": required_text(row.get("category_name"), 255),
                                     "state": "inactive"})
+    elif table in ("eapp_attitude_criterias", "eapp_attitude_results", "eapp_sale_performances"):
+        import assessment_load
+        assessment_load.transform(db, source, run, table, key, dh, row, add, source_id, insert, Rejected)
     else:
         import quiz_load
         quiz_load.transform(db, run, table, key, dh, row, add, source_id, insert, Rejected)
@@ -151,7 +157,7 @@ def load(db, source):
                     continue
                 db.execute("SAVEPOINT source_row")
                 try:
-                    transform(db, run, table, key, dh, json.loads(payload))
+                    transform(db, source, run, table, key, dh, json.loads(payload))
                     db.execute("RELEASE source_row")
                     counts[table]["loaded"] += 1
                 except (Rejected, sqlite3.IntegrityError) as exc:
@@ -186,6 +192,8 @@ def verify(db):
             raise Rejected("unexpected_side_effect")
     import quiz_load
     quiz_load.verify(db, Rejected)
+    import assessment_load
+    assessment_load.verify(db, Rejected)
     digest_rows = {}
     total = 0
     for table in TARGETS:
