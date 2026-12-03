@@ -11,6 +11,7 @@ use App\Modules\Organization\Http\CatalogController;
 use App\Modules\Organization\Http\EmployeeController;
 use App\Modules\Organization\Http\ImportController;
 use App\Modules\Organization\Http\ProfileController;
+use App\Modules\Reporting\Application\ReportScope;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -29,6 +30,7 @@ Route::middleware(DevelopmentOnly::class)->group(function () {
 
             return Inertia::render('Identity/Workspace', [
                 'login' => $request->user()->login,
+                'canReporting' => app(ReportScope::class)->types($id) !== [],
                 'canRead' => $access->employeeIds($id, 'organization.read') !== [],
                 'canManage' => $access->global($id, 'organization.manage'),
                 'canIdentity' => $access->global($id, 'identity.manage'),

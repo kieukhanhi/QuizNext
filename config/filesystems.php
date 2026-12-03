@@ -38,6 +38,13 @@ return [
             'report' => false,
         ],
 
+        'report_exports' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/report-exports'),
+            'serve' => false,
+            'throw' => true,
+        ],
+
         'passport_evidence' => [
             'driver' => 'local',
             'root' => storage_path('app/private/passport-evidence'),
