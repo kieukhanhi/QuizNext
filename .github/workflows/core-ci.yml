@@ -73,6 +73,8 @@ jobs:
           DB_PASSWORD: ci-disposable-user
           DB_COLLATION: utf8mb4_0900_ai_ci
         run: vendor/bin/phpunit --configuration phpunit.mysql.xml
+      - name: Offline synthetic migration rehearsal
+        run: python3 -m unittest discover -s tools/migration -p 'test_*.py' -v
       - name: Browser smoke
         run: |
           npx playwright install --with-deps chromium
