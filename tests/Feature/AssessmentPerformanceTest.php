@@ -86,7 +86,7 @@ final class AssessmentPerformanceTest extends TestCase
     {
         $rows = DB::table('assessment_answers')->where('assessment_id', $assessment)->orderBy('ordinal')->pluck('id');
 
-        return ['lock_version' => $version, 'answers' => [['id' => $rows[0], 'value' => 20, 'comment' => 'Synthetic comment'], ['id' => $rows[1], 'value' => 40]], 'reviewer_comment' => 'Synthetic summary', 'submit' => $submit];
+        return ['lock_version' => $version, 'answers' => [['id' => $rows[0], 'value' => 20, 'comment' => 'Synthetic comment'], ['id' => $rows[1], 'value' => 40]], 'reviewer_comment' => 'Synthetic summary', 'submit_review' => $submit];
     }
 
     public function test_versioned_template_review_rejection_retry_and_approval(): void

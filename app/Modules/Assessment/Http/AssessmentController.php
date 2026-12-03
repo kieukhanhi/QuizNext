@@ -146,11 +146,11 @@ final class AssessmentController
             'answers.*.value' => ['nullable', 'integer', 'min:0', 'max:1000'],
             'answers.*.comment' => ['nullable', 'string', 'max:1000'],
             'reviewer_comment' => ['nullable', 'string', 'max:2000'],
-            'submit' => ['required', 'boolean'],
+            'submit_review' => ['required', 'boolean'],
         ]);
         $service->save($this->actor($request), $assessment, $input);
 
-        return redirect('/assessment/'.$assessment)->with('status', $input['submit'] ? 'Đã gửi đánh giá.' : 'Đã lưu nháp.');
+        return redirect('/assessment/'.$assessment)->with('status', $input['submit_review'] ? 'Đã gửi đánh giá.' : 'Đã lưu nháp.');
     }
 
     public function decide(Request $request, int $assessment, AssessmentService $service): RedirectResponse

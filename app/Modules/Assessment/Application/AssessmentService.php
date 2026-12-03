@@ -99,7 +99,7 @@ final class AssessmentService
                 }
                 DB::table('assessment_answers')->where('id', $id)->update(['points' => $points, 'comment' => $answer['comment'] ?? null, 'updated_at' => $now]);
             }
-            $submit = (bool) $input['submit'];
+            $submit = (bool) $input['submit_review'];
             if ($submit && ! $complete) {
                 throw ValidationException::withMessages(['answers' => 'Hoàn thành mọi tiêu chí trước khi gửi.']);
             }

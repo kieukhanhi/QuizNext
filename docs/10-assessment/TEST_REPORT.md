@@ -1,2 +1,4 @@
 # CI verification — Phase 10
 Phase 09 accepted after exact-SHA CI 47021541822 success. Existing QuizNext Core CI runs PHP syntax, TypeScript/Vite build, isolated SQLite and MySQL 8.4, Playwright, dependency audit, Pint/PHPStan and reviewed locks. New feature tests: template validation/immutable revisions, assignment scope, exemption, stale edits, invalid scale, rejection and retry, approval separation, employee result privacy, external decimal score/revisions, CSV atomicity, scope and lock/deadline, production guard. New browser test covers real template creation, assignment, save/reload/submit and performance record/approve. No PASS claim until actual CI for final proposed SHA.
+
+CI 47024387299 on 27d6927: TypeScript detected Inertia useForm reserved submit field. Renamed request field to submit_review in backend, UI and tests. PHP lint/static gates passed on that run; later gates skipped by CI after build failure. Retest required.

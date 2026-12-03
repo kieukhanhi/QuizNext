@@ -3,11 +3,11 @@ import {Head,Link,useForm} from '@inertiajs/vue3';import {computed,ref,watch} fr
 type Answer={id:number;ordinal:number;prompt:string;value:number|null;comment:string|null;scale:{value:number;label:string}[];weight:number;max_points:number};
 type Assessment={id:number;revision:number;state:string;score:string|number|null;lock_version:number;code:string;full_name:string;cycle_name:string;reviewer_comment:string|null;approver_comment:string|null;rejection_reason:string|null};
 const props=defineProps<{assessment:Assessment;answers:Answer[];maximum:number;canReview:boolean;canApprove:boolean}>();
-const data=()=>({lock_version:props.assessment.lock_version,answers:props.answers.map(a=>({id:a.id,value:a.value,comment:a.comment??''})),reviewer_comment:props.assessment.reviewer_comment??'',submit:false});
+const data=()=>({lock_version:props.assessment.lock_version,answers:props.answers.map(a=>({id:a.id,value:a.value,comment:a.comment??''})),reviewer_comment:props.assessment.reviewer_comment??'',submit_review:false});
 const form=useForm(data());const confirm=ref(false);const decisionOpen=ref(false);const decision=useForm({lock_version:props.assessment.lock_version,decision:'approved',comment:''});
 const score=computed(()=>form.answers.reduce((sum,a,i)=>sum+Number(a.value??0)*Number(props.answers[i]?.weight??0),0));const complete=computed(()=>form.answers.filter(a=>a.value!==null).length);
 watch(()=>props.assessment.lock_version,()=>{form.defaults(data());form.reset();decision.lock_version=props.assessment.lock_version;});
-function save(submit:boolean){form.submit=submit;form.patch('/assessment/'+props.assessment.id,{preserveScroll:true,onSuccess:()=>confirm.value=false});}
+function save(submit:boolean){form.submit_review=submit;form.patch('/assessment/'+props.assessment.id,{preserveScroll:true,onSuccess:()=>confirm.value=false});}
 function ask(kind:'approved'|'rejected'){decision.decision=kind;decision.comment='';decision.clearErrors();decision.lock_version=props.assessment.lock_version;decisionOpen.value=true;}
 function decide(){decision.post('/assessment/'+props.assessment.id+'/decision',{onSuccess:()=>decisionOpen.value=false});}
 </script>
