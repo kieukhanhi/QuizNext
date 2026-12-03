@@ -54,6 +54,7 @@ final class RequireActiveSession
             'canPassport' => $this->access->employeeIds($actor, 'passport.read') !== [],
             'canNotificationManage' => $this->access->global($actor, 'notification.manage'),
             'canSupport' => $this->access->employeeIds($actor, 'support.read') !== [],
+            'canReporting' => $this->access->employeeIds($actor, 'reporting.read') !== [],
             'canEvaluation' => $this->access->employeeIds($actor, 'evaluation.read') !== [],
             'canProfile' => $user->employee_id !== null && $this->access->employeeIds($actor, 'profile.read') !== [],
         ]);

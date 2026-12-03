@@ -117,3 +117,9 @@
 - PN04: group text help and own support feedback; video/document upload, full load/security/UAT later. No scoring policy or production changes.
 
 - D14 (2026-12-03): Chủ dự án nghiệm thu Bước 12; CI 47035387240 SUCCESS trên 478e0cb2034c87ca172f5dbeab137b8e553bf887 (51 tests/3312 assertions mỗi DB, 14 browser); PR #13 merged. Cho phép Bước 13. Công thức chính thức vẫn chưa xác nhận.
+
+## Bước 13 — đề xuất chờ nghiệm thu
+- RA01: current approved/published source only, attempts separate, no formula/retake selection, compare numeric only same rule version.
+- RA02: scoped report read and export intersect module permission; live batch queries, 5000 row cap, no projection refresh until load verification.
+- RA03: XLSX native OOXML existing zip, no new unlocked dependency; Vue/CSS bars. Private snapshot, owner/current-scope recheck, 24h expiry and local cleanup. Advanced library adoption optional after review.
+- RA04: migration/load/UAT and official formula remain pending. No production changes.

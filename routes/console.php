@@ -4,6 +4,7 @@ use App\Modules\Identity\Application\BootstrapAdministrator;
 use App\Modules\Notification\Jobs\DeliverNotification;
 use App\Modules\Passport\Application\ReminderService;
 use App\Modules\Quiz\Application\AttemptService;
+use App\Modules\Reporting\Application\ReportExport;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schedule;
@@ -64,4 +65,13 @@ Artisan::command('quiznext:notification-dispatch', function (): void {
 if (app()->environment('local')) {
     Schedule::command('quiznext:passport-reminders')->hourly()->withoutOverlapping();
     Schedule::command('quiznext:notification-dispatch')->everyFiveMinutes()->withoutOverlapping();
+}
+
+Artisan::command('quiznext:report-prune', function (): void {
+    abort_unless(app()->environment('local', 'testing') && config('database.default') === 'sqlite' && empty(config('database.connections.sqlite.url')) && config('database.connections.sqlite.database') === database_path('database.sqlite'), 403);
+    $this->info('Expired exports: '.app(ReportExport::class)->prune());
+})->purpose('Purge expired report files on isolated local SQLite');
+
+if (app()->environment('local')) {
+    Schedule::command('quiznext:report-prune')->hourly()->withoutOverlapping();
 }
