@@ -60,11 +60,11 @@ final class RuleDefinition
             throw ValidationException::withMessages(['ratings' => 'Phải có mức nền (lower=null, attitude_lower=null).']);
         }
         if ($kind === 'matrix') {
-            $xs = array_unique(array_column($ratings, 'lower'), SORT_REGULAR);
-            $ys = array_unique(array_column($ratings, 'attitude_lower'), SORT_REGULAR);
+            $xs = array_unique(array_map(fn ($r) => $r['lower'] === null ? 'min' : (string) $r['lower'], $ratings));
+            $ys = array_unique(array_map(fn ($r) => $r['attitude_lower'] === null ? 'min' : (string) $r['attitude_lower'], $ratings));
             foreach ($xs as $x) {
                 foreach ($ys as $y) {
-                    if (! isset($keys[($x ?? 'min').':'.($y ?? 'min')])) {
+                    if (! isset($keys[$x.':'.$y])) {
                         throw ValidationException::withMessages(['ratings' => 'Ma trận phải có đủ mọi ô của các ngưỡng W và thái độ.']);
                     }
                 }

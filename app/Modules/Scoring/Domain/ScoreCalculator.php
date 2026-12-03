@@ -64,7 +64,7 @@ final class ScoreCalculator
                 continue;
             }
             $row = $input[$key] ?? ['state' => 'missing'];
-            if ($row['state'] === 'exempt' && $rule['exemption'] === 'redistribute') {
+            if (in_array($row['state'], ['exempt', 'disabled'], true) && $rule['exemption'] === 'redistribute') {
                 continue;
             }
             if ($row['state'] !== 'ready') {
