@@ -17,6 +17,7 @@ Route::middleware([DevelopmentOnly::class, 'auth', RequireActiveSession::class])
     Route::post('/assessment/{assessment}/decision', [AssessmentController::class, 'decide'])->whereNumber('assessment');
     Route::get('/performance', [PerformanceController::class, 'index']);
     Route::post('/performance', [PerformanceController::class, 'record']);
+    Route::post('/performance/import/preview', [PerformanceController::class, 'preview'])->middleware('throttle:15,1');
     Route::post('/performance/import', [PerformanceController::class, 'import'])->middleware('throttle:5,1');
     Route::post('/performance/{result}/approve', [PerformanceController::class, 'approve'])->whereNumber('result');
 });

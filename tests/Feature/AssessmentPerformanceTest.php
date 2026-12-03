@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Modules\Assessment\Contracts\AttitudeScoreSource;
 use App\Modules\Identity\Application\BootstrapAdministrator;
 use App\Modules\Identity\Application\GrantService;
 use App\Modules\Identity\Infrastructure\Persistence\Models\User;
@@ -132,6 +133,7 @@ final class AssessmentPerformanceTest extends TestCase
         $this->post('/assessment/'.$b.'/decision', ['decision' => 'approved', 'lock_version' => 2])->assertSessionHasNoErrors();
         $this->assertDatabaseHas('assessments', ['id' => $a, 'state' => 'rejected', 'score' => 80]);
         $this->assertDatabaseHas('assessments', ['id' => $b, 'state' => 'approved', 'score' => 80]);
+        $this->assertSame(80, app(AttitudeScoreSource::class)->approvedScore($d['participant'])['maximum']);
         $this->loginAs($d['staff']);
         $this->get('/assessment/'.$b)->assertOk()->assertInertia(fn ($p) => $p->where('assessment.reviewer_comment', null)->where('assessment.state', 'approved')->has('answers', 0));
         $this->loginAs($d['other']);
@@ -163,9 +165,14 @@ final class AssessmentPerformanceTest extends TestCase
         $this->post('/performance', $input)->assertSessionHasErrors('revision');
         $header = "employee_code,score,revision,reason\n";
         $csv = $header."STAFF,125.5,1,Correction\nMISSING,10,0,Invalid";
-        $this->post('/performance/import', ['cycle_id' => $d['cycle'], 'csv' => $csv, 'confirmed' => true])->assertSessionHasErrors('csv');
+        $this->postJson('/performance/import/preview', ['cycle_id' => $d['cycle'], 'csv' => $csv])->assertUnprocessable();
+        $this->post('/performance/import', ['cycle_id' => $d['cycle'], 'csv' => $csv, 'confirmed' => true, 'digest' => hash('sha256', $d['cycle']."\n".$csv)])->assertSessionHasErrors('csv');
         $this->assertDatabaseCount('performance_results', 1);
-        $this->post('/performance/import', ['cycle_id' => $d['cycle'], 'csv' => $header.'STAFF,125.5,1,Correction', 'confirmed' => true])->assertSessionHasNoErrors();
+        $valid = $header.'STAFF,125.5,1,Correction';
+        $preview = $this->postJson('/performance/import/preview', ['cycle_id' => $d['cycle'], 'csv' => $valid])->assertOk()->assertJsonPath('rows.0.revision', 2);
+        $this->assertDatabaseCount('performance_results', 1);
+        $this->post('/performance/import', ['cycle_id' => $d['cycle'], 'csv' => $valid.' changed', 'confirmed' => true, 'digest' => $preview->json('digest')])->assertSessionHasErrors('csv');
+        $this->post('/performance/import', ['cycle_id' => $d['cycle'], 'csv' => $valid, 'confirmed' => true, 'digest' => $preview->json('digest')])->assertSessionHasNoErrors();
         $second = (int) DB::table('performance_results')->where('revision', 2)->value('id');
         $this->assertDatabaseHas('performance_results', ['id' => $first, 'state' => 'approved', 'score' => 110.123456]);
         $this->post('/performance/'.$second.'/approve', ['confirmed' => true])->assertSessionHasNoErrors();

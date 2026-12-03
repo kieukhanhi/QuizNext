@@ -5,6 +5,7 @@ namespace App\Modules\Performance\Http;
 use App\Modules\Evaluation\Contracts\AssessmentEligibility;
 use App\Modules\Identity\Contracts\AccessControl;
 use App\Modules\Performance\Application\PerformanceService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -81,13 +82,12 @@ final class PerformanceController
         return redirect('/performance')->with('status', 'Đã xác nhận điểm kinh doanh.');
     }
 
-    public function import(Request $request, AccessControl $access, PerformanceService $service, AssessmentEligibility $eligibility): RedirectResponse
+    /** @return array<string, array> */
+    private function parseCsv(string $csv): array
     {
-        $actor = $this->manage($request, $access);
-        $input = $request->validate(['cycle_id' => ['required', 'integer', 'min:1'], 'csv' => ['required', 'string', 'max:200000'], 'confirmed' => ['accepted']]);
         $stream = fopen('php://temp', 'w+');
         abort_if($stream === false, 500);
-        fwrite($stream, $input['csv']);
+        fwrite($stream, $csv);
         rewind($stream);
         $rows = [];
         try {
@@ -110,6 +110,42 @@ final class PerformanceController
         if ($rows === []) {
             throw ValidationException::withMessages(['csv' => 'Không có dữ liệu.']);
         }
+
+        return $rows;
+    }
+
+    public function preview(Request $request, AccessControl $access, PerformanceService $service, AssessmentEligibility $eligibility): JsonResponse
+    {
+        $actor = $this->manage($request, $access);
+        $input = $request->validate(['cycle_id' => ['required', 'integer', 'min:1'], 'csv' => ['required', 'string', 'max:200000']]);
+        $rows = $this->parseCsv($input['csv']);
+        $preview = DB::transaction(function () use ($rows, $input, $actor, $service, $eligibility): array {
+            $seen = [];
+            $result = [];
+            foreach ($rows as $code => $row) {
+                $participant = $eligibility->resolveParticipant((int) $input['cycle_id'], (string) $code);
+                if (isset($seen[$participant])) {
+                    throw ValidationException::withMessages(['csv' => 'Trùng người tham gia trong kỳ.']);
+                }
+                $seen[$participant] = true;
+                $service->validateRecord($actor, $participant, $row);
+                $result[] = ['employee_code' => (string) $code, 'score' => (string) $row['score'], 'revision' => (int) $row['revision'] + 1];
+            }
+
+            return $result;
+        });
+
+        return response()->json(['rows' => $preview, 'digest' => hash('sha256', $input['cycle_id']."\n".$input['csv'])]);
+    }
+
+    public function import(Request $request, AccessControl $access, PerformanceService $service, AssessmentEligibility $eligibility): RedirectResponse
+    {
+        $actor = $this->manage($request, $access);
+        $input = $request->validate(['cycle_id' => ['required', 'integer', 'min:1'], 'csv' => ['required', 'string', 'max:200000'], 'confirmed' => ['accepted'], 'digest' => ['required', 'regex:/^[a-f0-9]{64}$/D']]);
+        if (! hash_equals(hash('sha256', $input['cycle_id']."\n".$input['csv']), $input['digest'])) {
+            throw ValidationException::withMessages(['csv' => 'Dữ liệu đã thay đổi, hãy kiểm tra lại trước khi nhập.']);
+        }
+        $rows = $this->parseCsv($input['csv']);
         DB::transaction(function () use ($rows, $input, $actor, $service, $eligibility): void {
             $seen = [];
             foreach ($rows as $code => $row) {
