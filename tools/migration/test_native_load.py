@@ -37,7 +37,7 @@ class NativeLoadTest(unittest.TestCase):
             self.assertEqual(1, result["tables"]["eapp_users"]["loaded"])
             self.assertEqual(1, result["tables"]["eapp_users"]["rejected"])
             self.assertEqual(1, result["tables"]["eapp_users_group"]["rejected"])
-            self.assertEqual(6, len(result["unimplemented_source_tables"]))
+            self.assertEqual(0, len(result["unimplemented_source_tables"]))
             self.assertFalse(result["release_ready"])
             self.assertEqual(result, native.run(out))
             path = out / "native-rehearsal.sqlite"

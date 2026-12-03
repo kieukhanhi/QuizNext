@@ -13,21 +13,26 @@ from contextlib import closing
 
 import rehearsal as stage
 
-VERSION = "phase14-native-assessment-v3"
+VERSION = "phase14-native-passport-v4"
 SOURCE = "quiz-legacy-synthetic"
 # Fixed test-only timestamp to make two rehearsals byte-value comparable.
 STAMP = "2026-01-01 00:00:00"
 TABLES = ("eapp_users_group", "eapp_users", "eapp_evaluations", "eapp_quiz_category",
           "eapp_quiz_bank", "eapp_quiz_exam", "eapp_quiz_result", "eapp_quiz_result_log",
-          "eapp_attitude_criterias", "eapp_attitude_results", "eapp_sale_performances")
+          "eapp_attitude_criterias", "eapp_attitude_results", "eapp_sale_performances",
+          "eapp_passport_quizz", "eapp_passport_result", "eapp_passport_feedback",
+          "eapp_users_feedback", "eapp_help", "eapp_article")
 TARGETS = ("employee_groups", "employees", "users", "evaluation_cycles",
            "cycle_versions", "question_categories", "questions", "question_versions",
            "question_options", "exams", "exam_versions", "exam_version_groups", "exam_rules",
            "evaluation_participants", "exam_attempts", "knowledge_results", "legacy_archives",
            "assessment_templates", "assessment_template_versions", "assessment_criteria",
-           "assessments", "assessment_answers", "performance_results")
-EMPTY = ("user_role_grants", "outbox_events", "audit_logs", "notification_deliveries")
-NOLOAD = ("passport_submissions", "retake_grants",
+           "assessments", "assessment_answers", "performance_results",
+           "passport_periods", "passport_tasks", "passport_task_versions", "passport_period_tasks",
+           "passport_task_groups", "passport_submissions", "passport_feedback",
+           "support_feedback", "help_articles", "help_article_groups")
+EMPTY = ("user_role_grants", "outbox_events", "audit_logs", "notifications", "notification_deliveries")
+NOLOAD = ("passport_submission_files", "retake_grants",
           "attempt_questions", "attempt_options", "attempt_answers", "stored_files")
 
 
@@ -130,6 +135,10 @@ def transform(db, source, run, table, key, dh, row):
     elif table in ("eapp_attitude_criterias", "eapp_attitude_results", "eapp_sale_performances"):
         import assessment_load
         assessment_load.transform(db, source, run, table, key, dh, row, add, source_id, insert, Rejected)
+    elif table in ("eapp_passport_quizz", "eapp_passport_result", "eapp_passport_feedback",
+                   "eapp_users_feedback", "eapp_help", "eapp_article"):
+        import passport_load
+        passport_load.transform(db, source, run, table, key, dh, row, add, source_id, insert, Rejected)
     else:
         import quiz_load
         quiz_load.transform(db, run, table, key, dh, row, add, source_id, insert, Rejected)
@@ -152,7 +161,7 @@ def load(db, source):
             rows = source.execute("SELECT source_key,source_digest,payload,disposition FROM staged "
                                   "WHERE source_table=? ORDER BY length(source_key),source_key,ordinal", (table,))
             for key, dh, payload, disposition in rows:
-                if disposition != "candidate":
+                if disposition != "candidate" and not (table == "eapp_article" and disposition == "archived"):
                     counts[table]["not_candidate"] += 1
                     continue
                 db.execute("SAVEPOINT source_row")
@@ -194,6 +203,8 @@ def verify(db):
     quiz_load.verify(db, Rejected)
     import assessment_load
     assessment_load.verify(db, Rejected)
+    import passport_load
+    passport_load.verify(db, Rejected)
     digest_rows = {}
     total = 0
     for table in TARGETS:

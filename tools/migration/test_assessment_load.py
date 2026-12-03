@@ -54,7 +54,7 @@ class AssessmentMigrationTest(unittest.TestCase):
             self.assertEqual({"loaded":2,"rejected":1,"not_candidate":0}, report["tables"]["eapp_attitude_criterias"])
             self.assertEqual({"loaded":2,"rejected":1,"not_candidate":1}, report["tables"]["eapp_attitude_results"])
             self.assertEqual({"loaded":3,"rejected":4,"not_candidate":0}, report["tables"]["eapp_sale_performances"])
-            self.assertEqual(6, len(report["unimplemented_source_tables"]))
+            self.assertEqual(0, len(report["unimplemented_source_tables"]))
             self.assertFalse(report["release_ready"])
             self.assertEqual(report, native.run(out))
             path = out / "native-rehearsal.sqlite"

@@ -4,8 +4,9 @@
 - [ ] Exact final SHA all CI gates PASS (verify Actions).
 - [x] Native master loader implemented for 4/17 source tables (synthetic SQLite only; CI run 47053262175 PASS at ecf1f91).
 - [x] Quiz adapters for 4 additional source tables implemented; history archive only, snapshot reconstruction pending; CI run 47054041803 PASS at 0d05910.
-- [x] Attitude/performance adapters for 3 additional tables implemented; partial snapshots, synthetic only; latest CI pending.
-- [ ] Native target loading and verified crosswalk for all 17 source tables.
+- [x] Attitude/performance adapters for 3 additional tables implemented; partial snapshots, synthetic only; CI run 47056246895 PASS at b88e5eb.
+- [x] Six Passport/support/article source adapters or archive routes implemented, synthetic only; latest CI pending.
+- [ ] Native target loading and verified crosswalk for all 17 source tables (full field coverage and reconciliation).
 - [ ] Owner-approved mapping policies, sanitized source snapshot and full reconciliation.
 - [ ] Full application backup/restore, load/security validation and UAT.
 - [ ] Owner acceptance; no Phase 15. Scoring formula unconfirmed.
