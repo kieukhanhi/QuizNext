@@ -15,6 +15,6 @@ Kế hoạch 15 giai đoạn được chủ dự án xác nhận. Baseline kế 
 | 11 Scoring/Workflow | CI PASS; nghiệm thu triển khai; PR #12 merged; công thức chưa xác nhận |
 | 12 Passport/Notification | CI PASS; nghiệm thu triển khai; PR #13 merged |
 | 13 Reporting | CI PASS; chủ dự án nghiệm thu; PR #14 merged |
-| 14 Migration/Testing | ETL rehearsal synthetic; native load, snapshot reconciliation, UAT và CI còn chờ xác nhận |
+| 14 Migration/Testing | ETL synthetic CI PASS (run 47050895059); native master load 4/17 triển khai, CI mới và full reconciliation/UAT còn chờ |
 | 15 Deployment | Chưa bắt đầu |
 Đã nghiệm thu triển khai 13/15; đang thực hiện Bước 14. Không tự chuyển bước. Đã chạy CI độc lập; chưa triển khai production, chưa kiểm tra dữ liệu production, chưa sửa source Quiz hay database.

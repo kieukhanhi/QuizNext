@@ -2,6 +2,7 @@
 - [x] Phase 13 owner acceptance and exact-SHA CI; PR #14 merged.
 - [x] 17-table schema allowlist and offline synthetic staging implementation.
 - [ ] Exact final SHA all CI gates PASS (verify Actions).
+- [x] Native master loader implemented for 4/17 source tables (synthetic SQLite only; CI confirmation pending).
 - [ ] Native target loading and verified crosswalk for all 17 source tables.
 - [ ] Owner-approved mapping policies, sanitized source snapshot and full reconciliation.
 - [ ] Full application backup/restore, load/security validation and UAT.
