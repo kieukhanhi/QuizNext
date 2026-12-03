@@ -7,6 +7,7 @@ use App\Modules\Identity\Contracts\AccessControl;
 use App\Modules\Organization\Contracts\EmployeeDirectory;
 use App\Modules\Performance\Contracts\PerformanceProgress;
 use App\Modules\Quiz\Contracts\QuizProgress;
+use App\Modules\Scoring\Contracts\ScoringProgress;
 use App\Shared\Infrastructure\AuditWriter;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -239,6 +240,9 @@ final class CycleService
                 }
                 if (app(AssessmentProgress::class)->hasPending($id) || app(PerformanceProgress::class)->hasPending($id)) {
                     throw ValidationException::withMessages(['state' => 'Còn đánh giá thái độ hoặc điểm kinh doanh chưa xử lý.']);
+                }
+                if (! app(ScoringProgress::class)->readyToLock($id)) {
+                    throw ValidationException::withMessages(['state' => 'Mỗi người đủ điều kiện phải có kết quả tổng hợp đã công bố; không còn bản nháp/chờ duyệt.']);
                 }
                 $data['locked_at'] = $now;
             }

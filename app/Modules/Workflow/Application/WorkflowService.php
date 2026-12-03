@@ -98,6 +98,21 @@ final class WorkflowService implements ResultWorkflow
         return ['id' => (int) $row->id, 'state' => $row->state, 'step' => $row->current_step, 'lock_version' => (int) $row->lock_version, 'steps' => $definition['steps'], 'actions' => DB::table('workflow_actions')->where('instance_id', $row->id)->orderBy('sequence_no')->get(['sequence_no', 'step_no', 'actor_id', 'decision', 'reason', 'acted_at'])->all()];
     }
 
+    public function cancel(int $actor, int $result, string $reason): void
+    {
+        abort_unless(DB::connection()->transactionLevel() > 0 && $this->access->global($actor, 'scoring.publish'), 403);
+        $row = DB::table('workflow_instances')->where('resource_type', 'evaluation_result')->where('resource_id', $result)->lockForUpdate()->first();
+        if ($row === null) {
+            return;
+        }
+        abort_unless(in_array($row->state, ['pending', 'approved'], true), 409);
+        $sequence = (int) DB::table('workflow_actions')->where('instance_id', $row->id)->max('sequence_no') + 1;
+        $now = now('UTC');
+        DB::table('workflow_actions')->insert(['instance_id' => $row->id, 'sequence_no' => $sequence, 'step_no' => $row->current_step ?? $sequence, 'actor_id' => $actor, 'decision' => 'cancel', 'reason' => $reason, 'acted_at' => $now, 'created_at' => $now, 'updated_at' => $now]);
+        DB::table('workflow_instances')->where('id', $row->id)->update(['state' => 'cancelled', 'current_step' => null, 'lock_version' => (int) $row->lock_version + 1, 'updated_at' => $now]);
+        $this->audit->record($actor, 'workflow.cancel', 'evaluation_result', (string) $result);
+    }
+
     public function decide(int $actor, int $result, int $employee, int $creator, int $lockVersion, string $decision, ?string $reason): string
     {
         abort_unless(DB::connection()->transactionLevel() > 0, 409);
