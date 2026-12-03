@@ -95,3 +95,5 @@ Route::prefix('preview')->group(function () {
 require __DIR__.'/identity.php';
 
 require __DIR__.'/evaluation.php';
+
+require __DIR__.'/quiz.php';

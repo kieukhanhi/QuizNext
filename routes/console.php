@@ -1,7 +1,9 @@
 <?php
 
 use App\Modules\Identity\Application\BootstrapAdministrator;
+use App\Modules\Quiz\Application\AttemptService;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('quiznext:core-check', function (): void {
     $this->info('QuizNext phase 05 foundation');
@@ -30,3 +32,15 @@ Artisan::command('quiznext:bootstrap-admin', function (): void {
     app(BootstrapAdministrator::class)->create($login, $password);
     $this->info('Administrator created.');
 })->purpose('Bootstrap a single administrator on an empty local identity database');
+
+
+Artisan::command('quiznext:expire-attempts', function (): void {
+    abort_unless(app()->environment('local', 'testing'), 403);
+    $connection = config('database.default');
+    abort_unless($connection === 'sqlite' && empty(config('database.connections.sqlite.url')) && config('database.connections.sqlite.database') === database_path('database.sqlite'), 403, 'Isolated local SQLite only.');
+    $this->info('Expired: '.app(AttemptService::class)->expireDue());
+})->purpose('Finalize overdue attempts on the isolated local SQLite database');
+
+if (app()->environment('local')) {
+    Schedule::command('quiznext:expire-attempts')->everyMinute()->withoutOverlapping();
+}

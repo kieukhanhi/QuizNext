@@ -40,6 +40,9 @@ final class RequireActiveSession
             'canRead' => $this->access->employeeIds($actor, 'organization.read') !== [],
             'canManage' => $this->access->global($actor, 'organization.manage'),
             'canIdentity' => $this->access->global($actor, 'identity.manage'),
+            'canQuestionBank' => $this->access->global($actor, 'question_bank.manage'),
+            'canQuizManage' => $this->access->global($actor, 'quiz.manage'),
+            'canQuizTake' => $user->employee_id !== null && ($this->access->employeeIds($actor, 'quiz.take') === null || in_array((int) $user->employee_id, $this->access->employeeIds($actor, 'quiz.take') ?? [], true)),
             'canEvaluation' => $this->access->employeeIds($actor, 'evaluation.read') !== [],
             'canProfile' => $user->employee_id !== null && $this->access->employeeIds($actor, 'profile.read') !== [],
         ]);
