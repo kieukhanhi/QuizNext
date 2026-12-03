@@ -7,10 +7,10 @@ use Illuminate\Support\Facades\DB;
 final class RoleCatalog
 {
     public const ROLES = [
-        'system_admin' => ['identity.manage', 'organization.read', 'organization.manage', 'organization.export', 'organization.import', 'profile.read', 'evaluation.read', 'evaluation.manage', 'question_bank.manage', 'quiz.manage'],
-        'hr' => ['organization.read', 'organization.manage', 'organization.export', 'organization.import', 'profile.read', 'evaluation.read', 'evaluation.manage', 'question_bank.manage', 'quiz.manage'],
-        'manager' => ['organization.read', 'profile.read', 'evaluation.read'],
-        'employee' => ['profile.read', 'evaluation.read', 'quiz.take'],
+        'system_admin' => ['identity.manage', 'organization.read', 'organization.manage', 'organization.export', 'organization.import', 'profile.read', 'evaluation.read', 'evaluation.manage', 'question_bank.manage', 'quiz.manage', 'assessment.manage', 'assessment.review', 'assessment.approve', 'assessment.read', 'performance.manage', 'performance.read'],
+        'hr' => ['organization.read', 'organization.manage', 'organization.export', 'organization.import', 'profile.read', 'evaluation.read', 'evaluation.manage', 'question_bank.manage', 'quiz.manage', 'assessment.manage', 'assessment.review', 'assessment.approve', 'assessment.read', 'performance.manage', 'performance.read'],
+        'manager' => ['organization.read', 'profile.read', 'evaluation.read', 'assessment.review', 'assessment.read', 'performance.read'],
+        'employee' => ['profile.read', 'evaluation.read', 'quiz.take', 'assessment.read', 'performance.read'],
     ];
 
     public function install(): void
