@@ -44,7 +44,7 @@ final class ReportController
 
             return Inertia::render('Reporting/Index', ['type' => $type, 'types' => $types, 'cards' => $cards, 'scopeLabel' => $this->scopeLabel($request), 'filters' => $filters, 'cycles' => [], 'columns' => [], 'rows' => null, 'summary' => null, 'snapshot' => null, 'canExport' => false, 'exports' => []]);
         }
-        abort_unless(in_array($type, $types, true), 403);
+        abort_if($scope->ids($actor, $type) === [], 403);
         $cycles = $reader->cycles($actor, $type);
         $filters['cycle_id'] = $filters['cycle_id'] ?? ($cycles[0]['id'] ?? null);
         $data = DB::transaction(fn () => $reader->read($actor, $type, $filters));
@@ -52,7 +52,7 @@ final class ReportController
         $rows = new LengthAwarePaginator(array_slice($data, ($page - 1) * 25, 25), count($data), 25, $page, ['path' => $request->url(), 'query' => $request->query()]);
         $exports = DB::table('report_exports')->where('requested_by', $actor)->where('report_type', $type)->where('state', 'ready')->where('expires_at', '>', now('UTC'))->orderByDesc('id')->limit(10)->get(['id', 'created_at', 'expires_at']);
 
-        return Inertia::render('Reporting/Index', ['type' => $type, 'types' => $types, 'cards' => [], 'scopeLabel' => $this->scopeLabel($request, $scope), 'filters' => $filters, 'cycles' => $cycles, 'columns' => ReportColumns::for($type), 'rows' => $rows, 'summary' => $reader->summary($data), 'snapshot' => ReportColumns::hash($data), 'canExport' => $scope->ids($actor, $type, true) !== [] && ! empty($filters['cycle_id']) && ($type !== 'comparison' || ! empty($filters['other_cycle_id'])), 'exports' => $exports]);
+        return Inertia::render('Reporting/Index', ['type' => $type, 'types' => $types, 'cards' => [], 'scopeLabel' => $this->scopeLabel($request), 'filters' => $filters, 'cycles' => $cycles, 'columns' => ReportColumns::for($type), 'rows' => $rows, 'summary' => $reader->summary($data), 'snapshot' => ReportColumns::hash($data), 'canExport' => $scope->ids($actor, $type, true) !== [] && ! empty($filters['cycle_id']) && ($type !== 'comparison' || ! empty($filters['other_cycle_id'])), 'exports' => $exports]);
     }
 
     private function scopeLabel(Request $request): string
