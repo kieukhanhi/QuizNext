@@ -115,3 +115,5 @@
 - PN02: distinct scoped reviewer, mandatory feedback if flagged or rejected, immutable submitted revision; private raster evidence, no real uploads/data in repository.
 - PN03: generic inbox/deduped events, explicit templates and group announcement; local array-mail queue only, no SMTP, ambiguous delivery unknown no retry. Reminder once per user/period.
 - PN04: group text help and own support feedback; video/document upload, full load/security/UAT later. No scoring policy or production changes.
+
+- D14 (2026-12-03): Chủ dự án nghiệm thu Bước 12; CI 47035387240 SUCCESS trên 478e0cb2034c87ca172f5dbeab137b8e553bf887 (51 tests/3312 assertions mỗi DB, 14 browser); PR #13 merged. Cho phép Bước 13. Công thức chính thức vẫn chưa xác nhận.

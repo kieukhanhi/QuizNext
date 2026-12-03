@@ -4,7 +4,8 @@
 - [x] Period/task/roster, revision, feedback, evidence, confirmation, progress
 - [x] Inbox, templates, group announcement, reminder scheduler, simulated queue delivery
 - [x] Help and support, Vue screens, audit, tests
-- [ ] Final exact-SHA CI PASS
-- [ ] Owner acceptance and separate business-policy confirmation
+- [x] Final exact-SHA CI PASS
+- [x] Owner accepted implementation
+- [ ] Separate business-policy confirmation
 - [ ] Production mail/security/load/UAT, migration, video/document support
 No Phase 13 before acceptance.
