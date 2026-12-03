@@ -1,0 +1,2 @@
+# Phase 12 verification
+Phase 11 exact SHA 85eeaea CI 47030360553 SUCCESS; implementation accepted, official formula not confirmed. Phase 12 CI unchanged. Initial schema CI succeeded; intermediate PHPStan nullsafe and Pint imports corrected. Added lifecycle, scoped task/group, stale revision, private evidence, review, progress, closure, dedupe, array delivery, help/support, production guard and browser coverage. Exact final SHA must pass before acceptance.

@@ -109,3 +109,9 @@
 - SW04: reviewing only, immutable inputs/results, freshness checks, canonical pointer, correction revision, pending/missing aggregate blocks completion. List/detail/CSV same persisted result. Q05 and post-lock correction/re-pin open.
 
 - D13 (2026-12-03): Chủ dự án nghiệm thu triển khai Bước 11, chưa xác nhận công thức chính thức; CI 47030360553 SUCCESS trên 85eeaeab05e54b9ffb2f07f4f0141214a20b075d (47 tests/2922 assertions mỗi DB, 13 browser); PR #12 merged. Cho phép Bước 12; không tự quyết định Q01/Q02/Q04/Q05/Q06/Q07.
+
+## Bước 12 — đề xuất chờ nghiệm thu
+- PN01: explicit periods/minimum/optional reminder, frozen roster per task in completion_policy; active only, no default legacy calendar or four tasks. Q07 open.
+- PN02: distinct scoped reviewer, mandatory feedback if flagged or rejected, immutable submitted revision; private raster evidence, no real uploads/data in repository.
+- PN03: generic inbox/deduped events, explicit templates and group announcement; local array-mail queue only, no SMTP, ambiguous delivery unknown no retry. Reminder once per user/period.
+- PN04: group text help and own support feedback; video/document upload, full load/security/UAT later. No scoring policy or production changes.

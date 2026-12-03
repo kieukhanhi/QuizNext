@@ -1,8 +1,11 @@
 <?php
 
 use App\Modules\Identity\Application\BootstrapAdministrator;
+use App\Modules\Notification\Jobs\DeliverNotification;
+use App\Modules\Passport\Application\ReminderService;
 use App\Modules\Quiz\Application\AttemptService;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schedule;
 
 Artisan::command('quiznext:core-check', function (): void {
@@ -42,4 +45,23 @@ Artisan::command('quiznext:expire-attempts', function (): void {
 
 if (app()->environment('local')) {
     Schedule::command('quiznext:expire-attempts')->everyMinute()->withoutOverlapping();
+}
+
+Artisan::command('quiznext:passport-reminders', function (): void {
+    abort_unless(app()->environment('local', 'testing') && config('database.default') === 'sqlite' && empty(config('database.connections.sqlite.url')) && config('database.connections.sqlite.database') === database_path('database.sqlite'), 403);
+    $this->info('Eligible reminder targets: '.app(ReminderService::class)->run());
+})->purpose('Generate deduplicated reminders on isolated local SQLite');
+
+Artisan::command('quiznext:notification-dispatch', function (): void {
+    abort_unless(app()->environment('local', 'testing') && config('database.default') === 'sqlite' && empty(config('database.connections.sqlite.url')) && config('database.connections.sqlite.database') === database_path('database.sqlite'), 403);
+    DB::table('notification_deliveries')->where('state', 'sending')->where('updated_at', '<', now('UTC')->subMinutes(15))->update(['state' => 'unknown', 'last_error_code' => 'worker_interrupted', 'updated_at' => now('UTC')]);
+    foreach (DB::table('notification_deliveries')->where('state', 'queued')->orderBy('id')->limit(100)->pluck('id') as $id) {
+        DeliverNotification::dispatch((int) $id);
+    }
+    $this->info('Queued local simulation jobs.');
+})->purpose('Dispatch local array-mail simulation jobs only');
+
+if (app()->environment('local')) {
+    Schedule::command('quiznext:passport-reminders')->hourly()->withoutOverlapping();
+    Schedule::command('quiznext:notification-dispatch')->everyFiveMinutes()->withoutOverlapping();
 }

@@ -101,3 +101,5 @@ require __DIR__.'/quiz.php';
 require __DIR__.'/assessment.php';
 
 require __DIR__.'/scoring.php';
+
+require __DIR__.'/passport.php';

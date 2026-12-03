@@ -5,7 +5,7 @@ Hệ thống đánh giá năng lực và hiệu suất nhân viên. Bước 08: 
 PHP 8.5 mục tiêu (Laravel 13 hỗ trợ PHP 8.3–8.5), Composer 2, Node >=22.12.0, npm, pdo_sqlite, mbstring, openssl, DOM/XML, fileinfo, curl, zip. Chỉ môi trường độc lập; không dùng .env hoặc credential production.
 
 ```powershell
-git clone -b feature/phase-11-scoring-workflow https://github.com/kieukhanhi/QuizNext.git
+git clone -b feature/phase-12-passport-notification https://github.com/kieukhanhi/QuizNext.git
 cd QuizNext
 composer install
 npm ci
@@ -54,3 +54,6 @@ Only on isolated local database: php artisan migrate; npm run build; sign in to 
 
 ## Phase 11
 Isolated local DB only: php artisan migrate; npm run build. /scoring/rules, /scoring/workflows, /scoring/results. No default rule or workflow. Compare synthetic A/B; draft and have a distinct authorized account publish with actual business approval reference. Use eligible participant in reviewing cycle; preview approved sources, choose explicitly, save revision, sequential review/approval then publish. Cycle cannot lock without published canonical results for eligible roster. See docs/11-scoring-workflow. No Phase 12 until CI + acceptance.
+
+## Phase 12
+Isolated local database only: php artisan migrate; npm run build. /passport/catalog, /passport, /notifications, /notifications/manage, /support. Explicit group task versions and period policy, activate, employee draft/evidence/submit, authorized reviewer confirms or rejects. Notification inbox and templates; local SQLite only CLI quiznext:passport-reminders / quiznext:notification-dispatch, queue:work and schedule:run on isolated local DB; mailer array simulation only. See docs/12-passport-notification. No Phase 13 before acceptance.
