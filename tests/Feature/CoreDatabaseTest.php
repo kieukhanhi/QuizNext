@@ -19,7 +19,9 @@ final class CoreDatabaseTest extends TestCase
         foreach (['org_units', 'positions', 'employee_groups', 'employees', 'employee_manager_links', 'users', 'roles', 'permissions', 'role_permissions', 'user_role_grants', 'evaluation_cycles', 'cycle_versions', 'evaluation_participants'] as $table) {
             $this->assertTrue(Schema::hasTable($table), $table);
         }
-        $this->assertFalse(Schema::hasTable('exam_attempts'));
+        foreach (['stored_files', 'question_categories', 'questions', 'question_versions', 'question_options', 'exams', 'exam_versions', 'exam_version_groups', 'exam_rules', 'exam_attempts', 'attempt_questions', 'attempt_options', 'attempt_answers', 'knowledge_results', 'retake_grants'] as $table) {
+            $this->assertTrue(Schema::hasTable($table), $table);
+        }
     }
 
     public function test_event_deduplication_constraint(): void

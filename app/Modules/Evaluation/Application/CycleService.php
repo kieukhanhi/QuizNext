@@ -4,6 +4,7 @@ namespace App\Modules\Evaluation\Application;
 
 use App\Modules\Identity\Contracts\AccessControl;
 use App\Modules\Organization\Contracts\EmployeeDirectory;
+use App\Modules\Quiz\Contracts\QuizProgress;
 use App\Shared\Infrastructure\AuditWriter;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -231,6 +232,9 @@ final class CycleService
             }
             $data = ['state' => $target, 'updated_at' => $now];
             if ($target === 'completed') {
+                if (app(QuizProgress::class)->hasOpenAttempts($id)) {
+                    throw ValidationException::withMessages(['state' => 'Còn lượt thi chưa chốt. Hãy xử lý hết hạn trước khi khóa kỳ.']);
+                }
                 $data['locked_at'] = $now;
             }
             DB::table('evaluation_cycles')->where('id', $id)->update($data);

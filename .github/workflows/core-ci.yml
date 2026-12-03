@@ -34,7 +34,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.5'
-          extensions: mbstring, dom, curl, pdo_sqlite, pdo_mysql, zip
+          extensions: mbstring, dom, curl, pdo_sqlite, pdo_mysql, zip, gd
           coverage: none
           tools: composer:v2
       - uses: actions/setup-node@v4

@@ -33,6 +33,9 @@ return Application::configure(basePath: dirname(__DIR__))
                 return null;
             }
             $destination = match (true) {
+                $request->is('question-bank', 'question-bank/*') => '/question-bank'.($request->route('question') !== null ? '/'.(int) $request->route('question') : ''),
+                $request->is('quiz/exams', 'quiz/exams/*') => '/quiz/exams',
+                $request->is('quiz', 'quiz/*') => '/quiz',
                 $request->is('evaluations', 'evaluations/*') => '/evaluations'.($request->route('cycle') !== null ? '/'.(int) $request->route('cycle') : ''),
                 $request->is('admin/employees', 'admin/employees/*') => '/admin/employees',
                 $request->is('admin/catalogs', 'admin/catalogs/*', 'admin/manager-links') => '/admin/catalogs',

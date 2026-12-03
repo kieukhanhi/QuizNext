@@ -17,11 +17,19 @@ final class AuditController
         $identity = $access->global($actor, 'identity.manage');
         $organization = $access->global($actor, 'organization.manage');
         $evaluation = $access->global($actor, 'evaluation.manage');
-        abort_unless($identity || $organization || $evaluation, 403);
-        $input = $request->validate(['category' => ['nullable', 'in:identity,organization,evaluation']]);
+        $quiz = $access->global($actor, 'quiz.manage');
+        $bank = $access->global($actor, 'question_bank.manage');
+        abort_unless($identity || $organization || $evaluation || $quiz || $bank, 403);
+        $input = $request->validate(['category' => ['nullable', 'in:identity,organization,evaluation,quiz,question_bank']]);
         $category = $input['category'] ?? null;
-        abort_if(($category === 'identity' && ! $identity) || ($category === 'organization' && ! $organization) || ($category === 'evaluation' && ! $evaluation), 403);
-        $q = DB::table('audit_logs')->where(function ($query) use ($identity, $organization, $evaluation, $category): void {
+        abort_if(($category === 'identity' && ! $identity) || ($category === 'organization' && ! $organization) || ($category === 'evaluation' && ! $evaluation) || ($category === 'quiz' && ! $quiz) || ($category === 'question_bank' && ! $bank), 403);
+        $q = DB::table('audit_logs')->where(function ($query) use ($identity, $organization, $evaluation, $quiz, $bank, $category): void {
+            if ($quiz && ($category === null || $category === 'quiz')) {
+                $query->orWhere('action', 'like', 'quiz.%');
+            }
+            if ($bank && ($category === null || $category === 'question_bank')) {
+                $query->orWhere('action', 'like', 'question_bank.%');
+            }
             if ($evaluation && ($category === null || $category === 'evaluation')) {
                 $query->orWhere('action', 'like', 'evaluation.%');
             }
@@ -40,6 +48,8 @@ final class AuditController
             'canIdentity' => $identity,
             'canOrganization' => $organization,
             'canEvaluation' => $evaluation,
+            'canQuiz' => $quiz,
+            'canBank' => $bank,
         ]);
     }
 }
