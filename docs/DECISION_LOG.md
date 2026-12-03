@@ -91,3 +91,5 @@
 - QZ04: image upload and exam draft/revision/preview, group-specific question editor, Excel/full E2E/load pending; do not claim complete phase before owner reviews.
 
 - QZ05: đề nháp có revision, preview một câu/quy tắc; công bố lại tính đủ pool; nhóm câu hỏi optional; ảnh prompt PNG/JPEG local/testing với GD, re-encode PNG/private storage/checksum; không có AV production, không ảnh lựa chọn/Excel. Khóa kỳ từ chối khi còn attempt in_progress. Full policy and downstream workflow remain reviewable.
+
+- D11 (2026-12-03): Chủ dự án nghiệm thu Bước 09. CI 47021541822 SUCCESS trên d878b43daafe46c073dab8c0a970142f9cb8bc13 (36 tests/1692 assertions mỗi DB; 11 browser). Merge PR #10; giữ các điều kiện production và chính sách còn mở; triển khai Bước 10, chưa sang 11.

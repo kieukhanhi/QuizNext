@@ -4,8 +4,9 @@
 - [x] Frozen exam pools, basic group and schedule rules
 - [x] Attempt snapshot, server deadline, autosave, retake, grade, release and local UI
 - [x] PHPUnit and browser test source
-- [ ] Final exact SHA CI all gates PASS
+- [x] Final exact SHA CI all gates PASS
 - [x] Exam draft/revision/preview, group-specific authoring, local raster upload and browser attempt test source
-- [ ] Final CI for new additions; production malware scanning, operational storage and load/UAT before release
+- [x] Final CI for new additions
+- [ ] Production malware scanning, operational storage and load/UAT before release
 - [ ] Confirm retake, eligibility and publication policies
-- [ ] User accepts phase before 10
+- [x] User accepts phase before 10
