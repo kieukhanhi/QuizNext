@@ -83,3 +83,9 @@
 - E04: HR/system_admin global manage, manager scoped/employee self read; permission migration on role templates only. Copy config only, new windows. No production, CI mandatory.
 
 - D10 (2026-12-03): CI Bước 08 PASS on 8c5ccd3 (46910470534, 46910486251); yêu cầu Bước 09 được hiểu là đồng ý chuyển tiếp. PR #9 merged; Q02/Q03 và các production gate vẫn mở.
+
+## Bước 09 — đề xuất chờ nghiệm thu
+- QZ01: single-choice 2–6 options; one correct; score=1, percentage 6 decimals, no combined formula.
+- QZ02: immutable question versions and frozen exam pool; one published exam per group/cycle or all; one initial attempt per participant/cycle; retake same version with reason and grant. Q04 remains open.
+- QZ03: server deadline minimum of duration, exam and component windows; versioned autosave; idempotent submit/expiry; release score after exam closes; no answer-key delivery. Scheduler only isolated local SQLite; later workflow guards.
+- QZ04: image upload and exam draft/revision/preview, group-specific question editor, Excel/full E2E/load pending; do not claim complete phase before owner reviews.

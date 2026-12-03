@@ -5,7 +5,7 @@ Hệ thống đánh giá năng lực và hiệu suất nhân viên. Bước 08: 
 PHP 8.5 mục tiêu (Laravel 13 hỗ trợ PHP 8.3–8.5), Composer 2, Node >=22.12.0, npm, pdo_sqlite, mbstring, openssl, DOM/XML, fileinfo, curl, zip. Chỉ môi trường độc lập; không dùng .env hoặc credential production.
 
 ```powershell
-git clone -b feature/phase-08-evaluation https://github.com/kieukhanhi/QuizNext.git
+git clone -b feature/phase-09-quiz https://github.com/kieukhanhi/QuizNext.git
 cd QuizNext
 composer install
 npm ci
@@ -45,3 +45,6 @@ Chỉ trên DB SQLite local mới, hoặc DB thử nghiệm riêng đã xác nh�
 
 ## Phase 08
 Sau khi kiểm tra .env SQLite local độc lập, `php artisan migrate` thêm 3 bảng và quyền evaluation cho role template hiện có. `/evaluations` sau đăng nhập, chọn Kỳ đánh giá. Dùng UTC cho lịch, tạo kỳ nháp, thêm nhân viên, rà soát điều kiện, công bố. Không có dữ liệu thật/production. [Tài liệu](docs/08-evaluation/IMPLEMENTATION.md). CI theo PROJECT_PLAN.md, không merge khi chưa PASS và nghiệm thu.
+
+## Phase 09
+Use an isolated local SQLite database only. Run php artisan migrate, npm run build; sign in with existing admin. /question-bank, /quiz/exams; employee account with self role accesses /quiz. Use synthetic data only. Create active evaluation with knowledge component and eligible participant, then publish exam. Local timeout runner: php artisan quiznext:expire-attempts or php artisan schedule:work (separate terminal, local only). No default credentials or real data. See docs/09-quiz-engine/IMPLEMENTATION.md. CI and acceptance required before 10.
