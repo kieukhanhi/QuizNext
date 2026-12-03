@@ -5,6 +5,7 @@
 - [x] Attempt snapshot, server deadline, autosave, retake, grade, release and local UI
 - [x] PHPUnit and browser test source
 - [ ] Final exact SHA CI all gates PASS
-- [ ] Image safety workflow, exam draft/revision/preview, group-specific authoring and full browser attempt UAT completed or explicitly deferred by owner
+- [x] Exam draft/revision/preview, group-specific authoring, local raster upload and browser attempt test source
+- [ ] Final CI for new additions; production malware scanning, operational storage and load/UAT before release
 - [ ] Confirm retake, eligibility and publication policies
 - [ ] User accepts phase before 10

@@ -7,8 +7,10 @@ use App\Modules\Identity\Application\GrantService;
 use App\Modules\Identity\Infrastructure\Persistence\Models\User;
 use App\Modules\Quiz\Application\AttemptService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 final class QuizEngineTest extends TestCase
@@ -42,8 +44,8 @@ final class QuizEngineTest extends TestCase
         return (int) DB::table('question_categories')->where('code', 'SYN-CAT')->value('id');
     }
 
-    /** @return array{admin:User,employee:User,other:User,participant:int,other_participant:int,cycle:int,version:int,category:int} */
-    private function setupExam(): array
+    /** @return array{admin:User,employee:User,other:User,participant:int,other_participant:int,cycle:int,version:int,category:int,exam:array} */
+    private function setupExam(bool $publish = true): array
     {
         $this->travelTo(now('UTC')->setDate(2027, 1, 2)->setTime(12, 0));
         $admin = $this->admin();
@@ -70,13 +72,15 @@ final class QuizEngineTest extends TestCase
         $this->post('/evaluations/'.$cycle.'/transition', ['state' => 'scheduled', 'confirmed' => true])->assertSessionHasNoErrors();
         $this->post('/evaluations/'.$cycle.'/transition', ['state' => 'active', 'confirmed' => true])->assertSessionHasNoErrors();
         $exam = ['cycle_id' => $cycle, 'code' => 'SYN-EXAM', 'name' => 'Synthetic exam', 'duration_minutes' => 10, 'opens_at' => '2027-01-02T00:00', 'closes_at' => '2027-01-03T00:00', 'rules' => [['category_id' => $category, 'difficulty' => 'easy', 'question_count' => 2]], 'confirmed' => true];
-        $bad = $exam;
-        $bad['rules'][0]['question_count'] = 3;
-        $this->post('/quiz/exams', $bad)->assertSessionHasErrors('rules');
-        $this->post('/quiz/exams', $exam)->assertSessionHasNoErrors();
-        $this->post('/quiz/exams', [...$exam, 'code' => 'OVERLAP'])->assertSessionHasErrors('group_id');
+        if ($publish) {
+            $bad = $exam;
+            $bad['rules'][0]['question_count'] = 3;
+            $this->post('/quiz/exams', $bad)->assertSessionHasErrors('rules');
+            $this->post('/quiz/exams', $exam)->assertSessionHasNoErrors();
+            $this->post('/quiz/exams', [...$exam, 'code' => 'OVERLAP'])->assertSessionHasErrors('group_id');
+        }
 
-        return ['admin' => $admin, 'employee' => $users[0], 'other' => $users[1], 'participant' => $participants[0], 'other_participant' => $participants[1], 'cycle' => $cycle, 'version' => (int) DB::table('exam_versions')->where('cycle_id', $cycle)->value('id'), 'category' => $category];
+        return ['admin' => $admin, 'employee' => $users[0], 'other' => $users[1], 'participant' => $participants[0], 'other_participant' => $participants[1], 'cycle' => $cycle, 'version' => (int) DB::table('exam_versions')->where('cycle_id', $cycle)->value('id'), 'category' => $category, 'exam' => $exam];
     }
 
     private function start(array $data): int
@@ -173,5 +177,67 @@ final class QuizEngineTest extends TestCase
         $this->app->detectEnvironment(fn () => 'production');
         $this->get('/quiz')->assertNotFound();
         $this->get('/question-bank')->assertNotFound();
+    }
+
+    public function test_draft_preview_group_pool_revision_and_publication(): void
+    {
+        $d = $this->setupExam(false);
+        $group = DB::table('employee_groups')->insertGetId(['code' => 'SYN-GROUP', 'name' => 'Synthetic group', 'state' => 'active', 'created_at' => now(), 'updated_at' => now()]);
+        $this->post('/question-bank', [...$this->question($d['category'], 'Q-GROUP'), 'group_id' => $group])->assertSessionHasNoErrors();
+        $draft = $d['exam'];
+        $draft['rules'][0]['question_count'] = 3;
+        $this->post('/quiz/exams', [...$draft, 'mode' => 'draft', 'confirmed' => false])->assertSessionHasNoErrors();
+        $exam = (int) DB::table('exams')->where('code', 'SYN-EXAM')->value('id');
+        $this->withoutVite()->get('/quiz/exams/'.$exam)->assertOk()->assertInertia(fn ($p) => $p->component('Quiz/ExamPreview')->where('samples.0.available', 2)->where('samples.0.required', 3));
+        $this->patch('/quiz/exams/'.$exam, [...$draft, 'revision' => 1])->assertSessionHasErrors('rules');
+        $this->patch('/quiz/exams/'.$exam, [...$draft, 'group_id' => $group, 'revision' => 1, 'mode' => 'draft'])->assertSessionHasNoErrors();
+        $this->get('/quiz/exams/'.$exam)->assertOk()->assertInertia(fn ($p) => $p->where('revision', 2)->where('samples.0.available', 3));
+        $this->patch('/quiz/exams/'.$exam, [...$draft, 'group_id' => $group, 'revision' => 1])->assertSessionHasErrors('revision');
+        $this->patch('/quiz/exams/'.$exam, [...$draft, 'group_id' => $group, 'revision' => 2])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('exam_versions', ['exam_id' => $exam, 'revision' => 3, 'state' => 'published']);
+        $this->assertDatabaseHas('exam_versions', ['exam_id' => $exam, 'revision' => 1, 'state' => 'retired']);
+        $this->patch('/quiz/exams/'.$exam, [...$draft, 'group_id' => $group, 'revision' => 3])->assertStatus(409);
+        $version = (int) DB::table('exam_versions')->where('exam_id', $exam)->where('state', 'published')->value('id');
+        $this->loginAs($d['employee']);
+        $this->get('/quiz/exams/'.$exam)->assertForbidden();
+        $this->post('/quiz/start', ['participant_id' => $d['participant'], 'exam_version_id' => $version])->assertForbidden();
+    }
+
+    public function test_private_image_snapshot_and_authorization(): void
+    {
+        Storage::fake('quiz_images');
+        $d = $this->setupExam(false);
+        $this->post('/question-bank/images', ['image' => UploadedFile::fake()->createWithContent('bad.png', '<svg>not raster</svg>')])->assertSessionHasErrors('image');
+        $this->post('/question-bank/images', ['image' => UploadedFile::fake()->image('synthetic.png', 32, 32)])->assertSessionHasNoErrors();
+        $file = DB::table('stored_files')->where('mime_type', 'image/png')->first();
+        $this->assertNotNull($file);
+        Storage::disk('quiz_images')->assertExists($file->storage_key);
+        $this->get('/question-bank/images/'.$file->id)->assertOk()->assertHeader('Content-Type', 'image/png');
+        $question = (int) DB::table('questions')->where('code', 'Q-001')->value('id');
+        $this->patch('/question-bank/'.$question, [...$this->question($d['category']), 'revision' => 1, 'prompt_file_id' => $file->id])->assertSessionHasNoErrors();
+        $this->post('/quiz/exams', $d['exam'])->assertSessionHasNoErrors();
+        $d['version'] = (int) DB::table('exam_versions')->where('cycle_id', $d['cycle'])->where('state', 'published')->value('id');
+        $attempt = $this->start($d);
+        $q = (int) DB::table('attempt_questions')->where('attempt_id', $attempt)->where('prompt_file_id', $file->id)->value('id');
+        $this->assertGreaterThan(0, $q);
+        $url = '/quiz/attempts/'.$attempt.'/images/'.$q;
+        $this->get($url)->assertOk()->assertHeader('Content-Type', 'image/png');
+        $this->get('/question-bank/images/'.$file->id)->assertForbidden();
+        $this->loginAs($d['other']);
+        $this->get($url)->assertNotFound();
+    }
+
+    public function test_unfinalized_attempt_blocks_cycle_lock(): void
+    {
+        $d = $this->setupExam();
+        $attempt = $this->start($d);
+        $this->travelTo(now('UTC')->setDate(2027, 2, 1)->setTime(0, 0));
+        $this->loginAs($d['admin']);
+        $url = '/evaluations/'.$d['cycle'].'/transition';
+        $this->post($url, ['state' => 'reviewing', 'confirmed' => true])->assertSessionHasNoErrors();
+        $this->post($url, ['state' => 'completed', 'confirmed' => true])->assertSessionHasErrors('state');
+        $this->assertSame(1, app(AttemptService::class)->expireDue());
+        $this->assertDatabaseHas('exam_attempts', ['id' => $attempt, 'state' => 'expired']);
+        $this->post($url, ['state' => 'completed', 'confirmed' => true])->assertSessionHasNoErrors();
     }
 }

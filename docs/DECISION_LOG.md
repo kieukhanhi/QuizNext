@@ -89,3 +89,5 @@
 - QZ02: immutable question versions and frozen exam pool; one published exam per group/cycle or all; one initial attempt per participant/cycle; retake same version with reason and grant. Q04 remains open.
 - QZ03: server deadline minimum of duration, exam and component windows; versioned autosave; idempotent submit/expiry; release score after exam closes; no answer-key delivery. Scheduler only isolated local SQLite; later workflow guards.
 - QZ04: image upload and exam draft/revision/preview, group-specific question editor, Excel/full E2E/load pending; do not claim complete phase before owner reviews.
+
+- QZ05: đề nháp có revision, preview một câu/quy tắc; công bố lại tính đủ pool; nhóm câu hỏi optional; ảnh prompt PNG/JPEG local/testing với GD, re-encode PNG/private storage/checksum; không có AV production, không ảnh lựa chọn/Excel. Khóa kỳ từ chối khi còn attempt in_progress. Full policy and downstream workflow remain reviewable.
