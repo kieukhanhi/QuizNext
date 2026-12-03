@@ -33,6 +33,9 @@ return Application::configure(basePath: dirname(__DIR__))
                 return null;
             }
             $destination = match (true) {
+                $request->is('scoring/rules', 'scoring/rules/*') => '/scoring/rules',
+                $request->is('scoring/workflows', 'scoring/workflows/*') => '/scoring/workflows',
+                $request->is('scoring', 'scoring/*') => '/scoring/results'.($request->route('result') !== null ? '/'.(int) $request->route('result') : ''),
                 $request->is('assessment/templates', 'assessment/templates/*') => '/assessment/templates',
                 $request->is('assessment', 'assessment/*') => '/assessment'.($request->route('assessment') !== null ? '/'.(int) $request->route('assessment') : ''),
                 $request->is('performance', 'performance/*') => '/performance',

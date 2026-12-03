@@ -4,7 +4,6 @@ namespace App\Modules\Scoring\Http;
 
 use App\Modules\Identity\Contracts\AccessControl;
 use App\Modules\Scoring\Application\ResultService;
-use App\Modules\Scoring\Contracts\PublishedScoreSource;
 use App\Modules\Workflow\Contracts\ResultWorkflow;
 use App\Shared\Infrastructure\AuditWriter;
 use Illuminate\Database\Query\Builder;
@@ -161,21 +160,18 @@ final class ResultController
         return preg_match('/^[\s]*[=+\-@\t\r\n]/u', $value) === 1 ? "'".$value : $value;
     }
 
-    public function export(Request $request, AccessControl $access, PublishedScoreSource $source, AuditWriter $audit): StreamedResponse
+    public function export(Request $request, AccessControl $access, AuditWriter $audit): StreamedResponse
     {
         $actor = $this->actor($request);
         $input = $request->validate(['cycle_id' => ['required', 'integer', 'min:1']]);
-        $rows = $this->query($actor, $access, (int) $input['cycle_id'], true)->orderBy('p.id')->limit(5001)->get(['p.id', 'p.scope_snapshot']);
+        $rows = $this->query($actor, $access, (int) $input['cycle_id'], true)->orderBy('p.id')->limit(5001)->get(['p.scope_snapshot', 'r.revision', 'r.rule_version_id', 'r.final_score', 'r.rating_code', 'r.intermediate_values']);
         abort_if($rows->count() > 5000, 422, 'Export limit is 5000 rows.');
         // Materialize the canonical persisted result, never recalculate formulas in export.
         $data = [];
         foreach ($rows as $row) {
-            $r = $source->result((int) $row->id);
-            if ($r === null) {
-                continue;
-            }
+            $v = json_decode((string) $row->intermediate_values, true, 512, JSON_THROW_ON_ERROR);
             $s = json_decode((string) $row->scope_snapshot, true, 512, JSON_THROW_ON_ERROR);
-            $data[] = array_map(fn ($v) => $this->csvCell((string) $v), [$s['code'], $s['full_name'], $r['revision'], $r['rule_version_id'], $r['work_score'], $r['final_score'], $r['rating_code'], $r['rating_label']]);
+            $data[] = array_map(fn ($v) => $this->csvCell((string) $v), [$s['code'], $s['full_name'], $row->revision, $row->rule_version_id, $v['work_score'], $v['final_score'], $row->rating_code, $v['rating_label']]);
         }
         $audit->record($actor, 'scoring.export', 'cycle', (string) $input['cycle_id']);
 

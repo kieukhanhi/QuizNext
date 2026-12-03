@@ -47,6 +47,9 @@ final class RequireActiveSession
             'canAssessmentManage' => $this->access->global($actor, 'assessment.manage'),
             'canAssessment' => $this->access->employeeIds($actor, 'assessment.read') !== [],
             'canPerformance' => $this->access->employeeIds($actor, 'performance.read') !== [],
+            'canScoringManage' => $this->access->global($actor, 'scoring.manage'),
+            'canWorkflowManage' => $this->access->global($actor, 'workflow.manage'),
+            'canScoringRead' => $this->access->employeeIds($actor, 'scoring.read') !== [],
             'canEvaluation' => $this->access->employeeIds($actor, 'evaluation.read') !== [],
             'canProfile' => $user->employee_id !== null && $this->access->employeeIds($actor, 'profile.read') !== [],
         ]);

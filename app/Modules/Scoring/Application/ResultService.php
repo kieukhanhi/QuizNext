@@ -101,10 +101,24 @@ final class ResultService
         return [$row, $context, json_decode((string) $row->input_snapshot, true, 512, JSON_THROW_ON_ERROR)];
     }
 
+    private function canonical(array $value): array
+    {
+        if (! array_is_list($value)) {
+            ksort($value);
+        }
+        foreach ($value as $key => $item) {
+            if (is_array($item)) {
+                $value[$key] = $this->canonical($item);
+            }
+        }
+
+        return $value;
+    }
+
     private function assertFresh(stdClass $row, array $context, array $snapshot): void
     {
         $plan = $this->plan((int) $row->participant_id, $context, (int) $row->rule_version_id, (int) $snapshot['workflow_version_id'], isset($snapshot['source']['knowledge']['id']) ? (int) $snapshot['source']['knowledge']['id'] : null);
-        if ($snapshot['context'] !== $context || $snapshot['source'] !== $plan['source'] || json_decode((string) $row->intermediate_values, true, 512, JSON_THROW_ON_ERROR) !== $plan['calculation']) {
+        if ($this->canonical($snapshot['context']) !== $this->canonical($context) || $this->canonical($snapshot['source']) !== $this->canonical($plan['source']) || $this->canonical(json_decode((string) $row->intermediate_values, true, 512, JSON_THROW_ON_ERROR)) !== $this->canonical($plan['calculation'])) {
             throw ValidationException::withMessages(['result' => 'Dữ liệu nguồn đã thay đổi. Từ chối/hủy và tính lại phiên bản mới.']);
         }
     }
