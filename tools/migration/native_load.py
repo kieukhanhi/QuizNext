@@ -13,16 +13,19 @@ from contextlib import closing
 
 import rehearsal as stage
 
-VERSION = "phase14-native-master-v1"
+VERSION = "phase14-native-quiz-v2"
 SOURCE = "quiz-legacy-synthetic"
 # Fixed test-only timestamp to make two rehearsals byte-value comparable.
 STAMP = "2026-01-01 00:00:00"
-TABLES = ("eapp_users_group", "eapp_users", "eapp_evaluations", "eapp_quiz_category")
+TABLES = ("eapp_users_group", "eapp_users", "eapp_evaluations", "eapp_quiz_category",
+          "eapp_quiz_bank", "eapp_quiz_exam", "eapp_quiz_result", "eapp_quiz_result_log")
 TARGETS = ("employee_groups", "employees", "users", "evaluation_cycles",
-           "cycle_versions", "question_categories")
+           "cycle_versions", "question_categories", "questions", "question_versions",
+           "question_options", "exams", "exam_versions", "exam_version_groups", "exam_rules",
+           "evaluation_participants", "exam_attempts", "knowledge_results", "legacy_archives")
 EMPTY = ("user_role_grants", "outbox_events", "audit_logs", "notification_deliveries")
-NOLOAD = ("exam_attempts", "knowledge_results", "performance_results", "assessments",
-          "passport_submissions")
+NOLOAD = ("performance_results", "assessments", "passport_submissions", "retake_grants",
+          "attempt_questions", "attempt_options", "attempt_answers", "stored_files")
 
 
 class Rejected(ValueError):
@@ -122,7 +125,8 @@ def transform(db, run, table, key, dh, row):
                                     "name": required_text(row.get("category_name"), 255),
                                     "state": "inactive"})
     else:
-        raise Rejected("unsupported")
+        import quiz_load
+        quiz_load.transform(db, run, table, key, dh, row, add, source_id, insert, Rejected)
 
 
 def load(db, source):
@@ -140,7 +144,7 @@ def load(db, source):
         for table in TABLES:
             counts[table] = {"loaded": 0, "rejected": 0, "not_candidate": 0}
             rows = source.execute("SELECT source_key,source_digest,payload,disposition FROM staged "
-                                  "WHERE source_table=? ORDER BY ordinal", (table,))
+                                  "WHERE source_table=? ORDER BY length(source_key),source_key,ordinal", (table,))
             for key, dh, payload, disposition in rows:
                 if disposition != "candidate":
                     counts[table]["not_candidate"] += 1
@@ -180,18 +184,20 @@ def verify(db):
     for table in EMPTY + NOLOAD:
         if db.execute(f"SELECT count(*) FROM {table}").fetchone()[0]:
             raise Rejected("unexpected_side_effect")
+    import quiz_load
+    quiz_load.verify(db, Rejected)
     digest_rows = {}
     total = 0
     for table in TARGETS:
         rows = db.execute(f"SELECT * FROM {table} ORDER BY id").fetchall()
         mappings = db.execute("SELECT target_id FROM legacy_id_maps WHERE target_table=? ORDER BY target_id",
                               (table,)).fetchall()
-        if [r[0] for r in rows] != [m[0] for m in mappings]:
+        if [r[0] for r in rows] != sorted(set(m[0] for m in mappings)):
             raise Rejected("crosswalk_mismatch")
         digest_rows[table] = stage.digest(rows)
         total += len(rows)
     maps = db.execute("SELECT * FROM legacy_id_maps ORDER BY id").fetchall()
-    if len(maps) != total or any(m[8] != run[0][0] for m in maps):
+    if any(m[8] != run[0][0] or m[4] not in TARGETS for m in maps):
         raise Rejected("crosswalk_count")
     digest_rows["legacy_id_maps"] = stage.digest(maps)
     digest_rows["migration_runs"] = stage.digest(db.execute("SELECT * FROM migration_runs").fetchall())

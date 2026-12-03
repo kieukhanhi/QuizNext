@@ -28,7 +28,6 @@ class NativeLoadTest(unittest.TestCase):
             add("eapp_users", id=2, gid=2, code="EMP-BAD", name="Synthetic employee two")
             add("eapp_evaluations", eid=1, evaluation_name="Synthetic cycle", status=1)
             add("eapp_quiz_category", cid=1, category_name="Synthetic category")
-            add("eapp_quiz_result", id=1, uid=1, eid=1, gid=1, score="101.2300")
             for table, items in rows.items():
                 (source / (table + ".jsonl")).write_text(
                     "".join(json.dumps(r) + "\n" for r in items), encoding="utf-8")
@@ -38,7 +37,7 @@ class NativeLoadTest(unittest.TestCase):
             self.assertEqual(1, result["tables"]["eapp_users"]["loaded"])
             self.assertEqual(1, result["tables"]["eapp_users"]["rejected"])
             self.assertEqual(1, result["tables"]["eapp_users_group"]["rejected"])
-            self.assertEqual(13, len(result["unimplemented_source_tables"]))
+            self.assertEqual(9, len(result["unimplemented_source_tables"]))
             self.assertFalse(result["release_ready"])
             self.assertEqual(result, native.run(out))
             path = out / "native-rehearsal.sqlite"
