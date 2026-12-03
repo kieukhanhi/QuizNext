@@ -48,6 +48,30 @@ final class ReportExport
         }
     }
 
+    public function prune(): int
+    {
+        abort_unless(app()->environment('local', 'testing'), 403);
+        $count = 0;
+        foreach (DB::table('report_exports')->where('state', 'ready')->where('expires_at', '<=', now('UTC'))->orderBy('id')->limit(100)->pluck('id') as $id) {
+            $count += DB::transaction(function () use ($id): int {
+                $row = DB::table('report_exports')->where('id', $id)->where('state', 'ready')->where('expires_at', '<=', now('UTC'))->lockForUpdate()->first();
+                if ($row === null) {
+                    return 0;
+                }
+                $file = DB::table('stored_files')->where('id', $row->file_id)->lockForUpdate()->first();
+                if ($file !== null && preg_match('/^reports\\/[a-f0-9-]{36}\\.xlsx$/D', $file->storage_key) === 1) {
+                    Storage::disk('report_exports')->delete($file->storage_key);
+                    DB::table('stored_files')->where('id', $file->id)->update(['state' => 'deleted', 'updated_at' => now('UTC')]);
+                }
+                DB::table('report_exports')->where('id', $id)->update(['state' => 'expired', 'updated_at' => now('UTC')]);
+
+                return 1;
+            });
+        }
+
+        return $count;
+    }
+
     public function download(int $actor, int $id): Response
     {
         abort_unless(app()->environment('local', 'testing'), 403);

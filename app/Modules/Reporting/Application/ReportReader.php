@@ -40,7 +40,7 @@ final class ReportReader
 
     private function base(int $cycle, ?array $ids): Builder
     {
-        $q = DB::table('evaluation_participants as p')->join('evaluation_cycles as c', 'c.id', '=', 'p.cycle_id')->join('cycle_versions as v', 'v.id', '=', 'p.cycle_version_id')->where('p.cycle_id', $cycle)->whereIn('c.state', ['scheduled', 'active', 'reviewing', 'completed', 'archived'])->where('v.state', 'published');
+        $q = DB::table('evaluation_participants as p')->join('evaluation_cycles as c', 'c.id', '=', 'p.cycle_id')->join('cycle_versions as v', fn ($j) => $j->on('v.id', '=', 'p.cycle_version_id')->on('v.cycle_id', '=', 'p.cycle_id'))->where('p.cycle_id', $cycle)->whereIn('c.state', ['scheduled', 'active', 'reviewing', 'completed', 'archived'])->where('v.state', 'published');
         if ($ids !== null) {
             $q->whereIn('p.employee_id', $ids);
         }
@@ -73,7 +73,7 @@ final class ReportReader
             $q->where('p.group_id', $filters['group_id']);
         }
         if ($type === 'knowledge') {
-            $q->leftJoin('exam_attempts as a', fn ($j) => $j->on('a.participant_id', '=', 'p.id')->on('a.cycle_id', '=', 'p.cycle_id')->where('a.origin', 'native'))->leftJoin('knowledge_results as k', fn ($j) => $j->on('k.attempt_id', '=', 'a.id')->where('k.origin', 'native')->where('k.quality', 'complete'))->addSelect('a.id as source_id', 'a.attempt_no as revision', 'a.state as source_state', 'k.percentage as score', 'k.question_count', 'k.correct_count')->orderBy('a.attempt_no');
+            $q->leftJoin('exam_attempts as a', fn ($j) => $j->on('a.participant_id', '=', 'p.id')->on('a.cycle_id', '=', 'p.cycle_id')->where('a.origin', 'native'))->leftJoin('knowledge_results as k', fn ($j) => $j->on('k.attempt_id', '=', 'a.id')->where('k.origin', 'native')->where('k.quality', 'complete'))->addSelect('k.id as source_id', 'a.id as attempt_id', 'a.attempt_no as revision', 'a.state as source_state', 'k.percentage as score', 'k.question_count', 'k.correct_count')->orderBy('a.attempt_no');
         } elseif ($type === 'attitude') {
             $q->leftJoin('assessments as a', function ($j): void {
                 $j->on('a.participant_id', '=', 'p.id')->where('a.state', 'approved')->where('a.origin', 'native')->whereRaw("a.revision = (select max(a2.revision) from assessments a2 where a2.participant_id = p.id and a2.state = 'approved' and a2.origin = 'native')");
@@ -93,7 +93,7 @@ final class ReportReader
             $ready = $row->source_id !== null && ($type !== 'knowledge' || ($row->source_state === 'published' && $row->score !== null));
             if ($ready) {
                 $state = $type === 'knowledge' || $type === 'combined' ? 'published' : 'approved';
-            } elseif ($type === 'knowledge' && $row->source_id !== null && $state === 'missing') {
+            } elseif ($type === 'knowledge' && $row->attempt_id !== null && $state === 'missing') {
                 $state = 'unreleased';
             }
             $item = ['employee_id' => (int) $row->employee_id, 'code' => (string) ($snapshot['code'] ?? ''), 'name' => (string) ($snapshot['full_name'] ?? ''), 'group_id' => $row->group_id === null ? null : (int) $row->group_id, 'state' => $state, 'source_id' => $ready ? (int) $row->source_id : null, 'revision' => $type === 'knowledge' && $row->revision !== null ? (int) $row->revision : ($ready ? (int) $row->revision : null), 'score' => $ready ? $this->score($row->score) : null];
@@ -202,12 +202,18 @@ final class ReportReader
     {
         $states = [];
         $people = [];
+        $ratings = [];
         foreach ($rows as $row) {
             $states[$row['state']] = ($states[$row['state']] ?? 0) + 1;
             $people[$row['employee_id']] = true;
+            if (isset($row['rule_version_id'], $row['rating_code'], $row['rating_label'])) {
+                $key = $row['rule_version_id'].':'.$row['rating_code'];
+                $ratings[$key] ??= ['rule' => $row['rule_version_id'], 'code' => $row['rating_code'], 'label' => $row['rating_label'], 'count' => 0];
+                $ratings[$key]['count']++;
+            }
         }
         ksort($states);
 
-        return ['rows' => count($rows), 'people' => count($people), 'states' => $states];
+        return ['rows' => count($rows), 'people' => count($people), 'states' => $states, 'ratings' => array_values($ratings)];
     }
 }
