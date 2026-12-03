@@ -23,6 +23,7 @@ final class ScoreInputs
                 $source = $this->knowledge->releasedScores($participant);
                 if (! $source['ready']) {
                     $rows[$key] = ['state' => 'missing'];
+
                     continue;
                 }
                 $attempts = $source['attempts'];

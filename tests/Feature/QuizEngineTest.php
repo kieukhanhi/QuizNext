@@ -238,6 +238,8 @@ final class QuizEngineTest extends TestCase
         $this->post($url, ['state' => 'completed', 'confirmed' => true])->assertSessionHasErrors('state');
         $this->assertSame(1, app(AttemptService::class)->expireDue());
         $this->assertDatabaseHas('exam_attempts', ['id' => $attempt, 'state' => 'expired']);
-        $this->post($url, ['state' => 'completed', 'confirmed' => true])->assertSessionHasNoErrors();
+        // Upstream pending rows are resolved, but Phase 11 still requires published aggregate results.
+        $this->post($url, ['state' => 'completed', 'confirmed' => true])->assertSessionHasErrors('state');
+        $this->assertDatabaseHas('evaluation_cycles', ['id' => $d['cycle'], 'state' => 'reviewing', 'locked_at' => null]);
     }
 }

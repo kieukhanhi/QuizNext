@@ -38,6 +38,7 @@ final class RuleDefinition
             'weighted' => $w['performance'] + $w['knowledge'] + $w['attitude'] === 10000 && $w['work'] === 0,
             'staged' => $w['performance'] + $w['knowledge'] === 10000 && $w['work'] + $w['attitude'] === 10000,
             'matrix' => $w['performance'] + $w['knowledge'] === 10000 && $w['work'] === 0 && $w['attitude'] === 0 && $v['exemption'] === 'block',
+            default => false,
         };
         if (! $ok) {
             throw ValidationException::withMessages(['weights' => 'Tổng trọng số mỗi tầng phải bằng 10000 (100%). Ma trận không tái phân bổ miễn đánh giá.']);

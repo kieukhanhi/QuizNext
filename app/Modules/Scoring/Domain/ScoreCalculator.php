@@ -69,11 +69,12 @@ final class ScoreCalculator
             }
             if ($row['state'] !== 'ready') {
                 $missing[] = $key;
+
                 continue;
             }
             if ($key === 'attitude') {
                 $raw = (int) $row['score'];
-                $maximum = (int) $row['maximum'];
+                $maximum = (int) ($row['maximum'] ?? 0);
                 if ($raw < 0 || $maximum < 1 || $maximum > 5000000 || $raw > $maximum || (float) $row['score'] !== (float) $raw || ($rule['attitude_basis'] === 'fixed_360' && $maximum !== 360)) {
                     throw ValidationException::withMessages(['attitude' => 'Thang điểm thái độ không tương thích với quy tắc.']);
                 }
@@ -97,6 +98,7 @@ final class ScoreCalculator
             'weighted' => $this->weighted($values, ['performance' => $w['performance'], 'knowledge' => $w['knowledge'], 'attitude' => $w['attitude']], $r['final'], $r['mode']),
             'staged' => $this->weighted(['work' => $work, 'attitude' => $values['attitude']], ['work' => $w['work'], 'attitude' => $w['attitude']], $r['final'], $r['mode']),
             'matrix' => null,
+            default => throw ValidationException::withMessages(['kind' => 'Loại công thức không hợp lệ.']),
         };
         $basis = $kind === 'matrix' ? $work : $final;
         if ($basis === null) {
