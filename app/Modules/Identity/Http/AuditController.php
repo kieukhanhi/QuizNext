@@ -23,11 +23,23 @@ final class AuditController
         $performance = $access->global($actor, 'performance.manage');
         $scoring = $access->global($actor, 'scoring.manage');
         $workflow = $access->global($actor, 'workflow.manage');
-        abort_unless($identity || $organization || $evaluation || $quiz || $bank || $assessment || $performance || $scoring || $workflow, 403);
-        $input = $request->validate(['category' => ['nullable', 'in:identity,organization,evaluation,quiz,question_bank,assessment,performance,scoring,workflow']]);
+        $passport = $access->global($actor, 'passport.manage');
+        $notification = $access->global($actor, 'notification.manage');
+        $support = $access->global($actor, 'support.manage');
+        abort_unless($identity || $organization || $evaluation || $quiz || $bank || $assessment || $performance || $scoring || $workflow || $passport || $notification || $support, 403);
+        $input = $request->validate(['category' => ['nullable', 'in:identity,organization,evaluation,quiz,question_bank,assessment,performance,scoring,workflow,passport,notification,support']]);
         $category = $input['category'] ?? null;
-        abort_if(($category === 'identity' && ! $identity) || ($category === 'organization' && ! $organization) || ($category === 'evaluation' && ! $evaluation) || ($category === 'quiz' && ! $quiz) || ($category === 'question_bank' && ! $bank) || ($category === 'assessment' && ! $assessment) || ($category === 'performance' && ! $performance) || ($category === 'scoring' && ! $scoring) || ($category === 'workflow' && ! $workflow), 403);
-        $q = DB::table('audit_logs')->where(function ($query) use ($identity, $organization, $evaluation, $quiz, $bank, $assessment, $performance, $scoring, $workflow, $category): void {
+        abort_if(($category === 'identity' && ! $identity) || ($category === 'organization' && ! $organization) || ($category === 'evaluation' && ! $evaluation) || ($category === 'quiz' && ! $quiz) || ($category === 'question_bank' && ! $bank) || ($category === 'assessment' && ! $assessment) || ($category === 'performance' && ! $performance) || ($category === 'scoring' && ! $scoring) || ($category === 'workflow' && ! $workflow) || ($category === 'passport' && ! $passport) || ($category === 'notification' && ! $notification) || ($category === 'support' && ! $support), 403);
+        $q = DB::table('audit_logs')->where(function ($query) use ($identity, $organization, $evaluation, $quiz, $bank, $assessment, $performance, $scoring, $workflow, $passport, $notification, $support, $category): void {
+            if ($passport && ($category === null || $category === 'passport')) {
+                $query->orWhere('action', 'like', 'passport.%');
+            }
+            if ($notification && ($category === null || $category === 'notification')) {
+                $query->orWhere('action', 'like', 'notification.%');
+            }
+            if ($support && ($category === null || $category === 'support')) {
+                $query->orWhere('action', 'like', 'support.%');
+            }
             if ($scoring && ($category === null || $category === 'scoring')) {
                 $query->orWhere('action', 'like', 'scoring.%');
             }
@@ -70,6 +82,9 @@ final class AuditController
             'canPerformance' => $performance,
             'canScoring' => $scoring,
             'canWorkflow' => $workflow,
+            'canPassport' => $passport,
+            'canNotification' => $notification,
+            'canSupport' => $support,
         ]);
     }
 }

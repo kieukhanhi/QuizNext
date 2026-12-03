@@ -33,6 +33,11 @@ return Application::configure(basePath: dirname(__DIR__))
                 return null;
             }
             $destination = match (true) {
+                $request->is('passport/catalog', 'passport/catalog/*') => '/passport/catalog',
+                $request->is('passport', 'passport/*') => '/passport'.($request->route('submission') !== null ? '/submissions/'.(int) $request->route('submission') : ''),
+                $request->is('notifications/manage', 'notifications/manage/*') => '/notifications/manage',
+                $request->is('notifications', 'notifications/*') => '/notifications',
+                $request->is('support', 'support/*') => '/support',
                 $request->is('scoring/rules', 'scoring/rules/*') => '/scoring/rules',
                 $request->is('scoring/workflows', 'scoring/workflows/*') => '/scoring/workflows',
                 $request->is('scoring', 'scoring/*') => '/scoring/results'.($request->route('result') !== null ? '/'.(int) $request->route('result') : ''),
