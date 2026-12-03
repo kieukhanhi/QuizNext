@@ -6,6 +6,7 @@ use App\Modules\Identity\Contracts\AccessControl;
 use App\Modules\Notification\Contracts\Notify;
 use App\Modules\Organization\Contracts\EmployeeDirectory;
 use App\Shared\Infrastructure\AuditWriter;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use stdClass;
@@ -92,8 +93,8 @@ final class PassportService
             $date = $input['completed_on'] ?? null;
             if ($date !== null) {
                 $zone = config('quiznext.business_timezone');
-                $start = \Illuminate\Support\Carbon::parse($period->starts_at, 'UTC')->setTimezone($zone)->toDateString();
-                $end = \Illuminate\Support\Carbon::parse($period->ends_at, 'UTC')->setTimezone($zone)->toDateString();
+                $start = Carbon::parse($period->starts_at, 'UTC')->setTimezone($zone)->toDateString();
+                $end = Carbon::parse($period->ends_at, 'UTC')->setTimezone($zone)->toDateString();
                 if ($date < $start || $date > $end || $date > now($zone)->toDateString()) {
                     throw ValidationException::withMessages(['completed_on' => 'Ngày hoàn thành phải thuộc đợt và không ở tương lai.']);
                 }

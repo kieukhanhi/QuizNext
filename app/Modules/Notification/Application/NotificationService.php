@@ -44,7 +44,7 @@ final class NotificationService implements Notify
             }
             $template = DB::table('notification_templates')->where('code', $event)->where('state', 'active')->orderByDesc('revision')->first();
             $now = now('UTC');
-            $id = (int) DB::table('notifications')->insertGetId(['user_id' => $user, 'template_id' => $template?->id, 'event_key' => $eventKey, 'payload' => json_encode(['event' => $event, 'subject' => $template?->subject ?? self::EVENTS[$event], 'body' => $template?->body ?? 'Đăng nhập QuizNext để xem thông tin trong phạm vi được phép.'], JSON_THROW_ON_ERROR), 'created_at' => $now, 'updated_at' => $now]);
+            $id = (int) DB::table('notifications')->insertGetId(['user_id' => $user, 'template_id' => $template?->id, 'event_key' => $eventKey, 'payload' => json_encode(['event' => $event, 'subject' => $template->subject ?? self::EVENTS[$event], 'body' => $template->body ?? 'Đăng nhập QuizNext để xem thông tin trong phạm vi được phép.'], JSON_THROW_ON_ERROR), 'created_at' => $now, 'updated_at' => $now]);
             // Only explicitly activated templates generate email delivery records.
             if ($template !== null) {
                 DB::table('notification_deliveries')->insert(['notification_id' => $id, 'channel' => 'email', 'dedupe_key' => 'email:'.$id, 'state' => 'queued', 'attempt_count' => 0, 'created_at' => $now, 'updated_at' => $now]);

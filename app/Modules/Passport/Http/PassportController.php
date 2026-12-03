@@ -65,8 +65,9 @@ final class PassportController
         abort_if($scope === [], 403);
         $input = $request->validate(['period_id' => ['nullable', 'integer', 'min:1'], 'employee_id' => ['nullable', 'integer', 'min:1']]);
         $employee = isset($input['employee_id']) ? (int) $input['employee_id'] : (int) $request->user()->employee_id;
-        if ($employee > 0) {
-            abort_unless($service->canRead($actor, $employee), 404);
+        if ($employee > 0 && ! $service->canRead($actor, $employee)) {
+            abort_if(isset($input['employee_id']), 404);
+            $employee = 0;
         }
         $q = DB::table('employees')->orderBy('code');
         if ($scope !== null) {

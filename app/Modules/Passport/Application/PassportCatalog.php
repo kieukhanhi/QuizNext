@@ -85,8 +85,12 @@ final class PassportCatalog
                 abort_unless($now >= $row->starts_at && $now < $row->ends_at, 409);
                 $policy = json_decode((string) $row->completion_policy, true, 512, JSON_THROW_ON_ERROR);
                 $roster = [];
+                $seenTasks = [];
                 $counts = [];
                 foreach (DB::table('passport_period_tasks')->where('period_id', $id)->get() as $task) {
+                    $version = DB::table('passport_task_versions')->where('id', $task->task_version_id)->first();
+                    abort_unless($version !== null && ! isset($seenTasks[$version->task_id]), 409);
+                    $seenTasks[$version->task_id] = true;
                     $groups = DB::table('passport_task_groups')->where('task_version_id', $task->task_version_id)->pluck('group_id');
                     $ids = DB::table('employees as e')->join('employee_groups as g', 'g.id', '=', 'e.group_id')->whereIn('e.group_id', $groups)->where('g.state', 'active')->where('e.employment_status', 'active')->orderBy('e.id')->limit(1001)->pluck('e.id')->map(fn ($v) => (int) $v)->all();
                     abort_if(count($ids) > 1000, 422, 'Roster limit 1000 per task.');

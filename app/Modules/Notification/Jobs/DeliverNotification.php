@@ -2,6 +2,7 @@
 
 namespace App\Modules\Notification\Jobs;
 
+use App\Modules\Organization\Contracts\EmployeeDirectory;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -33,7 +34,7 @@ final class DeliverNotification implements ShouldQueue
         if ($row === null) {
             return;
         }
-        $valid = $row->state === 'active' && ! $row->password_reset_required && filter_var($row->email, FILTER_VALIDATE_EMAIL) && ($row->employee_id === null || app(\App\Modules\Organization\Contracts\EmployeeDirectory::class)->canAuthenticate((int) $row->employee_id));
+        $valid = $row->state === 'active' && ! $row->password_reset_required && filter_var($row->email, FILTER_VALIDATE_EMAIL) && ($row->employee_id === null || app(EmployeeDirectory::class)->canAuthenticate((int) $row->employee_id));
         if (! $valid) {
             DB::table('notification_deliveries')->where('id', $this->deliveryId)->update(['state' => 'failed', 'last_error_code' => 'recipient_unavailable', 'updated_at' => now('UTC')]);
 
