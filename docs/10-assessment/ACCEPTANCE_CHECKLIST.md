@@ -5,7 +5,7 @@
 - [x] Performance draft/approval history, CSV, approved-score contract
 - [x] Vue pages, RBAC, audit, deadline and pending cycle-lock guard
 - [x] Feature and browser test source
-- [ ] Exact-SHA CI all gates PASS
-- [ ] Owner acceptance of provisional policy and local UI; Q05/Q06 still open
+- [x] Exact-SHA CI all gates PASS
+- [x] Owner accepted Phase 10; Q05/Q06 still open
 - [ ] Production readiness, UAT/load, remaining workflow decisions
 No Phase 11 before acceptance.

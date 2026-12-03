@@ -11,6 +11,6 @@
 | 2026-12-02 | Bước 07 | CI PASS; yêu cầu tiếp tục Bước 08 được hiểu là đồng ý chuyển tiếp; PR #7 merged d76158c8b75b874940aa1a794467047f9f884869 |
 | 2026-12-02 | Bước 08 | CI PASS; yêu cầu Bước 09 được hiểu là đồng ý chuyển tiếp; PR #9 merged 2a8e83785d7e5bd378f7425dbf98f579ee51d261 |
 | 2026-12-03 | Bước 09 | Chủ dự án nghiệm thu; CI PASS; PR #10 merged 5ed23776d8bb0617876c3ee00c34554661de9c06 |
-| 2026-12-03 | Bước 10 | Source bàn giao; CI và nghiệm thu còn chờ |
+| 2026-12-03 | Bước 10 | Chủ dự án nghiệm thu; CI PASS; PR #11 merged e37b00fce74183ade267eae289e2e37ce2213dac |
 
-Chủ dự án nghiệm thu Bước 09 và yêu cầu Bước 10; không sửa Quiz, không dùng DB production. Bước 11 chờ nghiệm thu.
+Chủ dự án nghiệm thu Bước 10 và yêu cầu Bước 11; không tự chọn công thức, không sửa Quiz, không dùng DB production. Bước 12 chờ nghiệm thu.

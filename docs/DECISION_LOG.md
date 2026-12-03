@@ -99,3 +99,5 @@
 - AP02: explicit reviewer assignment and live scope, no self-review; separate global approver; rejected revision preserved, retry while open with original template. Q05 open.
 - AP03: manual/external decimal scores, draft revisions, explicit approval, previous approved retained until replacement; CSV explicit cycle + snapshot code + expected revision, atomic. Same global recorder may approve except self; final policy Phase11.
 - AP04: open component and exemption enforced; no new draft outside window; decisions before cycle lock; pending rows block lock. Missing/rejected readiness and scoring Phase11. No auto KPI; local/test only. No production changes.
+
+- D12 (2026-12-03): Bước 10 nghiệm thu, CI 47025120707 SUCCESS trên ea1efb61d532fe6a5d2d007ed799f3b2c3ae4af7 (41 tests/2231 assertions mỗi DB, 12 browser), PR #11 merged. Bước 11 được phép triển khai; không mặc định công thức legacy hay quyết định nghiệp vụ còn mở.
