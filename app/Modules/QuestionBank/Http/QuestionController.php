@@ -36,6 +36,7 @@ final class QuestionController
         return Inertia::render('Quiz/Bank', [
             'questions' => $query->orderByDesc('q.id')->paginate(20, ['q.id', 'q.code', 'q.state', 'v.revision', 'v.prompt', 'v.difficulty'])->withQueryString(),
             'categories' => DB::table('question_categories')->orderBy('code')->get(['id', 'code', 'name', 'state']),
+            'groups' => DB::table('employee_groups')->where('state', 'active')->orderBy('code')->get(['id', 'name']),
             'search' => $filter['search'] ?? '',
         ]);
     }
@@ -58,6 +59,7 @@ final class QuestionController
             'code' => ['required', 'regex:/^[A-Z0-9._-]{1,100}$/D', Rule::unique('questions', 'code')->ignore($question)],
             'category_id' => ['required', 'integer', Rule::exists('question_categories', 'id')->where('state', 'active')],
             'difficulty' => ['required', 'in:easy,medium,hard'],
+            'group_id' => ['nullable', 'integer', Rule::exists('employee_groups', 'id')->where('state', 'active')],
             'prompt' => ['required', 'string', 'max:10000'],
             'options' => ['required', 'array', 'list', 'min:2', 'max:6'],
             'options.*' => ['required', 'string', 'max:2000', 'distinct'],
@@ -86,7 +88,7 @@ final class QuestionController
             DB::table('questions')->where('id', $id)->update(['code' => $input['code'], 'state' => 'active', 'updated_at' => $now]);
             DB::table('question_versions')->where('question_id', $id)->where('state', 'published')->update(['state' => 'retired', 'updated_at' => $now]);
         }
-        $version = DB::table('question_versions')->insertGetId(['question_id' => $id, 'revision' => $revision, 'category_id' => $input['category_id'], 'group_id' => null, 'difficulty' => $input['difficulty'], 'question_type' => 'single_choice', 'prompt' => $input['prompt'], 'explanation' => null, 'prompt_file_id' => null, 'state' => 'published', 'published_at' => $now, 'created_at' => $now, 'updated_at' => $now]);
+        $version = DB::table('question_versions')->insertGetId(['question_id' => $id, 'revision' => $revision, 'category_id' => $input['category_id'], 'group_id' => $input['group_id'] ?? null, 'difficulty' => $input['difficulty'], 'question_type' => 'single_choice', 'prompt' => $input['prompt'], 'explanation' => null, 'prompt_file_id' => null, 'state' => 'published', 'published_at' => $now, 'created_at' => $now, 'updated_at' => $now]);
         foreach ($input['options'] as $index => $label) {
             DB::table('question_options')->insert(['question_version_id' => $version, 'ordinal' => $index + 1, 'label' => $label, 'is_correct' => $index === (int) $input['correct'], 'file_id' => null, 'created_at' => $now, 'updated_at' => $now]);
         }
@@ -111,7 +113,7 @@ final class QuestionController
         abort_if($version === null, 404);
         $options = DB::table('question_options')->where('question_version_id', $version->id)->orderBy('ordinal')->get(['label', 'is_correct']);
 
-        return Inertia::render('Quiz/QuestionEdit', ['question' => $row, 'version' => $version, 'options' => $options, 'categories' => DB::table('question_categories')->where('state', 'active')->orderBy('code')->get(['id', 'name']), 'history' => DB::table('question_versions')->where('question_id', $question)->orderByDesc('revision')->get(['revision', 'state', 'published_at'])]);
+        return Inertia::render('Quiz/QuestionEdit', ['question' => $row, 'version' => $version, 'options' => $options, 'categories' => DB::table('question_categories')->where('state', 'active')->orderBy('code')->get(['id', 'name']), 'groups' => DB::table('employee_groups')->where('state', 'active')->orderBy('code')->get(['id', 'name']), 'history' => DB::table('question_versions')->where('question_id', $question)->orderByDesc('revision')->get(['revision', 'state', 'published_at'])]);
     }
 
     public function update(Request $request, int $question, AccessControl $access, AuditWriter $audit): RedirectResponse

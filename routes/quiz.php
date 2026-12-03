@@ -16,6 +16,8 @@ Route::middleware([DevelopmentOnly::class, 'auth', RequireActiveSession::class])
     Route::post('/question-bank/{question}/retire', [QuestionController::class, 'retire'])->whereNumber('question');
     Route::get('/quiz/exams', [QuizController::class, 'exams']);
     Route::post('/quiz/exams', [QuizController::class, 'publish']);
+    Route::patch('/quiz/exams/{exam}', [QuizController::class, 'publish'])->whereNumber('exam');
+    Route::get('/quiz/exams/{exam}', [QuizController::class, 'preview'])->whereNumber('exam');
     Route::post('/quiz/exams/attempts/{attempt}/retake', [QuizController::class, 'retake'])->whereNumber('attempt');
     Route::post('/quiz/exams/attempts/{attempt}/release', [QuizController::class, 'release'])->whereNumber('attempt');
     Route::get('/quiz', [QuizController::class, 'home']);

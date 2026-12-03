@@ -4,6 +4,7 @@ namespace App\Modules\Quiz\Http;
 
 use App\Modules\Evaluation\Contracts\QuizEligibility;
 use App\Modules\Identity\Contracts\AccessControl;
+use App\Modules\QuestionBank\Contracts\QuestionPool;
 use App\Modules\Quiz\Application\AttemptService;
 use App\Modules\Quiz\Application\ExamService;
 use Illuminate\Http\JsonResponse;
@@ -42,7 +43,7 @@ final class QuizController
         $this->manage($request, $access);
 
         return Inertia::render('Quiz/Exams', [
-            'exams' => DB::table('exams as e')->join('exam_versions as v', 'v.exam_id', '=', 'e.id')->orderByDesc('e.id')->paginate(20, ['e.id', 'e.code', 'e.name', 'e.cycle_id', 'v.duration_seconds', 'v.opens_at', 'v.closes_at', 'v.state']),
+            'exams' => DB::table('exams as e')->join('exam_versions as v', 'v.exam_id', '=', 'e.id')->whereRaw('v.revision = (select max(revision) from exam_versions where exam_id = e.id)')->orderByDesc('e.id')->paginate(20, ['e.id', 'e.code', 'e.name', 'e.cycle_id', 'v.id as version_id', 'v.revision', 'v.duration_seconds', 'v.opens_at', 'v.closes_at', 'v.state'])->through(fn ($e) => [...(array) $e, 'group_id' => DB::table('exam_version_groups')->where('exam_version_id', $e->version_id)->value('group_id'), 'rules' => DB::table('exam_rules')->where('exam_version_id', $e->version_id)->orderBy('id')->get(['category_id', 'difficulty', 'question_count'])]),
             'cycles' => DB::table('evaluation_cycles')->whereIn('state', ['scheduled', 'active'])->orderByDesc('id')->get(['id', 'code', 'name']),
             'categories' => DB::table('question_categories')->where('state', 'active')->orderBy('code')->get(['id', 'name']),
             'groups' => DB::table('employee_groups')->where('state', 'active')->orderBy('code')->get(['id', 'name']),
@@ -50,12 +51,12 @@ final class QuizController
         ]);
     }
 
-    public function publish(Request $request, AccessControl $access, ExamService $service): RedirectResponse
+    public function publish(Request $request, AccessControl $access, ExamService $service, ?int $exam = null): RedirectResponse
     {
         $actor = $this->manage($request, $access);
         $input = $request->validate([
             'cycle_id' => ['required', 'integer', 'exists:evaluation_cycles,id'],
-            'code' => ['required', 'regex:/^[A-Z0-9._-]{1,100}$/D', Rule::unique('exams', 'code')->where('cycle_id', $request->input('cycle_id'))],
+            'code' => ['required', 'regex:/^[A-Z0-9._-]{1,100}$/D', Rule::unique('exams', 'code')->where('cycle_id', $request->input('cycle_id'))->ignore($exam)],
             'name' => ['required', 'string', 'max:255'],
             'group_id' => ['nullable', 'integer', Rule::exists('employee_groups', 'id')->where('state', 'active')],
             'duration_minutes' => ['required', 'integer', 'min:1', 'max:480'],
@@ -66,11 +67,32 @@ final class QuizController
             'rules.*.category_id' => ['required', 'integer', 'exists:question_categories,id'],
             'rules.*.difficulty' => ['required', 'in:easy,medium,hard'],
             'rules.*.question_count' => ['required', 'integer', 'min:1', 'max:100'],
-            'confirmed' => ['accepted'],
+            'mode' => ['nullable', 'in:draft,publish'],
+            'revision' => ['nullable', 'integer', 'min:1'],
+            'confirmed' => $request->input('mode') === 'draft' ? ['nullable', 'boolean'] : ['accepted'],
         ]);
-        $service->publish($actor, $input);
+        $service->publish($actor, $input, $exam);
 
-        return redirect('/quiz/exams')->with('status', 'Đã công bố đề và đóng băng tập câu hỏi.');
+        return redirect('/quiz/exams')->with('status', ($input['mode'] ?? 'publish') === 'draft' ? 'Đã lưu phiên bản đề nháp.' : 'Đã công bố đề và đóng băng tập câu hỏi.');
+    }
+
+    public function preview(Request $request, int $exam, AccessControl $access, QuestionPool $pool): Response
+    {
+        $this->manage($request, $access);
+        $row = DB::table('exams')->where('id', $exam)->first(['id', 'code', 'name', 'state']);
+        abort_if($row === null, 404);
+        $version = DB::table('exam_versions')->where('exam_id', $exam)->orderByDesc('revision')->first();
+        abort_if($version === null, 404);
+        $policy = json_decode((string) $version->policy, true, 512, JSON_THROW_ON_ERROR);
+        $group = DB::table('exam_version_groups')->where('exam_version_id', $version->id)->value('group_id');
+        $rules = DB::table('exam_rules')->where('exam_version_id', $version->id)->orderBy('id')->get();
+        $samples = [];
+        foreach ($rules as $index => $rule) {
+            $ids = $version->state === 'draft' ? $pool->eligibleVersions((int) $rule->category_id, (string) $rule->difficulty, $group === null ? null : (int) $group) : $policy['pools'][$index]['versions'];
+            $samples[] = ['category_id' => (int) $rule->category_id, 'difficulty' => $rule->difficulty, 'required' => (int) $rule->question_count, 'available' => count($ids), 'sample' => $ids === [] ? null : $pool->snapshot((int) $ids[0])];
+        }
+
+        return Inertia::render('Quiz/ExamPreview', ['exam' => $row, 'revision' => (int) $version->revision, 'samples' => $samples, 'history' => DB::table('exam_versions')->where('exam_id', $exam)->orderByDesc('revision')->get(['revision', 'state', 'published_at'])]);
     }
 
     public function home(Request $request, AccessControl $access, QuizEligibility $eligibility): Response
