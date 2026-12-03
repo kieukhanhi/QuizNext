@@ -115,10 +115,10 @@ final class ResultService
             [$row, $context, $snapshot] = $this->locked($result);
             abort_unless($row->state === 'draft', 409);
             $this->notSelf($actor, $context['employee_id']);
+            $state = $this->workflow->decide($actor, $result, $context['employee_id'], (int) $snapshot['creator_id'], (int) $input['lock_version'], $input['decision'], $input['reason'] ?? null);
             if ($input['decision'] === 'approve') {
                 $this->assertFresh($row, $context, $snapshot);
             }
-            $state = $this->workflow->decide($actor, $result, $context['employee_id'], (int) $snapshot['creator_id'], (int) $input['lock_version'], $input['decision'], $input['reason'] ?? null);
             DB::table('evaluation_results')->where('id', $result)->update(['state' => $state === 'approved' ? 'approved' : ($state === 'rejected' ? 'superseded' : 'draft'), 'lock_version' => (int) $row->lock_version + 1, 'updated_at' => now('UTC')]);
         });
     }
@@ -127,9 +127,12 @@ final class ResultService
     {
         abort_unless($this->access->global($actor, 'scoring.publish'), 403);
         DB::transaction(function () use ($actor, $result, $reason): void {
-            [$row, $context] = $this->locked($result);
+            [$row, $context, $snapshot] = $this->locked($result);
             $this->notSelf($actor, $context['employee_id']);
             abort_unless(in_array($row->state, ['incomplete', 'draft', 'approved'], true), 409);
+            if ($row->state === 'incomplete') {
+                $this->workflow->start((int) $snapshot['workflow_version_id'], $result, (int) $row->revision, $context['cycle_id']);
+            }
             $this->workflow->cancel($actor, $result, $reason);
             DB::table('evaluation_results')->where('id', $result)->update(['state' => 'superseded', 'lock_version' => (int) $row->lock_version + 1, 'updated_at' => now('UTC')]);
             $this->audit->record($actor, 'scoring.cancel', 'evaluation_result', (string) $result);
