@@ -118,7 +118,7 @@ final class AssessmentService
             $actorEmployee = DB::table('users')->where('id', $actor)->value('employee_id');
             abort_unless($actor !== (int) $row->reviewer_id && (int) $actorEmployee !== (int) $context['employee_id'], 403);
             $row = $this->latest((int) $row->participant_id);
-            abort_unless($row !== null && (int) $row->id === $assessment && $row->state === 'submitted', 409);
+            abort_unless($row !== null && (int) $row->id === $assessment && ($row->state === 'submitted' || ($row->state === 'draft' && $input['decision'] === 'rejected' && now('UTC')->format('Y-m-d H:i:s.u') >= $context['window']['ends_at'])), 409);
             if ((int) $row->lock_version !== (int) $input['lock_version']) {
                 throw ValidationException::withMessages(['lock_version' => 'Dữ liệu đã thay đổi, hãy tải lại.']);
             }
