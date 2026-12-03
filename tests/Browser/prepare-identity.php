@@ -25,7 +25,8 @@ DB::transaction(function () use ($password): void {
     $role = DB::table('roles')->where('code', 'system_admin')->value('id');
     DB::table('user_role_grants')->insert(['user_id' => $id, 'role_id' => $role, 'scope_type' => 'organization', 'scope_key' => 'organization:all', 'valid_from' => $now, 'created_at' => $now, 'updated_at' => $now]);
 
-    $employee = DB::table('employees')->insertGetId(['code' => 'BROWSER-QUIZ', 'full_name' => 'Synthetic Quiz Employee', 'employment_status' => 'active', 'created_at' => $now, 'updated_at' => $now]);
+    $passportGroup = DB::table('employee_groups')->insertGetId(['code' => 'BROWSER-PASS-GROUP', 'name' => 'Synthetic passport group', 'state' => 'active', 'created_at' => $now, 'updated_at' => $now]);
+    $employee = DB::table('employees')->insertGetId(['code' => 'BROWSER-QUIZ', 'full_name' => 'Synthetic Quiz Employee', 'group_id' => $passportGroup, 'employment_status' => 'active', 'created_at' => $now, 'updated_at' => $now]);
     $user = DB::table('users')->insertGetId(['employee_id' => $employee, 'login' => 'browser-quiz', 'password' => Hash::make($password), 'state' => 'active', 'password_reset_required' => false, 'auth_version' => 1, 'created_at' => $now, 'updated_at' => $now]);
     $role = DB::table('roles')->where('code', 'employee')->value('id');
     DB::table('user_role_grants')->insert(['user_id' => $user, 'role_id' => $role, 'scope_type' => 'self', 'scope_key' => 'self', 'valid_from' => $now, 'created_at' => $now, 'updated_at' => $now]);

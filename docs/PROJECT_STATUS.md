@@ -13,7 +13,7 @@ Kế hoạch 15 giai đoạn được chủ dự án xác nhận. Baseline kế 
 | 09 Quiz | CI PASS; chủ dự án nghiệm thu; merged PR #10 |
 | 10 Assessment | CI PASS; chủ dự án nghiệm thu; merged PR #11 |
 | 11 Scoring/Workflow | CI PASS; nghiệm thu triển khai; PR #12 merged; công thức chưa xác nhận |
-| 12 Passport/Notification | Đang thực hiện |
+| 12 Passport/Notification | Source bàn giao; CI và nghiệm thu còn chờ |
 | 13 Reporting | Chưa bắt đầu |
 | 14 Migration/Testing | Chưa bắt đầu |
 | 15 Deployment | Chưa bắt đầu |
