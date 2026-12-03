@@ -7,10 +7,10 @@ use Illuminate\Support\Facades\DB;
 final class RoleCatalog
 {
     public const ROLES = [
-        'system_admin' => ['identity.manage', 'organization.read', 'organization.manage', 'organization.export', 'organization.import', 'profile.read', 'evaluation.read', 'evaluation.manage', 'question_bank.manage', 'quiz.manage', 'assessment.manage', 'assessment.review', 'assessment.approve', 'assessment.read', 'performance.manage', 'performance.read'],
-        'hr' => ['organization.read', 'organization.manage', 'organization.export', 'organization.import', 'profile.read', 'evaluation.read', 'evaluation.manage', 'question_bank.manage', 'quiz.manage', 'assessment.manage', 'assessment.review', 'assessment.approve', 'assessment.read', 'performance.manage', 'performance.read'],
-        'manager' => ['organization.read', 'profile.read', 'evaluation.read', 'assessment.review', 'assessment.read', 'performance.read'],
-        'employee' => ['profile.read', 'evaluation.read', 'quiz.take', 'assessment.read', 'performance.read'],
+        'system_admin' => ['identity.manage', 'organization.read', 'organization.manage', 'organization.export', 'organization.import', 'profile.read', 'evaluation.read', 'evaluation.manage', 'question_bank.manage', 'quiz.manage', 'assessment.manage', 'assessment.review', 'assessment.approve', 'assessment.read', 'performance.manage', 'performance.read', 'scoring.manage', 'scoring.publish', 'scoring.read', 'workflow.manage', 'workflow.approve'],
+        'hr' => ['organization.read', 'organization.manage', 'organization.export', 'organization.import', 'profile.read', 'evaluation.read', 'evaluation.manage', 'question_bank.manage', 'quiz.manage', 'assessment.manage', 'assessment.review', 'assessment.approve', 'assessment.read', 'performance.manage', 'performance.read', 'scoring.manage', 'scoring.publish', 'scoring.read', 'workflow.manage', 'workflow.approve'],
+        'manager' => ['organization.read', 'profile.read', 'evaluation.read', 'assessment.review', 'assessment.read', 'performance.read', 'scoring.read', 'workflow.review'],
+        'employee' => ['profile.read', 'evaluation.read', 'quiz.take', 'assessment.read', 'performance.read', 'scoring.read'],
     ];
 
     public function install(): void
