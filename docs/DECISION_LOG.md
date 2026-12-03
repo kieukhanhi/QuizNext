@@ -81,3 +81,5 @@
 - E02: UTC half-open windows, manual transitions, published roster/config frozen, completion administrative only, downstream workflow gate before production.
 - E03: explicit eligibility/reason; active/leave can be eligible, inactive/resigned cannot; per-component exemption in snapshot, no score inference. Q02 chưa chốt.
 - E04: HR/system_admin global manage, manager scoped/employee self read; permission migration on role templates only. Copy config only, new windows. No production, CI mandatory.
+
+- D10 (2026-12-03): CI Bước 08 PASS on 8c5ccd3 (46910470534, 46910486251); yêu cầu Bước 09 được hiểu là đồng ý chuyển tiếp. PR #9 merged; Q02/Q03 và các production gate vẫn mở.
