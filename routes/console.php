@@ -33,7 +33,6 @@ Artisan::command('quiznext:bootstrap-admin', function (): void {
     $this->info('Administrator created.');
 })->purpose('Bootstrap a single administrator on an empty local identity database');
 
-
 Artisan::command('quiznext:expire-attempts', function (): void {
     abort_unless(app()->environment('local', 'testing'), 403);
     $connection = config('database.default');

@@ -35,6 +35,7 @@ final class RequireActiveSession
         }
         $request->session()->put('identity.last', $now);
         $actor = (int) $user->id;
+        $quizScope = $this->access->employeeIds($actor, 'quiz.take');
         Inertia::share('identity', [
             'login' => $user->login,
             'canRead' => $this->access->employeeIds($actor, 'organization.read') !== [],
@@ -42,7 +43,7 @@ final class RequireActiveSession
             'canIdentity' => $this->access->global($actor, 'identity.manage'),
             'canQuestionBank' => $this->access->global($actor, 'question_bank.manage'),
             'canQuizManage' => $this->access->global($actor, 'quiz.manage'),
-            'canQuizTake' => $user->employee_id !== null && ($this->access->employeeIds($actor, 'quiz.take') === null || in_array((int) $user->employee_id, $this->access->employeeIds($actor, 'quiz.take') ?? [], true)),
+            'canQuizTake' => $user->employee_id !== null && ($quizScope === null || in_array((int) $user->employee_id, $quizScope, true)),
             'canEvaluation' => $this->access->employeeIds($actor, 'evaluation.read') !== [],
             'canProfile' => $user->employee_id !== null && $this->access->employeeIds($actor, 'profile.read') !== [],
         ]);
