@@ -317,7 +317,8 @@ def run(source, workspace):
 def backup_restore(workspace):
     workspace = private_dir(workspace)
     source = workspace / "rehearsal.sqlite"
-    with read_db(source) as src:
+    src = read_db(source)
+    try:
         expected = reconcile(src)
         for name in ("backup.sqlite", "restored.sqlite"):
             dst = create_db(workspace / name)
@@ -329,6 +330,7 @@ def backup_restore(workspace):
                 dst.close()
             src.close()
             src = read_db(workspace / name)
+    finally:
         src.close()
     return {"backup_restore": "PASS", "ledger_digest": expected["ledger_digest"]}
 
