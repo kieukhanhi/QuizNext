@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Route;
 Route::middleware([DevelopmentOnly::class, 'auth', RequireActiveSession::class])->group(function () {
     Route::get('/question-bank', [QuestionController::class, 'index']);
     Route::post('/question-bank/categories', [QuestionController::class, 'category']);
+    Route::post('/question-bank/images', [QuestionController::class, 'uploadImage'])->middleware('throttle:10,1');
+    Route::get('/question-bank/images/{file}', [QuestionController::class, 'image'])->whereNumber('file');
     Route::post('/question-bank/import', [QuestionController::class, 'import'])->middleware('throttle:5,1');
     Route::post('/question-bank', [QuestionController::class, 'store']);
     Route::get('/question-bank/{question}', [QuestionController::class, 'show'])->whereNumber('question');
@@ -23,6 +25,7 @@ Route::middleware([DevelopmentOnly::class, 'auth', RequireActiveSession::class])
     Route::get('/quiz', [QuizController::class, 'home']);
     Route::post('/quiz/start', [QuizController::class, 'start'])->middleware('throttle:30,1');
     Route::get('/quiz/attempts/{attempt}', [QuizController::class, 'show'])->whereNumber('attempt');
+    Route::get('/quiz/attempts/{attempt}/images/{question}', [QuizController::class, 'image'])->whereNumber('attempt')->whereNumber('question');
     Route::patch('/quiz/attempts/{attempt}/answer', [QuizController::class, 'save'])->whereNumber('attempt')->middleware('throttle:180,1');
     Route::post('/quiz/attempts/{attempt}/submit', [QuizController::class, 'submit'])->whereNumber('attempt');
 });

@@ -88,7 +88,7 @@ final class AttemptService
             $id = (int) DB::table('exam_attempts')->insertGetId(['participant_id' => $participant, 'cycle_id' => $cycle, 'exam_version_id' => $versionId, 'attempt_no' => $prior === null ? 1 : (int) $prior->attempt_no + 1, 'state' => 'in_progress', 'origin' => 'native', 'started_at' => $now, 'deadline_at' => $deadline, 'lock_version' => 1, 'created_at' => $now, 'updated_at' => $now]);
             foreach ($selected as $index => $questionVersion) {
                 $q = $this->pool->snapshot((int) $questionVersion);
-                $qid = DB::table('attempt_questions')->insertGetId(['attempt_id' => $id, 'question_version_id' => $questionVersion, 'ordinal' => $index + 1, 'prompt' => $q['prompt'], 'category_label' => $q['category_label'], 'difficulty' => $q['difficulty'], 'question_type' => 'single_choice', 'prompt_file_id' => null, 'max_points' => 1, 'snapshot_quality' => 'complete', 'created_at' => $now, 'updated_at' => $now]);
+                $qid = DB::table('attempt_questions')->insertGetId(['attempt_id' => $id, 'question_version_id' => $questionVersion, 'ordinal' => $index + 1, 'prompt' => $q['prompt'], 'category_label' => $q['category_label'], 'difficulty' => $q['difficulty'], 'question_type' => 'single_choice', 'prompt_file_id' => $q['prompt_file_id'], 'max_points' => 1, 'snapshot_quality' => 'complete', 'created_at' => $now, 'updated_at' => $now]);
                 $options = $q['options'];
                 shuffle($options);
                 foreach ($options as $ordinal => $option) {
@@ -108,15 +108,24 @@ final class AttemptService
     public function view(int $actor, int $employee, int $attempt): array
     {
         $row = $this->ownedAttempt($actor, $employee, $attempt);
-        $questions = DB::table('attempt_questions as q')->join('attempt_answers as a', 'a.attempt_question_id', '=', 'q.id')->where('q.attempt_id', $attempt)->orderBy('q.ordinal')->get(['q.id', 'q.ordinal', 'q.prompt', 'a.selected_option_id', 'a.answer_version']);
+        $questions = DB::table('attempt_questions as q')->join('attempt_answers as a', 'a.attempt_question_id', '=', 'q.id')->where('q.attempt_id', $attempt)->orderBy('q.ordinal')->get(['q.id', 'q.ordinal', 'q.prompt', 'q.prompt_file_id', 'a.selected_option_id', 'a.answer_version']);
         $options = DB::table('attempt_options')->whereIn('attempt_question_id', $questions->pluck('id'))->orderBy('ordinal')->get(['id', 'attempt_question_id', 'label'])->groupBy('attempt_question_id');
 
         return [
             'attempt' => ['id' => (int) $row->id, 'state' => $row->state, 'attempt_no' => (int) $row->attempt_no, 'deadline_at' => $row->deadline_at],
             'server_now' => $this->timestamp(),
-            'questions' => $questions->map(fn ($q) => [...(array) $q, 'options' => $options->get($q->id, collect())->values()]),
+            'questions' => $questions->map(fn ($q) => ['id' => (int) $q->id, 'ordinal' => (int) $q->ordinal, 'prompt' => $q->prompt, 'selected_option_id' => $q->selected_option_id, 'answer_version' => (int) $q->answer_version, 'image_url' => $q->prompt_file_id === null ? null : '/quiz/attempts/'.$attempt.'/images/'.$q->id, 'options' => $options->get($q->id, collect())->values()]),
             'result' => $row->state === 'published' ? DB::table('knowledge_results')->where('attempt_id', $attempt)->first(['question_count', 'correct_count', 'percentage']) : null,
         ];
+    }
+
+    public function imageFile(int $actor, int $employee, int $attempt, int $question): int
+    {
+        $this->ownedAttempt($actor, $employee, $attempt);
+        $file = DB::table('attempt_questions')->where('attempt_id', $attempt)->where('id', $question)->value('prompt_file_id');
+        abort_if($file === null, 404);
+
+        return (int) $file;
     }
 
     public function save(int $actor, int $employee, int $attempt, array $input): array

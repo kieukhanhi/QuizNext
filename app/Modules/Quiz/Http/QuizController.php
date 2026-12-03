@@ -7,9 +7,11 @@ use App\Modules\Identity\Contracts\AccessControl;
 use App\Modules\QuestionBank\Contracts\QuestionPool;
 use App\Modules\Quiz\Application\AttemptService;
 use App\Modules\Quiz\Application\ExamService;
+use App\Shared\Infrastructure\QuizImageStore;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -126,6 +128,11 @@ final class QuizController
     public function show(Request $request, int $attempt, AttemptService $service): Response
     {
         return Inertia::render('Quiz/Attempt', $service->view($this->actor($request), $this->employee($request), $attempt));
+    }
+
+    public function image(Request $request, int $attempt, int $question, AttemptService $service, QuizImageStore $images): HttpResponse
+    {
+        return $images->response($service->imageFile($this->actor($request), $this->employee($request), $attempt, $question));
     }
 
     public function save(Request $request, int $attempt, AttemptService $service): JsonResponse

@@ -4,8 +4,11 @@ namespace App\Modules\QuestionBank\Http;
 
 use App\Modules\Identity\Contracts\AccessControl;
 use App\Shared\Infrastructure\AuditWriter;
+use App\Shared\Infrastructure\QuizImageStore;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -37,6 +40,7 @@ final class QuestionController
             'questions' => $query->orderByDesc('q.id')->paginate(20, ['q.id', 'q.code', 'q.state', 'v.revision', 'v.prompt', 'v.difficulty'])->withQueryString(),
             'categories' => DB::table('question_categories')->orderBy('code')->get(['id', 'code', 'name', 'state']),
             'groups' => DB::table('employee_groups')->where('state', 'active')->orderBy('code')->get(['id', 'name']),
+            'images' => app(QuizImageStore::class)->catalog(),
             'search' => $filter['search'] ?? '',
         ]);
     }
@@ -60,6 +64,7 @@ final class QuestionController
             'category_id' => ['required', 'integer', Rule::exists('question_categories', 'id')->where('state', 'active')],
             'difficulty' => ['required', 'in:easy,medium,hard'],
             'group_id' => ['nullable', 'integer', Rule::exists('employee_groups', 'id')->where('state', 'active')],
+            'prompt_file_id' => ['nullable', 'integer', 'min:1'],
             'prompt' => ['required', 'string', 'max:10000'],
             'options' => ['required', 'array', 'list', 'min:2', 'max:6'],
             'options.*' => ['required', 'string', 'max:2000', 'distinct'],
@@ -72,6 +77,9 @@ final class QuestionController
     {
         if (! array_key_exists((int) $input['correct'], $input['options'])) {
             throw ValidationException::withMessages(['correct' => 'Chọn đúng một đáp án trong danh sách.']);
+        }
+        if (isset($input['prompt_file_id'])) {
+            app(QuizImageStore::class)->requireReady((int) $input['prompt_file_id']);
         }
         $now = now('UTC');
         $revision = 1;
@@ -88,7 +96,7 @@ final class QuestionController
             DB::table('questions')->where('id', $id)->update(['code' => $input['code'], 'state' => 'active', 'updated_at' => $now]);
             DB::table('question_versions')->where('question_id', $id)->where('state', 'published')->update(['state' => 'retired', 'updated_at' => $now]);
         }
-        $version = DB::table('question_versions')->insertGetId(['question_id' => $id, 'revision' => $revision, 'category_id' => $input['category_id'], 'group_id' => $input['group_id'] ?? null, 'difficulty' => $input['difficulty'], 'question_type' => 'single_choice', 'prompt' => $input['prompt'], 'explanation' => null, 'prompt_file_id' => null, 'state' => 'published', 'published_at' => $now, 'created_at' => $now, 'updated_at' => $now]);
+        $version = DB::table('question_versions')->insertGetId(['question_id' => $id, 'revision' => $revision, 'category_id' => $input['category_id'], 'group_id' => $input['group_id'] ?? null, 'difficulty' => $input['difficulty'], 'question_type' => 'single_choice', 'prompt' => $input['prompt'], 'explanation' => null, 'prompt_file_id' => $input['prompt_file_id'] ?? null, 'state' => 'published', 'published_at' => $now, 'created_at' => $now, 'updated_at' => $now]);
         foreach ($input['options'] as $index => $label) {
             DB::table('question_options')->insert(['question_version_id' => $version, 'ordinal' => $index + 1, 'label' => $label, 'is_correct' => $index === (int) $input['correct'], 'file_id' => null, 'created_at' => $now, 'updated_at' => $now]);
         }
@@ -113,7 +121,7 @@ final class QuestionController
         abort_if($version === null, 404);
         $options = DB::table('question_options')->where('question_version_id', $version->id)->orderBy('ordinal')->get(['label', 'is_correct']);
 
-        return Inertia::render('Quiz/QuestionEdit', ['question' => $row, 'version' => $version, 'options' => $options, 'categories' => DB::table('question_categories')->where('state', 'active')->orderBy('code')->get(['id', 'name']), 'groups' => DB::table('employee_groups')->where('state', 'active')->orderBy('code')->get(['id', 'name']), 'history' => DB::table('question_versions')->where('question_id', $question)->orderByDesc('revision')->get(['revision', 'state', 'published_at'])]);
+        return Inertia::render('Quiz/QuestionEdit', ['question' => $row, 'version' => $version, 'options' => $options, 'categories' => DB::table('question_categories')->where('state', 'active')->orderBy('code')->get(['id', 'name']), 'groups' => DB::table('employee_groups')->where('state', 'active')->orderBy('code')->get(['id', 'name']), 'images' => app(QuizImageStore::class)->catalog(), 'history' => DB::table('question_versions')->where('question_id', $question)->orderByDesc('revision')->get(['revision', 'state', 'published_at'])]);
     }
 
     public function update(Request $request, int $question, AccessControl $access, AuditWriter $audit): RedirectResponse
@@ -135,6 +143,24 @@ final class QuestionController
         });
 
         return redirect('/question-bank')->with('status', 'Đã ngừng sử dụng cho đề mới.');
+    }
+
+    public function uploadImage(Request $request, AccessControl $access, QuizImageStore $images): RedirectResponse
+    {
+        $actor = $this->actor($request, $access);
+        $request->validate(['image' => ['required', 'file', 'max:5120', 'mimes:png,jpg,jpeg']]);
+        $file = $request->file('image');
+        abort_unless($file instanceof UploadedFile, 422);
+        $images->upload($actor, $file);
+
+        return redirect('/question-bank')->with('status', 'Đã lưu ảnh raster kiểm thử.');
+    }
+
+    public function image(Request $request, int $file, AccessControl $access, QuizImageStore $images): HttpResponse
+    {
+        $this->actor($request, $access);
+
+        return $images->response($file);
     }
 
     public function import(Request $request, AccessControl $access, AuditWriter $audit): RedirectResponse

@@ -38,6 +38,13 @@ return [
             'report' => false,
         ],
 
+        'quiz_images' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/quiz-images'),
+            'serve' => false,
+            'throw' => true,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
