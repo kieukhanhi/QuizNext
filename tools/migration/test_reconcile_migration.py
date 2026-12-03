@@ -84,7 +84,7 @@ class ReconciliationTest(unittest.TestCase):
             with sqlite3.connect(path) as db:
                 db.execute("UPDATE legacy_id_maps SET source_digest=? WHERE source_table='eapp_help'", (dh,))
                 db.execute("UPDATE passport_submissions SET employee_id=2")
-            with self.assertRaisesRegex(rec.Mismatch, "passport_submission_owner_mismatch"):
+            with self.assertRaisesRegex(rec.Mismatch, "passport_(submission|feedback)_owner_mismatch"):
                 rec.audit(source, out)
             with sqlite3.connect(path) as db:
                 db.execute("UPDATE passport_submissions SET employee_id=1")

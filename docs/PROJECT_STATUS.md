@@ -15,6 +15,6 @@ Kế hoạch 15 giai đoạn được chủ dự án xác nhận. Baseline kế 
 | 11 Scoring/Workflow | CI PASS; nghiệm thu triển khai; PR #12 merged; công thức chưa xác nhận |
 | 12 Passport/Notification | CI PASS; nghiệm thu triển khai; PR #13 merged |
 | 13 Reporting | CI PASS; chủ dự án nghiệm thu; PR #14 merged |
-| 14 Migration/Testing | ETL synthetic CI PASS (run 47050895059); native master 4/17 CI PASS (run 47053262175); quiz adapters +4 CI PASS (run 47054041803); attitude/performance adapters +3 CI PASS (run 47056246895); passport/support +6 CI PASS (run 47057517877); 17/17 synthetic source routes; independent reconciliation CLI + tests implemented, latest CI, real-source/MySQL reconciliation/UAT còn chờ |
+| 14 Migration/Testing | ETL synthetic CI PASS (run 47050895059); native master 4/17 CI PASS (run 47053262175); quiz adapters +4 CI PASS (run 47054041803); attitude/performance adapters +3 CI PASS (run 47056246895); passport/support +6 CI PASS (run 47057517877); 17/17 synthetic source routes; 14.6 reconciliation CI #115/#116 FAIL (ownership code expectation) đã sửa; 14.7 synthetic paired backup/restore, security and performance smoke implemented, latest CI, real-source/MySQL reconciliation, app load/UAT còn chờ |
 | 15 Deployment | Chưa bắt đầu |
 Đã nghiệm thu triển khai 13/15; đang thực hiện Bước 14. Không tự chuyển bước. Đã chạy CI độc lập; chưa triển khai production, chưa kiểm tra dữ liệu production, chưa sửa source Quiz hay database.

@@ -63,8 +63,12 @@ def outside_repo(path):
 
 
 def private_dir(path):
-    path = outside_repo(path)
-    if path.is_symlink() or not path.is_dir():
+    # Reject symlinks before resolve(), including ancestor redirects.
+    raw = Path(os.path.abspath(path))
+    if any(p.is_symlink() for p in (raw, *raw.parents)):
+        raise ValueError("symlink workspace forbidden")
+    path = outside_repo(raw)
+    if not path.is_dir():
         raise ValueError("create a private scratch directory first")
     if os.name == "posix" and path.stat().st_mode & 0o077:
         raise ValueError("workspace directory must be mode 0700")
@@ -82,6 +86,9 @@ def create_db(path):
 def read_db(path):
     if not path.is_file() or path.is_symlink():
         raise ValueError("missing rehearsal database")
+    private_dir(path.parent)
+    if os.name == "posix" and path.stat().st_mode & 0o077:
+        raise ValueError("rehearsal database must be private")
     return sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)
 
 
@@ -167,8 +174,8 @@ def stage(conn, source):
     count = 0
     with conn:
         for path in files:
-            if path.is_symlink():
-                raise ValueError("symlink input forbidden")
+            if path.is_symlink() or not path.is_file():
+                raise ValueError("nonregular or symlink input forbidden")
             table = path.stem
             spec = MAP[table]
             whole.update((table + "\n").encode())
@@ -292,7 +299,7 @@ def reconcile(conn):
 def run(source, workspace):
     source = private_dir(source)
     workspace = private_dir(workspace)
-    if source == workspace:
+    if source == workspace or source in workspace.parents or workspace in source.parents:
         raise ValueError("separate input and output required")
     # Each rerun rebuilds a new isolated file; identical input must yield same ledger.
     path = workspace / "rehearsal.sqlite"
@@ -306,7 +313,8 @@ def run(source, workspace):
         finally:
             conn.close()
         if path.exists():
-            with read_db(path) as old:
+            from contextlib import closing
+            with closing(read_db(path)) as old:
                 if reconcile(old) != result:
                     raise ValueError("existing rehearsal differs; use new workspace")
         else:

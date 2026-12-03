@@ -86,8 +86,8 @@ def source_id(db, table, value, target):
         return None
     key = stage.key_of(value)
     match = db.execute(
-        "SELECT target_id FROM legacy_id_maps WHERE source_table=? AND source_key=? AND target_table=?",
-        (table, key, target)).fetchall()
+        "SELECT target_id FROM legacy_id_maps WHERE source_system=? AND source_table=? AND source_key=? AND target_table=?",
+        (SOURCE, table, key, target)).fetchall()
     if len(match) != 1:
         raise Rejected("unresolved_native_reference")
     return match[0][0]
@@ -233,9 +233,12 @@ def fresh_laravel(path):
     env = {**os.environ, "APP_ENV": "testing", "DB_CONNECTION": "sqlite",
            "DB_DATABASE": str(path), "DB_URL": "", "DB_FOREIGN_KEYS": "true",
            "APP_CONFIG_CACHE": str(path.parent / "nonexistent-config.php"),
-           "MAIL_MAILER": "array", "QUEUE_CONNECTION": "sync"}
+           "MAIL_MAILER": "array", "QUEUE_CONNECTION": "sync",
+           "CACHE_STORE": "array", "SESSION_DRIVER": "array", "DB_HOST": "127.0.0.1",
+           "DB_USERNAME": "quiznext_rehearsal_disabled", "DB_PASSWORD": "", "DB_SOCKET": "",
+           "REDIS_URL": "", "REDIS_HOST": "127.0.0.1"}
     # No seeds, no application users, no external connection.
-    subprocess.run(["php", "artisan", "migrate", "--force", "--no-interaction"],
+    subprocess.run(["php", "artisan", "migrate", "--database=sqlite", "--force", "--no-interaction"],
                    cwd=stage.REPO, env=env, check=True, timeout=120,
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
