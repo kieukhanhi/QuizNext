@@ -6,7 +6,8 @@
 - [x] Source snapshot and explicit retake/exemption policies
 - [x] Workflow, revision history, canonical publication, CSV and cycle gate
 - [x] Vue UI and test source
-- [ ] Final exact SHA all CI gates PASS
-- [ ] Owner review of implementation; official formula and business policies separately approved before use
+- [x] Final exact SHA all CI gates PASS
+- [x] Owner accepted implementation
+- [ ] Official formula and business policies separately approved before use
 - [ ] Production and data migration/UAT readiness
 No Phase 12 before acceptance.

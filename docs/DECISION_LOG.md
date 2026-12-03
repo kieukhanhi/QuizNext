@@ -107,3 +107,5 @@
 - SW02: explicit exemption block/redistribute; missing never zero; all attempts released, choose latest/best/explicit by published rule; no policy inferred. Q02/Q04 open.
 - SW03: draft version author distinct from publisher; business reference required; pin rule/flow on first result per cycle, no mixed versions. Manager scoped review and global approval steps distinct from creator/subject and each other. No production.
 - SW04: reviewing only, immutable inputs/results, freshness checks, canonical pointer, correction revision, pending/missing aggregate blocks completion. List/detail/CSV same persisted result. Q05 and post-lock correction/re-pin open.
+
+- D13 (2026-12-03): Chủ dự án nghiệm thu triển khai Bước 11, chưa xác nhận công thức chính thức; CI 47030360553 SUCCESS trên 85eeaeab05e54b9ffb2f07f4f0141214a20b075d (47 tests/2922 assertions mỗi DB, 13 browser); PR #12 merged. Cho phép Bước 12; không tự quyết định Q01/Q02/Q04/Q05/Q06/Q07.
