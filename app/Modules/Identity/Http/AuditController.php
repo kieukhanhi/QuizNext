@@ -19,11 +19,19 @@ final class AuditController
         $evaluation = $access->global($actor, 'evaluation.manage');
         $quiz = $access->global($actor, 'quiz.manage');
         $bank = $access->global($actor, 'question_bank.manage');
-        abort_unless($identity || $organization || $evaluation || $quiz || $bank, 403);
-        $input = $request->validate(['category' => ['nullable', 'in:identity,organization,evaluation,quiz,question_bank']]);
+        $assessment = $access->global($actor, 'assessment.manage');
+        $performance = $access->global($actor, 'performance.manage');
+        abort_unless($identity || $organization || $evaluation || $quiz || $bank || $assessment || $performance, 403);
+        $input = $request->validate(['category' => ['nullable', 'in:identity,organization,evaluation,quiz,question_bank,assessment,performance']]);
         $category = $input['category'] ?? null;
-        abort_if(($category === 'identity' && ! $identity) || ($category === 'organization' && ! $organization) || ($category === 'evaluation' && ! $evaluation) || ($category === 'quiz' && ! $quiz) || ($category === 'question_bank' && ! $bank), 403);
-        $q = DB::table('audit_logs')->where(function ($query) use ($identity, $organization, $evaluation, $quiz, $bank, $category): void {
+        abort_if(($category === 'identity' && ! $identity) || ($category === 'organization' && ! $organization) || ($category === 'evaluation' && ! $evaluation) || ($category === 'quiz' && ! $quiz) || ($category === 'question_bank' && ! $bank) || ($category === 'assessment' && ! $assessment) || ($category === 'performance' && ! $performance), 403);
+        $q = DB::table('audit_logs')->where(function ($query) use ($identity, $organization, $evaluation, $quiz, $bank, $assessment, $performance, $category): void {
+            if ($assessment && ($category === null || $category === 'assessment')) {
+                $query->orWhere('action', 'like', 'assessment.%');
+            }
+            if ($performance && ($category === null || $category === 'performance')) {
+                $query->orWhere('action', 'like', 'performance.%');
+            }
             if ($quiz && ($category === null || $category === 'quiz')) {
                 $query->orWhere('action', 'like', 'quiz.%');
             }
@@ -50,6 +58,8 @@ final class AuditController
             'canEvaluation' => $evaluation,
             'canQuiz' => $quiz,
             'canBank' => $bank,
+            'canAssessment' => $assessment,
+            'canPerformance' => $performance,
         ]);
     }
 }
