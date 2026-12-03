@@ -2,8 +2,10 @@
 
 namespace App\Modules\Evaluation\Application;
 
+use App\Modules\Assessment\Contracts\AssessmentProgress;
 use App\Modules\Identity\Contracts\AccessControl;
 use App\Modules\Organization\Contracts\EmployeeDirectory;
+use App\Modules\Performance\Contracts\PerformanceProgress;
 use App\Modules\Quiz\Contracts\QuizProgress;
 use App\Shared\Infrastructure\AuditWriter;
 use Carbon\CarbonImmutable;
@@ -234,6 +236,9 @@ final class CycleService
             if ($target === 'completed') {
                 if (app(QuizProgress::class)->hasOpenAttempts($id)) {
                     throw ValidationException::withMessages(['state' => 'Còn lượt thi chưa chốt. Hãy xử lý hết hạn trước khi khóa kỳ.']);
+                }
+                if (app(AssessmentProgress::class)->hasPending($id) || app(PerformanceProgress::class)->hasPending($id)) {
+                    throw ValidationException::withMessages(['state' => 'Còn đánh giá thái độ hoặc điểm kinh doanh chưa xử lý.']);
                 }
                 $data['locked_at'] = $now;
             }

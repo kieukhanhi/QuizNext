@@ -44,6 +44,9 @@ final class RequireActiveSession
             'canQuestionBank' => $this->access->global($actor, 'question_bank.manage'),
             'canQuizManage' => $this->access->global($actor, 'quiz.manage'),
             'canQuizTake' => $user->employee_id !== null && ($quizScope === null || in_array((int) $user->employee_id, $quizScope, true)),
+            'canAssessmentManage' => $this->access->global($actor, 'assessment.manage'),
+            'canAssessment' => $this->access->employeeIds($actor, 'assessment.read') !== [],
+            'canPerformance' => $this->access->employeeIds($actor, 'performance.read') !== [],
             'canEvaluation' => $this->access->employeeIds($actor, 'evaluation.read') !== [],
             'canProfile' => $user->employee_id !== null && $this->access->employeeIds($actor, 'profile.read') !== [],
         ]);
