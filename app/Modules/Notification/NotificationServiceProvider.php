@@ -2,9 +2,14 @@
 
 namespace App\Modules\Notification;
 
+use App\Modules\Notification\Application\NotificationService;
+use App\Modules\Notification\Contracts\Notify;
 use Illuminate\Support\ServiceProvider;
 
 final class NotificationServiceProvider extends ServiceProvider
 {
-    // Business implementation is deferred to its approved phase.
+    public function register(): void
+    {
+        $this->app->bind(Notify::class, NotificationService::class);
+    }
 }
