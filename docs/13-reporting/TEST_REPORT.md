@@ -1,0 +1,2 @@
+# Phase 13 CI
+Phase 12 exact SHA 478e0cb CI 47035387240 SUCCESS, accepted PR #13 merged. CI gates unchanged, synthetic source fixtures on isolated SQLite/MySQL. Reporting test covers manager/employee scoped rows, six report types, unpublished data hidden, matrix null and version-safe comparison, private XLSX contents/snapshot and formula-safety, recheck authorization after scope change, expiry/prune, production guard. Playwright dashboard/filter/export download. Exact final SHA CI required before acceptance.
