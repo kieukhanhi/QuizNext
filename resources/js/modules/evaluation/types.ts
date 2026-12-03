@@ -1,0 +1,10 @@
+export type ComponentKey='knowledge'|'attitude'|'performance';
+export const components:Record<ComponentKey,string>={knowledge:'Kiến thức',attitude:'Thái độ',performance:'Hiệu suất kinh doanh'};
+export const states:Record<string,string>={draft:'Bản nháp',scheduled:'Đã công bố',active:'Đang diễn ra',reviewing:'Rà soát',completed:'Đã khóa',archived:'Lưu trữ'};
+export const eligibility:Record<string,string>={pending:'Chờ rà soát',eligible:'Đủ điều kiện',exempt:'Miễn toàn kỳ',ineligible:'Không đủ điều kiện',unknown:'Chưa xác định'};
+export type Window={starts_at:string;ends_at:string};
+export type Cycle={id:number;code:string;name:string;state:string;starts_at:string;ends_at:string;locked_at:string|null};
+export type Config=Window&{components:Partial<Record<ComponentKey,Window>>};
+export type Participant={id:number;employee_id:number;code:string;full_name:string;eligibility_state:string;eligibility_reason:string|null;component_exemptions:Partial<Record<ComponentKey,string>>};
+export const dateInput=(s:string)=>s.replace(' ','T').slice(0,16);
+export const dateLabel=(s:string|null)=>s?s.replace('T',' ').slice(0,16)+' UTC':'—';

@@ -7,6 +7,36 @@ use Illuminate\Support\Facades\DB;
 
 final class DatabaseEmployeeDirectory implements EmployeeDirectory
 {
+    public function evaluationCandidates(string $search, int $limit = 100): array
+    {
+        return DB::table('employees')
+            ->where(fn ($q) => $q->where('code', 'like', '%'.$search.'%')->orWhere('full_name', 'like', '%'.$search.'%'))
+            ->orderBy('code')->limit(max(1, min(100, $limit)))
+            ->get(['id', 'code', 'full_name', 'group_id', 'org_unit_id', 'position_id', 'employment_status'])
+            ->map(fn ($row) => $this->snapshot($row))->all();
+    }
+
+    public function evaluationSnapshot(int $employeeId): ?array
+    {
+        $row = DB::table('employees')->where('id', $employeeId)->first(['id', 'code', 'full_name', 'group_id', 'org_unit_id', 'position_id', 'employment_status']);
+
+        return $row === null ? null : $this->snapshot($row);
+    }
+
+    /** @return array{id:int,code:string,full_name:string,group_id:?int,org_unit_id:?int,position_id:?int,employment_status:string} */
+    private function snapshot(object $row): array
+    {
+        return [
+            'id' => (int) $row->id,
+            'code' => (string) $row->code,
+            'full_name' => (string) $row->full_name,
+            'group_id' => $row->group_id === null ? null : (int) $row->group_id,
+            'org_unit_id' => $row->org_unit_id === null ? null : (int) $row->org_unit_id,
+            'position_id' => $row->position_id === null ? null : (int) $row->position_id,
+            'employment_status' => (string) $row->employment_status,
+        ];
+    }
+
     public function canAuthenticate(int $employeeId): bool
     {
         return DB::table('employees')->where('id', $employeeId)->whereIn('employment_status', ['active', 'leave'])->exists();

@@ -11,12 +11,12 @@ final class CoreDatabaseTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_core_and_organization_tables(): void
+    public function test_core_organization_and_evaluation_tables(): void
     {
         foreach (['sessions', 'password_reset_tokens', 'cache', 'cache_locks', 'jobs', 'job_batches', 'failed_jobs', 'audit_logs', 'outbox_events', 'processed_events'] as $table) {
             $this->assertTrue(Schema::hasTable($table), $table);
         }
-        foreach (['org_units', 'positions', 'employee_groups', 'employees', 'employee_manager_links', 'users', 'roles', 'permissions', 'role_permissions', 'user_role_grants'] as $table) {
+        foreach (['org_units', 'positions', 'employee_groups', 'employees', 'employee_manager_links', 'users', 'roles', 'permissions', 'role_permissions', 'user_role_grants', 'evaluation_cycles', 'cycle_versions', 'evaluation_participants'] as $table) {
             $this->assertTrue(Schema::hasTable($table), $table);
         }
         $this->assertFalse(Schema::hasTable('exam_attempts'));

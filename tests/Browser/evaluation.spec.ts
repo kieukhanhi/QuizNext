@@ -1,0 +1,35 @@
+import { test, expect } from '@playwright/test';
+
+test('authenticated cycle creation, configuration revision and copy', async ({ page }) => {
+    const password = process.env.QUIZNEXT_BROWSER_PASSWORD;
+    test.skip(!password || process.env.CI !== 'true', 'Requires isolated CI fixture');
+    await page.goto('/login');
+    await page.getByLabel('Tên đăng nhập').fill('browser-admin');
+    await page.getByLabel('Mật khẩu', { exact: true }).fill(password!);
+    await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
+    await expect(page).toHaveURL(/\/workspace$/);
+    await page.getByRole('navigation', { name: 'Menu nghiệp vụ' }).getByRole('link', { name: 'Kỳ đánh giá' }).click();
+    await page.getByRole('button', { name: 'Tạo kỳ đánh giá' }).click();
+    await page.locator('#cycle-code').fill('BROWSER-EVAL-01');
+    await page.locator('#cycle-name').fill('Synthetic Browser Cycle');
+    await page.locator('#cycle-start').fill('2099-01-01T00:00');
+    await page.locator('#cycle-end').fill('2099-02-01T00:00');
+    await page.getByRole('button', { name: 'Dùng thời hạn kỳ' }).click();
+    await page.getByRole('button', { name: 'Lưu kỳ nháp' }).click();
+    await expect(page.getByRole('heading', { name: 'Synthetic Browser Cycle' })).toBeVisible();
+    await expect(page.getByText('BROWSER-EVAL-01 · Phiên bản 1')).toBeVisible();
+    await page.getByRole('button', { name: 'Sửa cấu hình' }).click();
+    await page.locator('#cycle-name').fill('Synthetic Revised Cycle');
+    await page.getByRole('button', { name: 'Lưu kỳ nháp' }).click();
+    await expect(page.getByText('BROWSER-EVAL-01 · Phiên bản 2')).toBeVisible();
+    await page.getByRole('button', { name: 'Sao chép kỳ' }).click();
+    await page.locator('#cycle-code').fill('BROWSER-EVAL-COPY');
+    await page.locator('#cycle-name').fill('Synthetic Copied Cycle');
+    await page.locator('#cycle-start').fill('2099-03-01T00:00');
+    await page.locator('#cycle-end').fill('2099-04-01T00:00');
+    await page.getByRole('button', { name: 'Lưu kỳ nháp' }).click();
+    await expect(page.getByRole('heading', { name: 'Synthetic Copied Cycle' })).toBeVisible();
+    await expect(page.getByText('BROWSER-EVAL-COPY · Phiên bản 1')).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Synthetic Copied Cycle' })).toBeVisible();
+});

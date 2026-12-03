@@ -1,9 +1,11 @@
 <?php
 
+use App\Modules\Identity\Http\DevelopmentOnly;
 use App\Shared\Http\JsonErrors;
 use App\Shared\Http\Middleware\BaselineHeaders;
 use App\Shared\Http\Middleware\HandleInertiaRequests;
 use App\Shared\Http\Middleware\RequestCorrelation;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -18,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->prepend(RequestCorrelation::class);
+        $middleware->prependToPriorityList(AuthenticatesRequests::class, DevelopmentOnly::class);
         $middleware->trimStrings(except: ['current_password', 'password', 'password_confirmation']);
         $middleware->append(BaselineHeaders::class);
         $middleware->web(append: [HandleInertiaRequests::class]);
@@ -30,6 +33,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 return null;
             }
             $destination = match (true) {
+                $request->is('evaluations', 'evaluations/*') => '/evaluations'.($request->route('cycle') !== null ? '/'.(int) $request->route('cycle') : ''),
                 $request->is('admin/employees', 'admin/employees/*') => '/admin/employees',
                 $request->is('admin/catalogs', 'admin/catalogs/*', 'admin/manager-links') => '/admin/catalogs',
                 $request->is('admin/accounts', 'admin/accounts/*', 'admin/grants', 'admin/grants/*') => '/admin/accounts',

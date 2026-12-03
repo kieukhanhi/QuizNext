@@ -16,11 +16,15 @@ final class AuditController
         $actor = (int) $request->user()->getAuthIdentifier();
         $identity = $access->global($actor, 'identity.manage');
         $organization = $access->global($actor, 'organization.manage');
-        abort_unless($identity || $organization, 403);
-        $input = $request->validate(['category' => ['nullable', 'in:identity,organization']]);
+        $evaluation = $access->global($actor, 'evaluation.manage');
+        abort_unless($identity || $organization || $evaluation, 403);
+        $input = $request->validate(['category' => ['nullable', 'in:identity,organization,evaluation']]);
         $category = $input['category'] ?? null;
-        abort_if(($category === 'identity' && ! $identity) || ($category === 'organization' && ! $organization), 403);
-        $q = DB::table('audit_logs')->where(function ($query) use ($identity, $organization, $category): void {
+        abort_if(($category === 'identity' && ! $identity) || ($category === 'organization' && ! $organization) || ($category === 'evaluation' && ! $evaluation), 403);
+        $q = DB::table('audit_logs')->where(function ($query) use ($identity, $organization, $evaluation, $category): void {
+            if ($evaluation && ($category === null || $category === 'evaluation')) {
+                $query->orWhere('action', 'like', 'evaluation.%');
+            }
             if ($identity && ($category === null || $category === 'identity')) {
                 $query->orWhere('action', 'like', 'identity.%');
             }
@@ -35,6 +39,7 @@ final class AuditController
             'category' => $category,
             'canIdentity' => $identity,
             'canOrganization' => $organization,
+            'canEvaluation' => $evaluation,
         ]);
     }
 }

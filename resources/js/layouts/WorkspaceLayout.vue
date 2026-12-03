@@ -5,7 +5,7 @@ import Icon from '../components/shared/Icon.vue';
 import QButton from '../components/shared/QButton.vue';
 defineProps<{ title:string }>();
 const page=usePage();
-type Identity={login:string;canRead:boolean;canManage:boolean;canIdentity:boolean;canProfile:boolean};
+type Identity={login:string;canRead:boolean;canManage:boolean;canIdentity:boolean;canProfile:boolean;canEvaluation:boolean};
 const identity=computed(()=>page.props.identity as Identity|undefined);
 const status=computed(()=>typeof page.props.status==='string'?page.props.status:'');
 const mobile=ref(false);
@@ -18,6 +18,7 @@ const links=computed(()=>[
 {label:'Danh sách nhân viên',href:'/admin/employees',icon:'users',show:identity.value?.canRead},
 {label:'Dữ liệu gốc & Tuyến quản lý',href:'/admin/catalogs',icon:'layers',show:identity.value?.canManage},
 {label:'Tài khoản & Phân quyền',href:'/admin/accounts',icon:'shield',show:identity.value?.canIdentity},
+{label:'Kỳ đánh giá',href:'/evaluations',icon:'calendar',show:identity.value?.canEvaluation},
 {label:'Lịch sử thao tác',href:'/admin/audit',icon:'clock',show:identity.value?.canIdentity||identity.value?.canManage},
 {label:'Hồ sơ cá nhân',href:'/profile',icon:'users',show:identity.value?.canProfile},
 ].filter(x=>x.show));

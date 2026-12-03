@@ -75,3 +75,9 @@
 - O04: local/testing only, no MFA and full password blocklist yet, production blocked. CSV create-only/export with caps; Excel later; profile readonly. User confirmation required for role/status/security decisions.
 
 - D09: CI Bước 07 PASS (46905538985, 46905554060, SHA 24ebf84); yêu cầu tiếp tục Bước 08 được hiểu là đồng ý chuyển tiếp. Merge PR #7, giữ nguyên các điểm còn mở (MFA, mail, role mapping, production guard). Áp dụng kế hoạch CI bổ sung; không tự chuyển bước 09.
+
+## Bước 08 — đề xuất chờ nghiệm thu
+- E01: 3 bảng theo catalog, explicit IDs, multiple cycles allowed at source level; no auto current cycle. Q03 chưa chốt.
+- E02: UTC half-open windows, manual transitions, published roster/config frozen, completion administrative only, downstream workflow gate before production.
+- E03: explicit eligibility/reason; active/leave can be eligible, inactive/resigned cannot; per-component exemption in snapshot, no score inference. Q02 chưa chốt.
+- E04: HR/system_admin global manage, manager scoped/employee self read; permission migration on role templates only. Copy config only, new windows. No production, CI mandatory.
