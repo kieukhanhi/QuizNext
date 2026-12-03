@@ -20,7 +20,7 @@ STAMP = "2026-01-01 00:00:00"
 TABLES = ("eapp_users_group", "eapp_users", "eapp_evaluations", "eapp_quiz_category")
 TARGETS = ("employee_groups", "employees", "users", "evaluation_cycles",
            "cycle_versions", "question_categories")
-EMPTY = ("outbox_events", "audit_logs")
+EMPTY = ("user_role_grants", "outbox_events", "audit_logs", "notification_deliveries")
 NOLOAD = ("exam_attempts", "knowledge_results", "performance_results", "assessments",
           "passport_submissions")
 
