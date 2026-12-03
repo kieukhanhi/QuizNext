@@ -201,7 +201,9 @@ final class AssessmentPerformanceTest extends TestCase
         $this->post('/assessment/'.$a.'/decision', ['decision' => 'rejected', 'lock_version' => 1, 'comment' => 'Unfinished at deadline'])->assertSessionHasNoErrors();
         $this->post($url, ['state' => 'completed', 'confirmed' => true])->assertSessionHasErrors('state');
         $this->post('/performance/'.$r.'/approve', ['confirmed' => true])->assertSessionHasNoErrors();
-        $this->post($url, ['state' => 'completed', 'confirmed' => true])->assertSessionHasNoErrors();
+        // Upstream pending rows are resolved, but Phase 11 still requires published aggregate results.
+        $this->post($url, ['state' => 'completed', 'confirmed' => true])->assertSessionHasErrors('state');
+        $this->assertDatabaseHas('evaluation_cycles', ['id' => $d['cycle'], 'state' => 'reviewing', 'locked_at' => null]);
         $this->post('/performance', ['participant_id' => $d['participant'], 'revision' => 1, 'score' => '101', 'reason' => 'Late'])->assertStatus(409);
     }
 

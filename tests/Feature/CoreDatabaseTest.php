@@ -19,7 +19,7 @@ final class CoreDatabaseTest extends TestCase
         foreach (['org_units', 'positions', 'employee_groups', 'employees', 'employee_manager_links', 'users', 'roles', 'permissions', 'role_permissions', 'user_role_grants', 'evaluation_cycles', 'cycle_versions', 'evaluation_participants'] as $table) {
             $this->assertTrue(Schema::hasTable($table), $table);
         }
-        foreach (['stored_files', 'question_categories', 'questions', 'question_versions', 'question_options', 'exams', 'exam_versions', 'exam_version_groups', 'exam_rules', 'exam_attempts', 'attempt_questions', 'attempt_options', 'attempt_answers', 'knowledge_results', 'retake_grants', 'assessment_templates', 'assessment_template_versions', 'assessment_criteria', 'assessments', 'assessment_answers', 'performance_results'] as $table) {
+        foreach (['stored_files', 'question_categories', 'questions', 'question_versions', 'question_options', 'exams', 'exam_versions', 'exam_version_groups', 'exam_rules', 'exam_attempts', 'attempt_questions', 'attempt_options', 'attempt_answers', 'knowledge_results', 'retake_grants', 'assessment_templates', 'assessment_template_versions', 'assessment_criteria', 'assessments', 'assessment_answers', 'performance_results', 'scoring_rules', 'scoring_rule_versions', 'rating_bands', 'evaluation_results', 'published_result_pointers', 'workflow_templates', 'workflow_versions', 'workflow_instances', 'workflow_actions'] as $table) {
             $this->assertTrue(Schema::hasTable($table), $table);
         }
     }

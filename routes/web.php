@@ -99,3 +99,5 @@ require __DIR__.'/evaluation.php';
 require __DIR__.'/quiz.php';
 
 require __DIR__.'/assessment.php';
+
+require __DIR__.'/scoring.php';

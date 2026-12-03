@@ -1,0 +1,33 @@
+import {test,expect} from '@playwright/test';
+
+test('compare legacy formulas and save a non-active scoring rule and workflow', async ({page})=>{
+    const password=process.env.QUIZNEXT_BROWSER_PASSWORD;
+    test.skip(!password||process.env.CI!=='true','Requires isolated CI fixture');
+    await page.goto('/login');
+    await page.getByLabel('Tên đăng nhập').fill('browser-admin');
+    await page.getByLabel('Mật khẩu',{exact:true}).fill(password!);
+    await page.getByRole('button',{name:'Đăng nhập',exact:true}).click();
+    await expect(page).toHaveURL(/\/workspace$/);
+    const nav=page.getByRole('navigation',{name:'Menu nghiệp vụ'});
+    await nav.getByRole('link',{name:'Quy tắc tính điểm'}).click();
+    await page.getByRole('button',{name:'So sánh A / B'}).click();
+    await expect(page.getByText('Strong Contribution',{exact:true})).toBeVisible();
+    await expect(page.getByText('Differentiated Impact',{exact:true})).toBeVisible();
+    await page.getByRole('button',{name:'Tạo quy tắc'}).click();
+    await page.getByRole('button',{name:'Tham chiếu A'}).click();
+    await page.getByLabel('Mã quy tắc').fill('BROWSER-SCORING');
+    await page.getByLabel('Tên quy tắc').fill('Synthetic scoring rule');
+    await page.getByRole('button',{name:'Lưu quy tắc nháp'}).click();
+    await expect(page.getByText('BROWSER-SCORING · Synthetic scoring rule')).toBeVisible();
+    await expect(page.getByRole('button',{name:'Công bố quy tắc',exact:true})).toHaveCount(0);
+    await nav.getByRole('link',{name:'Luồng phê duyệt'}).click();
+    await page.getByRole('button',{name:'Tạo luồng duyệt'}).click();
+    await page.getByLabel('Mã luồng').fill('BROWSER-FLOW');
+    await page.getByLabel('Tên luồng').fill('Synthetic approval workflow');
+    await page.getByLabel('Bước 1',{exact:true}).selectOption('approve');
+    await page.getByRole('button',{name:'Lưu luồng nháp'}).click();
+    await expect(page.getByText('BROWSER-FLOW · Synthetic approval workflow')).toBeVisible();
+    await expect(page.getByRole('button',{name:'Công bố luồng',exact:true})).toHaveCount(0);
+    await nav.getByRole('link',{name:'Kết quả tổng hợp'}).click();
+    await expect(page.getByText('Chưa có kết quả trong phạm vi truy cập.')).toBeVisible();
+});

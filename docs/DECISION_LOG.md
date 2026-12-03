@@ -101,3 +101,9 @@
 - AP04: open component and exemption enforced; no new draft outside window; decisions before cycle lock; pending rows block lock. Missing/rejected readiness and scoring Phase11. No auto KPI; local/test only. No production changes.
 
 - D12 (2026-12-03): Bước 10 nghiệm thu, CI 47025120707 SUCCESS trên ea1efb61d532fe6a5d2d007ed799f3b2c3ae4af7 (41 tests/2231 assertions mỗi DB, 12 browser), PR #11 merged. Bước 11 được phép triển khai; không mặc định công thức legacy hay quyết định nghiệp vụ còn mở.
+
+## Bước 11 — đề xuất chờ nghiệm thu
+- SW01: A/B reference only, no seed/default. Allowlisted weighted/staged/matrix, integer basis points/thresholds, explicit rounding, raw/actual or fixed360. Q01/Q06 open.
+- SW02: explicit exemption block/redistribute; missing never zero; all attempts released, choose latest/best/explicit by published rule; no policy inferred. Q02/Q04 open.
+- SW03: draft version author distinct from publisher; business reference required; pin rule/flow on first result per cycle, no mixed versions. Manager scoped review and global approval steps distinct from creator/subject and each other. No production.
+- SW04: reviewing only, immutable inputs/results, freshness checks, canonical pointer, correction revision, pending/missing aggregate blocks completion. List/detail/CSV same persisted result. Q05 and post-lock correction/re-pin open.

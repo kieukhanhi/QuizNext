@@ -141,13 +141,11 @@ final class EvaluationEngineTest extends TestCase
         }
         $this->travelTo(now('UTC')->setDate(2027, 2, 1)->setTime(0, 0));
         $this->post($url, ['state' => 'reviewing', 'confirmed' => true])->assertSessionHasNoErrors();
-        $this->post($url, ['state' => 'completed', 'confirmed' => true])->assertSessionHasNoErrors();
-        $locked = DB::table('evaluation_cycles')->where('id', $id)->value('locked_at');
-        $this->assertNotNull($locked);
-        $this->post($url, ['state' => 'archived', 'confirmed' => true])->assertSessionHasNoErrors();
-        $this->assertDatabaseHas('evaluation_cycles', ['id' => $id, 'state' => 'archived', 'locked_at' => $locked]);
+        // Phase 11 now requires a canonical published score before cycle lock.
+        $this->post($url, ['state' => 'completed', 'confirmed' => true])->assertSessionHasErrors('state');
+        $this->assertDatabaseHas('evaluation_cycles', ['id' => $id, 'state' => 'reviewing', 'locked_at' => null]);
+        $this->post($url, ['state' => 'archived', 'confirmed' => true])->assertStatus(409);
         $this->post($url, ['state' => 'active', 'confirmed' => true])->assertStatus(409);
-        $this->assertDatabaseHas('audit_logs', ['action' => 'evaluation.transition.completed', 'resource_id' => (string) $id]);
     }
 
     public function test_scoped_read_and_unauthorized_mutations(): void
