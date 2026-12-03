@@ -5,7 +5,7 @@ Hệ thống đánh giá năng lực và hiệu suất nhân viên. Bước 08: 
 PHP 8.5 mục tiêu (Laravel 13 hỗ trợ PHP 8.3–8.5), Composer 2, Node >=22.12.0, npm, pdo_sqlite, mbstring, openssl, DOM/XML, fileinfo, curl, zip. Chỉ môi trường độc lập; không dùng .env hoặc credential production.
 
 ```powershell
-git clone -b feature/phase-10-assessment https://github.com/kieukhanhi/QuizNext.git
+git clone -b feature/phase-11-scoring-workflow https://github.com/kieukhanhi/QuizNext.git
 cd QuizNext
 composer install
 npm ci
@@ -51,3 +51,6 @@ Use an isolated local SQLite database only. Run php artisan migrate, npm run bui
 
 ## Phase 10
 Only on isolated local database: php artisan migrate; npm run build; sign in to /assessment/templates, /assessment, /performance. Publish a synthetic template, assign a permitted reviewer to eligible participant of active attitude component; reviewer saves/submits and distinct HR/admin decides. Performance manual/CSV external source in active component; confirm draft. No default legacy template, no combined score. See docs/10-assessment/IMPLEMENTATION.md. CI + owner acceptance required before 11.
+
+## Phase 11
+Isolated local DB only: php artisan migrate; npm run build. /scoring/rules, /scoring/workflows, /scoring/results. No default rule or workflow. Compare synthetic A/B; draft and have a distinct authorized account publish with actual business approval reference. Use eligible participant in reviewing cycle; preview approved sources, choose explicitly, save revision, sequential review/approval then publish. Cycle cannot lock without published canonical results for eligible roster. See docs/11-scoring-workflow. No Phase 12 until CI + acceptance.
