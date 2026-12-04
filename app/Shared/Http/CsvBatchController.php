@@ -9,6 +9,7 @@ use App\Modules\Identity\Http\AccountController;
 use App\Modules\Notification\Http\NotificationController;
 use App\Modules\Organization\Http\CatalogController;
 use App\Modules\Organization\Http\EmployeeController;
+use App\Modules\Organization\Http\ManagerLinkController;
 use App\Modules\Passport\Http\PassportController;
 use App\Modules\Performance\Http\PerformanceController;
 use App\Modules\QuestionBank\Http\QuestionController;
@@ -37,7 +38,7 @@ final class CsvBatchController
         'positions' => ['code,name,state', CatalogController::class, 'save', '/admin/catalogs', 'organization.manage', 'positions', [], ['kind' => 'positions']],
         'groups' => ['code,name,state,level', CatalogController::class, 'save', '/admin/catalogs', 'organization.manage', 'employee_groups', [], ['kind' => 'groups']],
         'employees' => ['code,full_name,employment_status,unit_code,position_code,group_code,location', EmployeeController::class, 'store', '/admin/employees', 'organization.manage', 'employees', ['unit_code' => ['org_units', 'org_unit_id'], 'position_code' => ['positions', 'position_id'], 'group_code' => ['employee_groups', 'group_id']], []],
-        'managers' => ['employee_code,manager_code,relation_type', CatalogController::class, 'manager', '/admin/catalogs', 'organization.manage', null, ['employee_code' => ['employees', 'employee_id'], 'manager_code' => ['employees', 'manager_id']], []],
+        'managers' => ['employee_code,manager_code,relation_type', ManagerLinkController::class, 'store', '/admin/manager-links', 'organization.manage', null, ['employee_code' => ['employees', 'employee_id'], 'manager_code' => ['employees', 'manager_id']], []],
         'accounts' => ['employee_code,login,email,verified', AccountController::class, 'store', '/admin/accounts', 'identity.manage', null, ['employee_code' => ['employees', 'employee_id']], []],
         'cycles' => ['code,name,starts_at,ends_at,components', EvaluationController::class, 'store', '/evaluations', 'evaluation.manage', null, [], []],
         'participants' => ['cycle_code,employee_code', EvaluationController::class, 'enroll', '/evaluations', 'evaluation.manage', null, ['cycle_code' => ['evaluation_cycles', 'cycle_id'], 'employee_code' => ['employees', 'employee_id']], []],

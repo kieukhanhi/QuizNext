@@ -11,3 +11,7 @@ Order: units (parents first), positions, groups, employees, manager links, accou
 ## CSV rate limits
 
 Preview has a dedicated per-account bucket (30/minute); general batch import has a separate per-account bucket (20/minute); account CSV imports retain a separate 5/minute bucket to protect password re-checks. Limits are per request, not per row. A throttled preview returns JSON 429 with Retry-After and a safe file error. A throttled browser submit redirects back with a file validation error and Retry-After instead of an Inertia error overlay; the request is not applied. Existing CSV size, row limits, permissions, transactions and audit rules remain unchanged. No schema changes.
+
+## Separate management-line module
+
+The existing management-line screen is now `/admin/manager-links`, after employee list in sidebar. Master catalog remains units, positions and groups. Manager links use existing storage, graph validation, authorization and audit; no schema or CSV header changes. Listing joins both employee names and codes and shows Vietnamese relation labels. Search by either name/code and filter by relation type; 25 records per page. CSV center retains dependency order and redirects standalone manager imports to the new module. The date remains UTC, with fractional seconds hidden in display.

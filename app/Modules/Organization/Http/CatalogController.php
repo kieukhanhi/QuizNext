@@ -32,8 +32,6 @@ final class CatalogController
             'units' => DB::table('org_units')->orderBy('code')->get(['id', 'code', 'name', 'state', 'parent_id']),
             'positions' => DB::table('positions')->orderBy('code')->get(['id', 'code', 'name', 'state']),
             'groups' => DB::table('employee_groups')->orderBy('code')->get(['id', 'code', 'name', 'state', 'level']),
-            'employees' => DB::table('employees')->orderBy('code')->limit(1000)->get(['id', 'code', 'full_name']),
-            'links' => DB::table('employee_manager_links')->whereNull('valid_until')->orderBy('id')->paginate(25, ['id', 'employee_id', 'manager_id', 'relation_type', 'valid_from']),
         ]);
     }
 
@@ -75,40 +73,5 @@ final class CatalogController
         });
 
         return redirect('/admin/catalogs')->with('status', 'Đã lưu danh mục.');
-    }
-
-    public function manager(Request $request, AccessControl $access, AuditWriter $audit): RedirectResponse
-    {
-        $actor = $this->authorizeRequest($request, $access);
-        $input = $request->validate(['employee_id' => ['required', 'integer', 'exists:employees,id'], 'manager_id' => ['required', 'integer', 'different:employee_id', 'exists:employees,id'], 'relation_type' => ['required', 'in:team_leader,sales_supervisor,regional_manager']]);
-        DB::transaction(function () use ($input, $actor, $audit): void {
-            // Serializes graph edits across all relation types in this initial implementation.
-            DB::table('employees')->orderBy('id')->lockForUpdate()->get(['id']);
-            $now = now('UTC')->format('Y-m-d H:i:s.u');
-            $links = DB::table('employee_manager_links')->where('valid_from', '<=', $now)->where(fn ($q) => $q->whereNull('valid_until')->orWhere('valid_until', '>', $now))->get();
-            $front = [(int) $input['manager_id']];
-            $seen = [];
-            while ($front !== []) {
-                $next = [];
-                foreach ($front as $id) {
-                    if ($id === (int) $input['employee_id']) {
-                        throw ValidationException::withMessages(['manager_id' => 'Quan hệ quản lý tạo vòng lặp.']);
-                    }
-                    if (isset($seen[$id])) {
-                        continue;
-                    }
-                    $seen[$id] = true;
-                    foreach ($links->where('employee_id', $id) as $link) {
-                        $next[] = (int) $link->manager_id;
-                    }
-                }
-                $front = $next;
-            }
-            DB::table('employee_manager_links')->where('employee_id', $input['employee_id'])->where('relation_type', $input['relation_type'])->whereNull('valid_until')->update(['valid_until' => $now, 'updated_at' => $now]);
-            $id = DB::table('employee_manager_links')->insertGetId([...$input, 'valid_from' => $now, 'valid_until' => null, 'source_quality' => 'verified', 'created_at' => $now, 'updated_at' => $now]);
-            $audit->record($actor, 'organization.manager_assign', 'manager_link', (string) $id);
-        });
-
-        return redirect('/admin/catalogs')->with('status', 'Đã cập nhật tuyến quản lý.');
     }
 }

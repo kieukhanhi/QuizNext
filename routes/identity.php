@@ -10,6 +10,7 @@ use App\Modules\Identity\Http\SessionController;
 use App\Modules\Organization\Http\CatalogController;
 use App\Modules\Organization\Http\EmployeeController;
 use App\Modules\Organization\Http\ImportController;
+use App\Modules\Organization\Http\ManagerLinkController;
 use App\Modules\Organization\Http\ProfileController;
 use App\Modules\Reporting\Application\ReportScope;
 use App\Shared\Http\CsvBatchController;
@@ -49,7 +50,8 @@ Route::middleware(DevelopmentOnly::class)->group(function () {
         Route::post('/admin/employees/import', [ImportController::class, 'store'])->middleware('throttle:5,1');
         Route::get('/admin/catalogs', [CatalogController::class, 'index']);
         Route::post('/admin/catalogs/{kind}/{id?}', [CatalogController::class, 'save'])->whereNumber('id');
-        Route::post('/admin/manager-links', [CatalogController::class, 'manager']);
+        Route::get('/admin/manager-links', [ManagerLinkController::class, 'index']);
+        Route::post('/admin/manager-links', [ManagerLinkController::class, 'store']);
         Route::get('/admin/audit', [AuditController::class, 'index']);
         Route::get('/admin/accounts', [AccountController::class, 'index']);
         Route::post('/admin/accounts', [AccountController::class, 'store'])->middleware('throttle:10,1');

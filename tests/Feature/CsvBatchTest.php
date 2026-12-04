@@ -43,6 +43,16 @@ final class CsvBatchTest extends TestCase
         $this->assertDatabaseHas('employees', ['code' => 'E1', 'full_name' => 'Updated']);
     }
 
+    public function test_manager_csv_redirects_to_separate_module(): void
+    {
+        $this->get('/admin/manager-links')->assertRedirect('/login');
+        $this->admin();
+        $this->csv('employees', "code,full_name,employment_status,unit_code,position_code,group_code,location\nE1,Synthetic Employee,active,,,,\nM1,Synthetic Manager,active,,,,\n")->assertSessionHasNoErrors();
+        $this->csv('managers', "employee_code,manager_code,relation_type\nE1,M1,team_leader\n")->assertRedirect('/admin/manager-links')->assertSessionHasNoErrors();
+        $this->withoutVite()->get('/admin/manager-links?search=Synthetic%20Manager')->assertOk()->assertInertia(fn ($p) => $p->where('links.total', 1)->where('links.data.0.employee_name', 'Synthetic Employee')->where('links.data.0.manager_name', 'Synthetic Manager'));
+        $this->assertDatabaseCount('employee_manager_links', 1);
+    }
+
     public function test_center_preview_and_history(): void
     {
         $this->get('/admin/import-center')->assertRedirect('/login');
