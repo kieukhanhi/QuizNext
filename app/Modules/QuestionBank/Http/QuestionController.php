@@ -57,6 +57,23 @@ final class QuestionController
         return redirect('/question-bank')->with('status', 'Đã tạo chủ đề.');
     }
 
+    public function updateCategory(Request $request, int $category, AccessControl $access, AuditWriter $audit): RedirectResponse
+    {
+        $actor = $this->actor($request, $access);
+        $input = $request->validate([
+            'code' => ['required', 'regex:/^[A-Z0-9._-]{1,100}$/D', Rule::unique('question_categories', 'code')->ignore($category)],
+            'name' => ['required', 'string', 'max:255'],
+            'state' => ['required', 'in:active,inactive'],
+        ]);
+        DB::transaction(function () use ($actor, $category, $input, $audit): void {
+            abort_unless(DB::table('question_categories')->where('id', $category)->lockForUpdate()->first() !== null, 404);
+            DB::table('question_categories')->where('id', $category)->update([...$input, 'updated_at' => now('UTC')]);
+            $audit->record($actor, 'question_bank.category_update', 'category', (string) $category);
+        });
+
+        return redirect('/question-bank')->with('status', 'Đã cập nhật chủ đề.');
+    }
+
     private function rules(?int $question = null): array
     {
         return [

@@ -14,9 +14,13 @@ test('admin publishes and revises synthetic bank question', async ({ page }) => 
     await page.getByLabel('Tên chủ đề').fill('Synthetic bank category');
     await page.getByRole('button', { name: 'Lưu chủ đề' }).click();
     await expect(page.getByText(/Synthetic bank category/)).toBeVisible();
+    await page.getByRole('row').filter({hasText:'BROWSER-BANK'}).getByRole('button', {name:'Sửa', exact:true}).click();
+    await page.getByLabel('Tên chủ đề').fill('Synthetic bank category revised');
+    await page.getByRole('button', {name:'Lưu chủ đề'}).click();
+    await expect(page.getByText('Synthetic bank category revised', {exact:true})).toBeVisible();
     await page.getByRole('button', { name: 'Thêm câu hỏi' }).click();
     await page.getByLabel('Mã câu hỏi').fill('BROWSER-Q-001');
-    await page.locator('#question-category').selectOption({label:'Synthetic bank category'});
+    await page.locator('#question-category').selectOption({label:'Synthetic bank category revised'});
     await page.getByLabel('Nội dung câu hỏi').fill('Synthetic browser question');
     for (let i=1;i<=4;i++) await page.getByLabel('Lựa chọn '+i, {exact:true}).fill('Synthetic option '+i);
     await page.getByRole('button', { name: 'Công bố câu hỏi' }).click();

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Modules\Identity\Application\BootstrapAdministrator;
 use App\Modules\Identity\Application\GrantService;
 use App\Modules\Identity\Infrastructure\Persistence\Models\User;
+use App\Modules\QuestionBank\Contracts\QuestionPool;
 use App\Modules\Quiz\Application\AttemptService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -91,6 +92,26 @@ final class QuizEngineTest extends TestCase
         $this->assertGreaterThan(0, $id);
 
         return $id;
+    }
+
+    public function test_category_edit_and_deactivate_preserve_question_links(): void
+    {
+        $this->loginAs($this->admin());
+        $category = $this->category();
+        $this->post('/question-bank', $this->question($category))->assertSessionHasNoErrors();
+        $this->post('/question-bank/categories', ['code' => 'OTHER', 'name' => 'Other category'])->assertSessionHasNoErrors();
+        $url = '/question-bank/categories/'.$category;
+        $this->patch($url, ['code' => 'OTHER', 'name' => 'Duplicate', 'state' => 'active'])->assertSessionHasErrors('code');
+        $this->patch($url, ['code' => 'SYN-CAT-2', 'name' => 'Updated category', 'state' => 'invalid'])->assertSessionHasErrors('state');
+        $this->patch($url, ['code' => 'SYN-CAT-2', 'name' => 'Updated category', 'state' => 'inactive'])->assertRedirect('/question-bank')->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('question_categories', ['id' => $category, 'code' => 'SYN-CAT-2', 'name' => 'Updated category', 'state' => 'inactive']);
+        $this->assertDatabaseHas('question_versions', ['category_id' => $category, 'revision' => 1]);
+        $this->assertSame([], app(QuestionPool::class)->eligibleVersions($category, 'easy', null));
+        $this->post('/question-bank', $this->question($category, 'Q-NEW'))->assertSessionHasErrors('category_id');
+        $this->patch($url, ['code' => 'SYN-CAT-2', 'name' => 'Updated category', 'state' => 'active'])->assertSessionHasNoErrors();
+        $this->assertCount(1, app(QuestionPool::class)->eligibleVersions($category, 'easy', null));
+        $this->assertDatabaseHas('audit_logs', ['action' => 'question_bank.category_update', 'resource_id' => (string) $category]);
+        $this->assertDatabaseCount('question_categories', 2);
     }
 
     public function test_question_revision_and_import_atomicity(): void
