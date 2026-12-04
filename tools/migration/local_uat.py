@@ -59,6 +59,10 @@ def seed_check(db):
             identifier='"'+table.replace('"','""')+'"'
             recon.require(not db.execute("SELECT 1 FROM "+identifier+" LIMIT 1").fetchone(),
                           "seed must be empty except bootstrap identity")
+    return seed_identity(db)
+
+
+def seed_identity(db):
     users=db.execute("SELECT * FROM users").fetchall()
     recon.require(len(users)==1,"seed requires exactly one bootstrap admin")
     admin=db.execute("SELECT id,login FROM users WHERE employee_id IS NULL AND state='active' AND password IS NOT NULL AND length(password)>0 AND password_reset_required=0").fetchall()
@@ -69,10 +73,10 @@ def seed_check(db):
     return admin[0],users[0],db.execute("SELECT * FROM user_role_grants").fetchall()
 
 
-def populate(db, bundle):
+def populate(db, bundle, seed_validator=seed_check, final_validator=None):
     report,plans,original,dispositions,sha=bundle
     c,e,v,q,r,p=plans
-    admin,old_admin,old_grants=seed_check(db)
+    admin,old_admin,old_grants=seed_validator(db)
     stamp=datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
     counts=Counter()
     mapped=set()
@@ -255,8 +259,11 @@ def populate(db, bundle):
     recon.require(db.execute("SELECT count(*) FROM legacy_archives").fetchone()[0]==len(original),"archive coverage mismatch")
     for table in ("notifications","notification_deliveries","outbox_events","employee_manager_links","org_units"):
         recon.require(not db.execute("SELECT 1 FROM "+table+" LIMIT 1").fetchone(),"unexpected side effect")
-    recon.require(not db.execute("PRAGMA foreign_key_check").fetchall(),"native foreign keys")
-    recon.require(db.execute("PRAGMA integrity_check").fetchall()==[("ok",)],"native integrity failure")
+    if final_validator is None:
+        recon.require(not db.execute("PRAGMA foreign_key_check").fetchall(),"native foreign keys")
+        recon.require(db.execute("PRAGMA integrity_check").fetchall()==[("ok",)],"native integrity failure")
+    else:
+        final_validator(db)
     return summary
 
 
