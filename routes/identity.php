@@ -38,6 +38,8 @@ Route::middleware(DevelopmentOnly::class)->group(function () {
                 'canProfile' => $request->user()->employee_id !== null && $access->employeeIds($id, 'profile.read') !== [],
             ]);
         })->name('workspace');
+        Route::get('/admin/import-center', [CsvBatchController::class, 'index']);
+        Route::post('/admin/csv/{kind}/preview', [CsvBatchController::class, 'preview'])->middleware('throttle:15,1');
         Route::post('/admin/csv/{kind}', [CsvBatchController::class, 'store'])->middleware('throttle:5,1');
         Route::get('/profile', [ProfileController::class, 'show']);
         Route::get('/admin/employees', [EmployeeController::class, 'index']);

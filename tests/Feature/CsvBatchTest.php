@@ -6,6 +6,7 @@ use App\Modules\Identity\Application\BootstrapAdministrator;
 use App\Modules\Identity\Infrastructure\Persistence\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
 final class CsvBatchTest extends TestCase
@@ -19,7 +20,7 @@ final class CsvBatchTest extends TestCase
         $this->actingAs($user)->withSession(['identity.version' => (int) $user->auth_version, 'identity.started' => time(), 'identity.last' => time()]);
     }
 
-    private function csv(string $kind, string $content, bool $update = false): \Illuminate\Testing\TestResponse
+    private function csv(string $kind, string $content, bool $update = false): TestResponse
     {
         return $this->post('/admin/csv/'.$kind, [
             'file' => UploadedFile::fake()->createWithContent('data.csv', $content),
@@ -40,6 +41,23 @@ final class CsvBatchTest extends TestCase
         $this->csv('employees', $header."E1,Updated,active,,P1,G1,Local\n", true)->assertSessionHasNoErrors();
         $this->assertDatabaseCount('employees', 1);
         $this->assertDatabaseHas('employees', ['code' => 'E1', 'full_name' => 'Updated']);
+    }
+
+    public function test_center_preview_and_history(): void
+    {
+        $this->get('/admin/import-center')->assertRedirect('/login');
+        $this->admin();
+        $this->withoutVite()->get('/admin/import-center')->assertOk()->assertInertia(fn ($page) => $page->component('Admin/ImportCenter')->has('kinds', 20));
+        $content = "code,name,state,level\nG1,Group,active,1\n";
+        $preview = $this->postJson('/admin/csv/groups/preview', ['file' => UploadedFile::fake()->createWithContent('data.csv', $content)]);
+        $preview->assertOk()->assertJsonPath('total', 1);
+        $this->assertDatabaseCount('employee_groups', 0);
+        $this->post('/admin/csv/groups', ['file' => UploadedFile::fake()->createWithContent('data.csv', $content), 'confirmed' => true, 'update_existing' => false, 'center' => true, 'digest' => str_repeat('0', 64)])->assertSessionHasErrors('file');
+        $this->assertDatabaseCount('employee_groups', 0);
+        $this->post('/admin/csv/groups', ['file' => UploadedFile::fake()->createWithContent('data.csv', $content), 'confirmed' => true, 'update_existing' => false, 'center' => true, 'digest' => $preview->json('digest')])->assertRedirect('/admin/import-center')->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('employee_groups', 1);
+        $this->assertDatabaseHas('audit_logs', ['action' => 'organization.csv_batch_import', 'resource_type' => 'groups', 'resource_id' => '1']);
+        $this->get('/admin/import-center')->assertOk()->assertInertia(fn ($page) => $page->where('counts.groups', 1)->has('history.data', 1));
     }
 
     public function test_batch_rollback_and_permissions(): void
