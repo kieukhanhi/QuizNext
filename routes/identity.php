@@ -12,6 +12,7 @@ use App\Modules\Organization\Http\EmployeeController;
 use App\Modules\Organization\Http\ImportController;
 use App\Modules\Organization\Http\ProfileController;
 use App\Modules\Reporting\Application\ReportScope;
+use App\Shared\Http\CsvBatchController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
@@ -37,6 +38,7 @@ Route::middleware(DevelopmentOnly::class)->group(function () {
                 'canProfile' => $request->user()->employee_id !== null && $access->employeeIds($id, 'profile.read') !== [],
             ]);
         })->name('workspace');
+        Route::post('/admin/csv/{kind}', [CsvBatchController::class, 'store'])->middleware('throttle:5,1');
         Route::get('/profile', [ProfileController::class, 'show']);
         Route::get('/admin/employees', [EmployeeController::class, 'index']);
         Route::post('/admin/employees', [EmployeeController::class, 'store']);
