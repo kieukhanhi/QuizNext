@@ -19,7 +19,7 @@ MAX_VALUE = 2 * 1024 * 1024
 # Drop direct credentials/contact and tracking identifiers, not arbitrary free-text PII.
 DROP = {"password", "email", "phone", "address", "ip_address", "browser"}
 KEYS = {t: (s["key"] or "id") for t, s in MAP.items()}
-TOKEN = re.compile(r"(?P<space>\s+)|(?P<comment>--(?=\s)[^\r\n]*|\#[^\r\n]*|/\*[\s\S]*?\*/)|(?P<string>'(?:\\[\s\S]|''|[^'\\])*')|(?P<ident>" + chr(96) + r"[A-Za-z0-9_]+" + chr(96) + r")|(?P<number>[+-]?[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)|(?P<word>[A-Za-z_][A-Za-z_0-9]*)|(?P<symbol>[(),;=.+@*/:-])")
+TOKEN = re.compile(r"(?P<space>\s+)|(?P<comment>--(?=\s)[^\r\n]*|\#[^\r\n]*|/\*[\s\S]*?\*/)|(?P<string>'(?:\\[\s\S]|''|[^'\\])*')|(?P<double>\"(?:\\[\s\S]|\"\"|[^\"\\])*\")|(?P<ident>" + chr(96) + r"[A-Za-z0-9_]+" + chr(96) + r")|(?P<number>[+-]?[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)|(?P<word>[A-Za-z_][A-Za-z_0-9]*)|(?P<symbol>[(),;=.+@*/:-])")
 ESC = {"0": "\0", "b": "\b", "n": "\n", "r": "\r", "t": "\t", "Z": "\x1a",
        "'": "'", '"': '"', "\\": "\\", "%": "\\%", "_": "\\_"}
 PK = re.compile(r"[1-9][0-9]{0,18}\Z")
@@ -164,6 +164,7 @@ def load_file(path):
 
 
 def intake(sql, db, input_sha):
+    db.execute("PRAGMA temp_store=MEMORY")
     db.executescript("""
     CREATE TABLE intake_manifest(version TEXT NOT NULL, input_sha256 TEXT NOT NULL, rows INTEGER NOT NULL);
     CREATE TABLE intake_rows(

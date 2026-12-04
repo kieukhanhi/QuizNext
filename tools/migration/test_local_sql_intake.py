@@ -12,7 +12,7 @@ def ident(s):
     return Q + s + Q
 
 def dump(rows=(), suffix=""):
-    parts = ["-- synthetic fixture\nSET SQL_MODE = 'NO_AUTO_VALUE_ON_ZERO';",
+    parts = ["-- synthetic fixture\nSET SQL_MODE = \"NO_AUTO_VALUE_ON_ZERO\";",
              "/*!40101 SET NAMES utf8mb4 */;"]
     for table in m.MAP:
         parts.append("CREATE TABLE " + ident(table) + " (" + ident(m.KEYS[table]) + " int);")
@@ -47,6 +47,15 @@ class IntakeTests(unittest.TestCase):
             db.execute("UPDATE intake_rows SET payload='{}' WHERE source_table='eapp_users'")
             with self.assertRaises(m.IntakeError):
                 m.verify(db)
+
+    def test_multirow_and_column_reordering(self):
+        table = "eapp_quiz_category"
+        header = "INSERT INTO " + ident(table) + " (" + ",".join(map(ident, ["status","category_name","cid"])) + ") VALUES "
+        sql = dump(suffix="\n" + header + "(1,'Alpha; (comma,)',2),(0,'Beta',3);")
+        with closing(sqlite3.connect(":memory:")) as db:
+            report = m.intake(sql,db,"fixture")
+            self.assertEqual(report["tables"][table],2)
+            self.assertEqual(report["insert_statements"],1)
 
     def test_reject_unsupported(self):
         variants = [dump(suffix="\nDROP TABLE x;"), dump(suffix="\nSELECT 1;"),
