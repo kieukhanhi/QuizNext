@@ -118,6 +118,21 @@ final class QuizEngineTest extends TestCase
         $this->get('/question-bank?category_id='.$other)->assertOk()->assertInertia(fn ($p) => $p->where('questions.total', 0));
     }
 
+    public function test_question_csv_category_modes(): void
+    {
+        $this->loginAs($this->admin());
+        $id = $this->category();
+        $header = "code,category_code,difficulty,prompt,option_a,option_b,option_c,option_d,correct\n";
+        $this->post('/question-bank/import', ['csv' => $header."Q-CODE,SYN-CAT,easy,Sample,A,B,C,D,A\n"])->assertSessionHasNoErrors();
+        $manual = "code,difficulty,prompt,option_a,option_b,option_c,option_d,correct\nQ-MANUAL,medium,Sample,A,B,C,D,B\n";
+        $this->post('/question-bank/import', ['csv' => $manual, 'category_mode' => 'manual', 'category_id' => $id])->assertSessionHasNoErrors();
+        $this->post('/question-bank/import', ['csv' => $header."Q-BAD,MISSING,easy,Sample,A,B,C,D,A\n", 'category_mode' => 'manual', 'category_id' => $id])->assertSessionHasErrors('csv');
+        $this->post('/question-bank/import', ['csv' => $header."Q-BAD,SYN-CAT,,Sample,A,B,C,D,A\n"])->assertSessionHasErrors('csv');
+        $this->assertDatabaseCount('questions', 2);
+        $this->assertDatabaseCount('question_versions', 2);
+        $this->assertSame(2, DB::table('question_versions')->where('category_id', $id)->count());
+    }
+
     public function test_question_revision_and_import_atomicity(): void
     {
         $this->loginAs($this->admin());

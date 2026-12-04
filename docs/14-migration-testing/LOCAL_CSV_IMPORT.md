@@ -19,3 +19,7 @@ The existing management-line screen is now `/admin/manager-links`, after employe
 ## Separate question categories
 
 `/question-bank/categories` is the category management module (search, pagination, ID, code, name, count of questions by their latest version including retired questions, state, add/edit, CSV). `/question-bank` retains question management and filters by category. Counts link to the matching bank filter. Category mutations and standalone CSV redirect to the category page; center imports still return to center. The question bank supports file CSV preview and the existing pasted CSV flow. Permissions, IDs, schema, exam snapshots, CSV headers and business limits are unchanged.
+
+## Question CSV category modes and feedback
+
+The question CSV template uses category_code; legacy category_id header still works. Manual mode permits a header without a category column (or empty existing category cells); nonempty values must match the chosen active category. Both file and pasted input use the same preview and commit path. Preview validates question rows and resolved category, binds mode/ID to file digest; commit revalidates. Difficulty remains mandatory easy/medium/hard; no legacy level inference. Shared modal shows an indeterminate loading indicator during requests, disables inputs/close during commit and displays server-confirmed successful count through existing workspace status banner. No schema changes. Direct legacy POST retains compatibility.

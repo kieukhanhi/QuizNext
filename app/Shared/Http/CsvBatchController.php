@@ -44,7 +44,7 @@ final class CsvBatchController
         'cycles' => ['code,name,starts_at,ends_at,components', EvaluationController::class, 'store', '/evaluations', 'evaluation.manage', null, [], []],
         'participants' => ['cycle_code,employee_code', EvaluationController::class, 'enroll', '/evaluations', 'evaluation.manage', null, ['cycle_code' => ['evaluation_cycles', 'cycle_id'], 'employee_code' => ['employees', 'employee_id']], []],
         'categories' => ['code,name', CategoryController::class, 'store', '/question-bank/categories', 'question_bank.manage', null, [], []],
-        'questions' => ['code,category_id,difficulty,prompt,option_a,option_b,option_c,option_d,correct', QuestionController::class, 'import', '/question-bank', 'question_bank.manage', null, [], []],
+        'questions' => ['code,category_code,difficulty,prompt,option_a,option_b,option_c,option_d,correct', QuestionController::class, 'import', '/question-bank', 'question_bank.manage', null, [], []],
         'exams' => ['cycle_code,code,name,group_code,duration_minutes,opens_at,closes_at,rules', QuizController::class, 'publish', '/quiz/exams', 'quiz.manage', null, ['cycle_code' => ['evaluation_cycles', 'cycle_id'], 'group_code' => ['employee_groups', 'group_id']], []],
         'criteria' => ['code,name,criteria', AssessmentController::class, 'publish', '/assessment/templates', 'assessment.manage', null, [], []],
         'assignments' => ['participant_id,template_version_id,reviewer_id', AssessmentController::class, 'assign', '/assessment', 'assessment.manage', null, [], []],
@@ -78,6 +78,7 @@ final class CsvBatchController
         return Inertia::render('Admin/ImportCenter', [
             'kinds' => $kinds,
             'counts' => $counts,
+            'questionCategories' => in_array('questions', $kinds, true) ? DB::table('question_categories')->where('state', 'active')->orderBy('code')->get(['id', 'code', 'name']) : [],
             'history' => $history->orderByDesc('id')->paginate(20, ['id', 'occurred_at', 'resource_type', 'resource_id'])->withQueryString(),
         ]);
     }
@@ -89,7 +90,7 @@ final class CsvBatchController
         $request->validate(['file' => ['required', 'file', 'extensions:csv', 'max:2048'], 'cycle_id' => [$kind === 'performance' ? 'required' : 'nullable', 'integer', 'min:1']]);
         $file = $request->file('file');
         abort_unless($file instanceof UploadedFile, 422);
-        $rows = $this->read($file, explode(',', self::SPECS[$kind][0]));
+        $rows = $kind === 'questions' ? $this->questionRows($request, $file, $access) : $this->read($file, explode(',', self::SPECS[$kind][0]));
         $this->checkSpecialLimit($kind, $file, $rows);
         if ($kind === 'performance') {
             $row = $this->rowRequest($request, ['cycle_id' => $request->input('cycle_id'), 'csv' => $this->rawCsv($file)]);
@@ -105,6 +106,18 @@ final class CsvBatchController
         ], 200, ['Cache-Control' => 'no-store, private']);
     }
 
+    private function questionData(Request $request, UploadedFile $file): array
+    {
+        return ['csv' => $this->rawCsv($file), 'category_mode' => $request->input('category_mode'), 'category_id' => $request->input('category_id')];
+    }
+
+    private function questionRows(Request $request, UploadedFile $file, AccessControl $access): array
+    {
+        $rows = app(QuestionController::class)->csvRows($this->rowRequest($request, $this->questionData($request, $file)), $access);
+
+        return array_column($rows, 'preview');
+    }
+
     private function rawCsv(UploadedFile $file): string
     {
         $raw = file_get_contents($file->getPathname());
@@ -115,7 +128,13 @@ final class CsvBatchController
 
     private function digest(string $kind, UploadedFile $file, Request $request): string
     {
-        return hash('sha256', $kind."\n".($kind === 'performance' ? (string) $request->input('cycle_id') : '')."\n".$this->rawCsv($file));
+        $context = match ($kind) {
+            'performance' => (string) $request->input('cycle_id'),
+            'questions' => json_encode([$request->input('category_mode') ?? 'auto', $request->input('category_id')], JSON_THROW_ON_ERROR),
+            default => '',
+        };
+
+        return hash('sha256', $kind."\n".$context."\n".$this->rawCsv($file));
     }
 
     private function checkSpecialLimit(string $kind, UploadedFile $file, array $rows): void
@@ -159,7 +178,7 @@ final class CsvBatchController
         }
         $file = $request->file('file');
         abort_unless($file instanceof UploadedFile, 422);
-        $rows = $this->read($file, explode(',', $header));
+        $rows = $kind === 'questions' ? $this->questionRows($request, $file, $access) : $this->read($file, explode(',', $header));
         $this->checkSpecialLimit($kind, $file, $rows);
         if (($request->boolean('center') || in_array($kind, ['questions', 'performance'], true)) && ! hash_equals($this->digest($kind, $file, $request), (string) $request->input('digest'))) {
             $this->fail(1, 'File hoặc kỳ đã thay đổi; cần xem trước lại.');
@@ -169,6 +188,9 @@ final class CsvBatchController
                 abort_unless($access->global($actor, $permission), 403);
                 if (in_array($kind, ['questions', 'performance'], true)) {
                     $data = ['csv' => $this->rawCsv($file)];
+                    if ($kind === 'questions') {
+                        $data = $this->questionData($request, $file);
+                    }
                     if ($kind === 'performance') {
                         $data = [...$data, 'cycle_id' => $request->input('cycle_id'), 'confirmed' => true, 'digest' => $request->input('performance_digest')];
                     }
@@ -183,7 +205,7 @@ final class CsvBatchController
             throw $e;
         }
 
-        return redirect($request->boolean('center') ? '/admin/import-center' : $redirect)->with('status', 'Đã xử lý '.count($rows).' dòng CSV.');
+        return redirect($request->boolean('center') ? '/admin/import-center' : $redirect)->with('status', 'Nhập CSV thành công: '.count($rows).' bản ghi đã được xử lý.');
     }
 
     private function applyRows(array $rows, string $kind, Request $request, string $controller, string $method, ?string $table, array $references, array $parameters, bool $update): void

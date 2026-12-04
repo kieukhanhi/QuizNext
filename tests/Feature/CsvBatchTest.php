@@ -6,6 +6,7 @@ use App\Modules\Identity\Application\BootstrapAdministrator;
 use App\Modules\Identity\Infrastructure\Persistence\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
@@ -51,6 +52,24 @@ final class CsvBatchTest extends TestCase
         $this->csv('managers', "employee_code,manager_code,relation_type\nE1,M1,team_leader\n")->assertRedirect('/admin/manager-links')->assertSessionHasNoErrors();
         $this->withoutVite()->get('/admin/manager-links?search=Synthetic%20Manager')->assertOk()->assertInertia(fn ($p) => $p->where('links.total', 1)->where('links.data.0.employee_name', 'Synthetic Employee')->where('links.data.0.manager_name', 'Synthetic Manager'));
         $this->assertDatabaseCount('employee_manager_links', 1);
+    }
+
+    public function test_question_csv_preview_binds_selected_category_and_reports_count(): void
+    {
+        $this->admin();
+        $this->post('/question-bank/categories', ['code' => 'C1', 'name' => 'Category one'])->assertSessionHasNoErrors();
+        $this->post('/question-bank/categories', ['code' => 'C2', 'name' => 'Category two'])->assertSessionHasNoErrors();
+        $first = (int) DB::table('question_categories')->where('code', 'C1')->value('id');
+        $second = (int) DB::table('question_categories')->where('code', 'C2')->value('id');
+        $content = "code,difficulty,prompt,option_a,option_b,option_c,option_d,correct\nQ1,easy,Sample,A,B,C,D,A\n";
+        $preview = $this->postJson('/admin/csv/questions/preview', ['file' => UploadedFile::fake()->createWithContent('data.csv', $content), 'category_mode' => 'manual', 'category_id' => $first]);
+        $preview->assertOk()->assertJsonPath('total', 1)->assertJsonPath('rows.0.category_code', 'C1');
+        $this->assertDatabaseCount('questions', 0);
+        $input = ['confirmed' => true, 'update_existing' => false, 'center' => true, 'category_mode' => 'manual', 'category_id' => $second, 'digest' => $preview->json('digest')];
+        $this->post('/admin/csv/questions', [...$input, 'file' => UploadedFile::fake()->createWithContent('data.csv', $content)])->assertSessionHasErrors('file');
+        $this->post('/admin/csv/questions', [...$input, 'category_id' => $first, 'file' => UploadedFile::fake()->createWithContent('data.csv', $content)])->assertRedirect('/admin/import-center')->assertSessionHasNoErrors()->assertSessionHas('status', 'Nhập CSV thành công: 1 bản ghi đã được xử lý.');
+        $this->assertDatabaseHas('question_versions', ['category_id' => $first]);
+        $this->assertDatabaseCount('questions', 1);
     }
 
     public function test_center_preview_and_history(): void

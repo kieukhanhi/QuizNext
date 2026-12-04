@@ -157,38 +157,99 @@ final class QuestionController
         return $images->response($file);
     }
 
-    public function import(Request $request, AccessControl $access, AuditWriter $audit): RedirectResponse
+    public function csvRows(Request $request, AccessControl $access): array
     {
-        $actor = $this->actor($request, $access);
-        $input = $request->validate(['csv' => ['required', 'string', 'max:200000']]);
+        $this->actor($request, $access);
+        $input = $request->validate([
+            'csv' => ['required', 'string', 'max:200000'],
+            'category_mode' => ['nullable', 'in:auto,manual'],
+            'category_id' => ['required_if:category_mode,manual', 'nullable', 'integer', 'min:1'],
+        ]);
+        $manual = ($input['category_mode'] ?? 'auto') === 'manual';
+        if (! $manual && isset($input['category_id'])) {
+            throw ValidationException::withMessages(['category_id' => 'Chỉ chọn chủ đề khi dùng chế độ thủ công.']);
+        }
+        $categories = DB::table('question_categories')->where('state', 'active')->get(['id', 'code', 'name']);
+        $byId = $categories->keyBy('id');
+        $byCode = $categories->keyBy('code');
+        $chosen = $manual ? $byId->get((int) $input['category_id']) : null;
+        if ($manual && $chosen === null) {
+            throw ValidationException::withMessages(['category_id' => 'Chủ đề đã chọn không tồn tại hoặc ngừng sử dụng.']);
+        }
         $stream = fopen('php://temp', 'w+');
         abort_if($stream === false, 500);
-        fwrite($stream, $input['csv']);
+        fwrite($stream, preg_replace('/^\xEF\xBB\xBF/', '', $input['csv']) ?? $input['csv']);
         rewind($stream);
         $rows = [];
+        $seen = [];
+        $base = ['code', 'difficulty', 'prompt', 'option_a', 'option_b', 'option_c', 'option_d', 'correct'];
         try {
             $header = fgetcsv($stream, 0, ',', '"', '');
-            if ($header !== ['code', 'category_id', 'difficulty', 'prompt', 'option_a', 'option_b', 'option_c', 'option_d', 'correct']) {
-                throw ValidationException::withMessages(['csv' => 'Header CSV không đúng mẫu.']);
+            $withCode = ['code', 'category_code', ...array_slice($base, 1)];
+            $withId = ['code', 'category_id', ...array_slice($base, 1)];
+            if ($header !== $withCode && $header !== $withId && (! $manual || $header !== $base)) {
+                throw ValidationException::withMessages(['csv' => 'Header CSV không đúng mẫu của chế độ đã chọn.']);
             }
             while (($row = fgetcsv($stream, 0, ',', '"', '')) !== false) {
-                if (count($row) !== 9 || count($rows) >= 100 || ! mb_check_encoding(implode('', $row), 'UTF-8') || ! in_array($row[8], ['A', 'B', 'C', 'D'], true)) {
-                    throw ValidationException::withMessages(['csv' => 'Dòng CSV không hợp lệ hoặc vượt 100 câu.']);
+                $line = count($rows) + 2;
+                if (count($row) !== count($header) || count($rows) >= 100 || ! mb_check_encoding(implode('', $row), 'UTF-8') || str_contains(implode('', $row), "\0")) {
+                    $this->csvError($line, 'Sai cấu trúc, mã hóa hoặc vượt 100 câu.');
                 }
-                $rows[] = ['code' => $row[0], 'category_id' => $row[1], 'difficulty' => $row[2], 'prompt' => $row[3], 'options' => array_slice($row, 4, 4), 'correct' => ord($row[8]) - 65];
+                $data = array_combine($header, $row);
+                $code = trim((string) $data['code']);
+                if (isset($seen[strtoupper($code)])) {
+                    $this->csvError($line, 'Trùng mã câu hỏi.');
+                }
+                $seen[strtoupper($code)] = true;
+                $reference = trim((string) ($data['category_code'] ?? $data['category_id'] ?? ''));
+                $category = $chosen;
+                if ($reference !== '') {
+                    $resolved = $header === $withCode ? $byCode->get($reference) : (ctype_digit($reference) ? $byId->get((int) $reference) : null);
+                    if ($resolved === null || ($manual && (int) $resolved->id !== (int) $chosen->id)) {
+                        $this->csvError($line, 'Chủ đề không hợp lệ hoặc khác chủ đề đã chọn.');
+                    }
+                    $category = $resolved;
+                }
+                if ($category === null) {
+                    $this->csvError($line, 'Thiếu chủ đề hợp lệ.');
+                }
+                if (! in_array($data['correct'], ['A', 'B', 'C', 'D'], true)) {
+                    $this->csvError($line, 'Đáp án phải là A, B, C hoặc D.');
+                }
+                $candidate = ['code' => $code, 'category_id' => (int) $category->id, 'difficulty' => $data['difficulty'], 'prompt' => $data['prompt'], 'options' => [$data['option_a'], $data['option_b'], $data['option_c'], $data['option_d']], 'correct' => ord($data['correct']) - 65];
+                $validator = Validator::make($candidate, $this->rules());
+                if ($validator->fails()) {
+                    $this->csvError($line, 'Dữ liệu không hợp lệ: '.implode(', ', array_keys($validator->errors()->toArray())).'.');
+                }
+                $rows[] = ['input' => $validator->validated(), 'preview' => ['code' => $code, 'category_code' => $category->code, 'category_name' => $category->name, 'difficulty' => $data['difficulty'], 'prompt' => $data['prompt'], 'option_a' => $data['option_a'], 'option_b' => $data['option_b'], 'option_c' => $data['option_c'], 'option_d' => $data['option_d'], 'correct' => $data['correct']]];
             }
         } finally {
             fclose($stream);
         }
-        if ($rows === [] || count(array_unique(array_column($rows, 'code'))) !== count($rows)) {
-            throw ValidationException::withMessages(['csv' => 'Danh sách rỗng hoặc trùng mã câu hỏi.']);
+        if ($rows === []) {
+            $this->csvError(2, 'File không có câu hỏi.');
         }
-        DB::transaction(function () use ($rows, $actor, $audit): void {
+
+        return $rows;
+    }
+
+    private function csvError(int $line, string $message): never
+    {
+        throw ValidationException::withMessages(['csv' => "Dòng CSV $line: $message Không lưu câu hỏi nào."]);
+    }
+
+    public function import(Request $request, AccessControl $access, AuditWriter $audit): RedirectResponse
+    {
+        $actor = $this->actor($request, $access);
+        $count = DB::transaction(function () use ($request, $access, $actor, $audit): int {
+            $rows = $this->csvRows($request, $access);
             foreach ($rows as $row) {
-                $this->saveQuestion(Validator::make($row, $this->rules())->validate(), $actor, $audit);
+                $this->saveQuestion($row['input'], $actor, $audit);
             }
+
+            return count($rows);
         });
 
-        return redirect('/question-bank')->with('status', 'Đã nhập '.count($rows).' câu hỏi.');
+        return redirect('/question-bank')->with('status', 'Nhập CSV thành công: '.$count.' câu hỏi.');
     }
 }
