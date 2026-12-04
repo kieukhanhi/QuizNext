@@ -15,10 +15,10 @@ const sidebar=ref<HTMLElement|null>(null);
 let previousOverflow='';
 const links=computed(()=>[
 {label:'Không gian làm việc',href:'/workspace',icon:'home',show:true},
+{label:'Trung tâm nhập dữ liệu',href:'/admin/import-center',icon:'layers',show:identity.value?.canManage||identity.value?.canIdentity||identity.value?.canQuestionBank||identity.value?.canQuizManage||identity.value?.canAssessmentManage||identity.value?.canScoringManage||identity.value?.canWorkflowManage||identity.value?.canPassportManage||identity.value?.canNotificationManage},
 {label:'Dữ liệu gốc & Tuyến quản lý',href:'/admin/catalogs',icon:'layers',show:identity.value?.canManage},
 {label:'Danh sách nhân viên',href:'/admin/employees',icon:'users',show:identity.value?.canRead},
 {label:'Tài khoản & Phân quyền',href:'/admin/accounts',icon:'shield',show:identity.value?.canIdentity},
-{label:'Trung tâm nhập dữ liệu',href:'/admin/import-center',icon:'layers',show:identity.value?.canManage||identity.value?.canIdentity||identity.value?.canQuestionBank||identity.value?.canQuizManage||identity.value?.canAssessmentManage||identity.value?.canScoringManage||identity.value?.canWorkflowManage||identity.value?.canPassportManage||identity.value?.canNotificationManage},
 {label:'Kỳ đánh giá',href:'/evaluations',icon:'calendar',show:identity.value?.canEvaluation},
 {label:'Ngân hàng câu hỏi',href:'/question-bank',icon:'layers',show:identity.value?.canQuestionBank},
 {label:'Tổ chức thi',href:'/quiz/exams',icon:'clipboard',show:identity.value?.canQuizManage},
