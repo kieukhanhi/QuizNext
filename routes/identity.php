@@ -39,8 +39,8 @@ Route::middleware(DevelopmentOnly::class)->group(function () {
             ]);
         })->name('workspace');
         Route::get('/admin/import-center', [CsvBatchController::class, 'index']);
-        Route::post('/admin/csv/{kind}/preview', [CsvBatchController::class, 'preview'])->middleware('throttle:15,1');
-        Route::post('/admin/csv/{kind}', [CsvBatchController::class, 'store'])->middleware('throttle:5,1');
+        Route::post('/admin/csv/{kind}/preview', [CsvBatchController::class, 'preview'])->middleware('throttle:csv-preview');
+        Route::post('/admin/csv/{kind}', [CsvBatchController::class, 'store'])->middleware('throttle:csv-import');
         Route::get('/profile', [ProfileController::class, 'show']);
         Route::get('/admin/employees', [EmployeeController::class, 'index']);
         Route::post('/admin/employees', [EmployeeController::class, 'store']);

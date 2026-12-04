@@ -60,6 +60,32 @@ final class CsvBatchTest extends TestCase
         $this->get('/admin/import-center')->assertOk()->assertInertia(fn ($page) => $page->where('counts.groups', 1)->has('history.data', 1));
     }
 
+    public function test_csv_preview_and_import_have_independent_limits(): void
+    {
+        $this->admin();
+        for ($i = 1; $i <= 6; $i++) {
+            $content = "code,name,state,level\nG$i,Group $i,active,1\n";
+            $preview = $this->postJson('/admin/csv/groups/preview', ['file' => UploadedFile::fake()->createWithContent('data.csv', $content)]);
+            $preview->assertOk();
+            $this->post('/admin/csv/groups', ['file' => UploadedFile::fake()->createWithContent('data.csv', $content), 'confirmed' => true, 'update_existing' => false, 'center' => true, 'digest' => $preview->json('digest')])->assertRedirect('/admin/import-center')->assertSessionHasNoErrors();
+        }
+        $this->assertDatabaseCount('employee_groups', 6);
+        for ($i = 0; $i < 24; $i++) {
+            $this->postJson('/admin/csv/groups/preview', ['file' => UploadedFile::fake()->createWithContent('data.csv', "code,name,state,level\nG7,Group 7,active,1\n")])->assertOk();
+        }
+        $this->postJson('/admin/csv/groups/preview', ['file' => UploadedFile::fake()->createWithContent('data.csv', "code,name,state,level\nG7,Group 7,active,1\n")])->assertStatus(429)->assertJsonValidationErrors('file')->assertHeader('Retry-After');
+        $this->csv('groups', "code,name,state,level\nG7,Group 7,active,1\n")->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('employee_groups', 7);
+        // A separate, stricter account-import bucket protects password re-checks.
+        for ($i = 0; $i < 5; $i++) {
+            $this->from('/admin/import-center')->csv('accounts', "employee_code,login,email,verified\nE1,user1,user1@example.test,1\n")->assertSessionHasErrors('current_password');
+        }
+        $this->from('/admin/import-center')->csv('accounts', "employee_code,login,email,verified\nE1,user1,user1@example.test,1\n")->assertRedirect('/admin/import-center')->assertSessionHasErrors('file')->assertHeader('Retry-After');
+        $this->csv('groups', "code,name,state,level\nG8,Group 8,active,1\n")->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('employee_groups', 8);
+        $this->assertDatabaseCount('users', 1);
+    }
+
     public function test_batch_rollback_and_permissions(): void
     {
         $this->csv('groups', "code,name,state,level\nG1,Group,active,1\n")->assertRedirect('/login');

@@ -27,7 +27,7 @@ async function preview(){
         const response=await fetch('/admin/csv/'+kind.value+'/preview',{method:'POST',credentials:'same-origin',headers:{'Accept':'application/json','X-XSRF-TOKEN':token?decodeURIComponent(token.slice('XSRF-TOKEN='.length)):'','X-Requested-With':'XMLHttpRequest'},body});
         const result=await response.json();
         if(seq!==previewSequence)return;
-        if(!response.ok)throw new Error(result.errors?Object.values(result.errors).flat().join(' '):'Không kiểm tra được file.');
+        if(!response.ok)throw new Error(result.errors?Object.values(result.errors).flat().join(' '):result.message??'Không kiểm tra được file.');
         previewRows.value=result.rows;previewTotal.value=result.total;form.digest=result.digest;form.performance_digest=result.performance_digest??'';
     }catch(e){if(seq===previewSequence)previewError.value=e instanceof Error?e.message:'Không kiểm tra được file.';}
     finally{if(seq===previewSequence)busy.value=false;}
