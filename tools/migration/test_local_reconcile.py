@@ -5,6 +5,7 @@ import tempfile
 import unittest
 import local_sql_intake as intake
 import local_passport as passport
+import local_results as results
 import local_reconcile as recon
 from test_local_results import fixture
 
@@ -14,6 +15,7 @@ class ReconciliationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             folder=Path(tmp)
             fixture(folder)
+            results.run("stage",folder)
             passport.run("stage",folder)
             source=folder/"fixture.sql"
             before={p.name:p.read_bytes() for p in folder.iterdir()}
