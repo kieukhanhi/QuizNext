@@ -2,13 +2,16 @@
 
 use App\Modules\Identity\Http\DevelopmentOnly;
 use App\Modules\Identity\Http\RequireActiveSession;
+use App\Modules\QuestionBank\Http\CategoryController;
 use App\Modules\QuestionBank\Http\QuestionController;
 use App\Modules\Quiz\Http\QuizController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware([DevelopmentOnly::class, 'auth', RequireActiveSession::class])->group(function () {
     Route::get('/question-bank', [QuestionController::class, 'index']);
-    Route::post('/question-bank/categories', [QuestionController::class, 'category']);
+    Route::get('/question-bank/categories', [CategoryController::class, 'index']);
+    Route::post('/question-bank/categories', [CategoryController::class, 'store']);
+    Route::patch('/question-bank/categories/{category}', [CategoryController::class, 'update'])->whereNumber('category');
     Route::post('/question-bank/images', [QuestionController::class, 'uploadImage'])->middleware('throttle:10,1');
     Route::get('/question-bank/images/{file}', [QuestionController::class, 'image'])->whereNumber('file');
     Route::post('/question-bank/import', [QuestionController::class, 'import'])->middleware('throttle:5,1');

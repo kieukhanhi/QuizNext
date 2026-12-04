@@ -1,18 +1,20 @@
 # QuizNext
-Hệ thống đánh giá năng lực và hiệu suất nhân viên. Bước 08: Evaluation Engine — kỳ đánh giá có phiên bản và phạm vi quyền, chỉ local/testing.
+Hệ thống đánh giá năng lực và hiệu suất nhân viên. Bước 14: Migration & Testing — bộ công cụ synthetic và hồ sơ UAT, chỉ local/testing. Chưa sẵn sàng production.
 
 ## Local Windows (PowerShell)
 PHP 8.5 mục tiêu (Laravel 13 hỗ trợ PHP 8.3–8.5), Composer 2, Node >=22.12.0, npm, pdo_sqlite, mbstring, openssl, DOM/XML, fileinfo, curl, zip. Chỉ môi trường độc lập; không dùng .env hoặc credential production.
 
 ```powershell
-git clone -b feature/phase-13-reporting https://github.com/kieukhanhi/QuizNext.git
-cd QuizNext
+git clone -b feature/phase-14-migration-testing https://github.com/kieukhanhi/QuizNext.git QuizNext-UAT
+cd QuizNext-UAT
 composer install
 npm ci
+if (Test-Path .env) { throw "Existing .env: stop and review" }
 Copy-Item .env.example .env
 php artisan key:generate
-if (-not (Test-Path database/database.sqlite)) { New-Item -ItemType File database/database.sqlite }
-php artisan migrate
+if (Test-Path database/database.sqlite) { throw "Existing database: stop and review" }
+New-Item -ItemType File database/database.sqlite
+php artisan migrate --database=sqlite
 php artisan quiznext:bootstrap-admin
 npm run build
 php artisan serve --host=127.0.0.1 --port=8000
@@ -60,3 +62,9 @@ Isolated local database only: php artisan migrate; npm run build. /passport/cata
 
 ## Phase 13
 Isolated local database only: php artisan migrate; npm run build. Dashboard /reports and /reports/{knowledge,attitude,performance,combined,passport,comparison}. Choose accessible cycle/period and filters, apply then export XLSX, download from export history. PHP zip extension required; expiry 24h; local SQLite cleanup php artisan quiznext:report-prune. No formula recalculation; see docs/13-reporting. No Phase 14 before acceptance.
+
+## Phase 14 — UAT (chưa nghiệm thu)
+- [Laragon UAT](docs/14-migration-testing/LARAGON_UAT.md) — clone riêng, tài khoản tự tạo, không có user/pass mặc định.
+- [42 UAT scenarios](docs/14-migration-testing/UAT_MATRIX.md) — tất cả NOT_RUN, kết quả thủ công do người kiểm tra ghi.
+- [Technical CI evidence](docs/14-migration-testing/TEST_REPORT.md), [UAT result template](docs/14-migration-testing/UAT_RESULT_TEMPLATE.md), [Release readiness](docs/14-migration-testing/RELEASE_READINESS.md).
+- Synthetic SQLite migration only; no actual source, production DB, MySQL ETL or official scoring approval. Full browser suite runs in isolated CI; local Playwright does not create CI-only identity fixture. PR #15 draft; do not merge or proceed to Phase 15 without owner acceptance.

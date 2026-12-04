@@ -14,6 +14,6 @@
 | 2026-12-03 | Bước 10 | Chủ dự án nghiệm thu; CI PASS; PR #11 merged e37b00fce74183ade267eae289e2e37ce2213dac |
 | 2026-12-03 | Bước 11 | Nghiệm thu triển khai, chưa xác nhận công thức; CI PASS; PR #12 merged f302cbf0194bc3f480ea62e02bfffb0e6cb310df |
 | 2026-12-03 | Bước 12 | Nghiệm thu triển khai; CI PASS; PR #13 merged 8ba565140aa15a31b903ef4aee8a7f8ab40f471b |
-| 2026-12-03 | Bước 13 | Source bàn giao; CI và nghiệm thu còn chờ |
+| 2026-12-03 | Bước 13 | Chủ dự án nghiệm thu; CI run 47039650144 PASS; PR #14 merged ed2a702d9d42ca1b75f31cb8e017f880263cd3d3 |
 
-Chủ dự án nghiệm thu Bước 12 và yêu cầu Bước 13; công thức chính thức chưa xác nhận, không sửa Quiz, không dùng DB production; Bước 14 chờ nghiệm thu.
+Chủ dự án nghiệm thu Bước 13 và yêu cầu Bước 14; công thức chính thức chưa xác nhận, không sửa Quiz, không dùng DB production; Bước 15 chờ nghiệm thu riêng.

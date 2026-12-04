@@ -9,6 +9,22 @@ use Illuminate\Validation\ValidationException;
 
 final class BootstrapAdministrator
 {
+    public function allowsLocalMysql(): bool
+    {
+        return app()->environment('local')
+            && config('quiznext.allow_local_mysql_uat') === true
+            && config('database.default') === 'mysql'
+            && config('database.connections.mysql.driver') === 'mysql'
+            && config('database.connections.mysql.host') === '127.0.0.1'
+            && config('database.connections.mysql.database') === 'quiznext_uat'
+            && in_array(config('database.connections.mysql.port'), [3306, '3306'], true)
+            && in_array(config('database.connections.mysql.username'), ['root', 'quiznext_uat'], true)
+            && empty(config('database.connections.mysql.url'))
+            && empty(config('database.connections.mysql.unix_socket'))
+            && empty(config('database.connections.mysql.read'))
+            && empty(config('database.connections.mysql.write'));
+    }
+
     public function create(string $login, string $password): void
     {
         abort_unless(app()->environment('local', 'testing'), 403);
@@ -17,7 +33,14 @@ final class BootstrapAdministrator
         $url = config('database.connections.'.$connection.'.url');
         $safe = $connection === 'sqlite' && ($database === ':memory:' || $database === database_path('database.sqlite'));
         $ci = app()->environment('testing') && $connection === 'mysql' && $database === 'quiznext_ci' && config('database.connections.mysql.host') === '127.0.0.1' && config('database.connections.mysql.username') === 'quiznext_ci' && getenv('QUIZNEXT_ALLOW_MYSQL_TESTS') === '1';
-        abort_unless(empty($url) && ($safe || $ci), 403, 'Refusing bootstrap on a non-isolated database.');
+        $localMysql = $this->allowsLocalMysql();
+        abort_unless(empty($url) && ($safe || $ci || $localMysql), 403, 'Refusing bootstrap on a non-isolated database.');
+        if ($localMysql) {
+            $server = DB::selectOne('SELECT DATABASE() AS db_name, VERSION() AS server_version');
+            abort_unless($server !== null && $server->db_name === 'quiznext_uat'
+                && is_string($server->server_version) && preg_match('/^8\.4\./', $server->server_version) === 1
+                && ! str_contains(strtolower($server->server_version), 'mariadb'), 403, 'MySQL 8.4 local UAT only.');
+        }
         if (! preg_match('/^[a-z0-9._-]{3,100}$/D', $login) || mb_strlen($password) < 15 || mb_strlen($password) > 128) {
             throw ValidationException::withMessages(['login' => 'Tên đăng nhập hoặc mật khẩu chưa hợp lệ.']);
         }

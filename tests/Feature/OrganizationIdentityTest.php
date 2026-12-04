@@ -116,7 +116,13 @@ final class OrganizationIdentityTest extends TestCase
         $this->post('/admin/catalogs/units/'.$unit, ['code' => 'U1', 'name' => 'Unit 1', 'state' => 'active', 'parent_id' => $unit])->assertSessionHasErrors('parent_id');
         $a = $this->employee('A');
         $b = $this->employee('B');
-        $this->post('/admin/manager-links', ['employee_id' => $a, 'manager_id' => $b, 'relation_type' => 'team_leader'])->assertSessionHasNoErrors();
+        $this->post('/admin/manager-links', ['employee_id' => $a, 'manager_id' => $b, 'relation_type' => 'team_leader'])->assertRedirect('/admin/manager-links')->assertSessionHasNoErrors();
+        $this->withoutVite()->get('/admin/manager-links')->assertOk()->assertInertia(fn ($p) => $p->component('Admin/ManagerLinks')
+            ->where('links.total', 1)->where('links.data.0.employee_code', 'A')
+            ->where('links.data.0.manager_code', 'B')->has('links.data.0.employee_name')
+            ->has('links.data.0.manager_name')->where('links.data.0.relation_type', 'team_leader'));
+        $this->get('/admin/manager-links?relation_type=regional_manager')->assertOk()->assertInertia(fn ($p) => $p->where('links.total', 0));
+        $this->get('/admin/catalogs')->assertOk()->assertInertia(fn ($p) => $p->component('Admin/Catalogs')->missing('links')->missing('employees'));
         $this->post('/admin/manager-links', ['employee_id' => $b, 'manager_id' => $a, 'relation_type' => 'team_leader'])->assertSessionHasErrors('manager_id');
     }
 
