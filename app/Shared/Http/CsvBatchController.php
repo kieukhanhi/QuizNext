@@ -12,6 +12,7 @@ use App\Modules\Organization\Http\EmployeeController;
 use App\Modules\Organization\Http\ManagerLinkController;
 use App\Modules\Passport\Http\PassportController;
 use App\Modules\Performance\Http\PerformanceController;
+use App\Modules\QuestionBank\Http\CategoryController;
 use App\Modules\QuestionBank\Http\QuestionController;
 use App\Modules\Quiz\Http\QuizController;
 use App\Modules\Scoring\Http\RuleController;
@@ -42,7 +43,7 @@ final class CsvBatchController
         'accounts' => ['employee_code,login,email,verified', AccountController::class, 'store', '/admin/accounts', 'identity.manage', null, ['employee_code' => ['employees', 'employee_id']], []],
         'cycles' => ['code,name,starts_at,ends_at,components', EvaluationController::class, 'store', '/evaluations', 'evaluation.manage', null, [], []],
         'participants' => ['cycle_code,employee_code', EvaluationController::class, 'enroll', '/evaluations', 'evaluation.manage', null, ['cycle_code' => ['evaluation_cycles', 'cycle_id'], 'employee_code' => ['employees', 'employee_id']], []],
-        'categories' => ['code,name', QuestionController::class, 'category', '/question-bank', 'question_bank.manage', null, [], []],
+        'categories' => ['code,name', CategoryController::class, 'store', '/question-bank/categories', 'question_bank.manage', null, [], []],
         'questions' => ['code,category_id,difficulty,prompt,option_a,option_b,option_c,option_d,correct', QuestionController::class, 'import', '/question-bank', 'question_bank.manage', null, [], []],
         'exams' => ['cycle_code,code,name,group_code,duration_minutes,opens_at,closes_at,rules', QuizController::class, 'publish', '/quiz/exams', 'quiz.manage', null, ['cycle_code' => ['evaluation_cycles', 'cycle_id'], 'group_code' => ['employee_groups', 'group_id']], []],
         'criteria' => ['code,name,criteria', AssessmentController::class, 'publish', '/assessment/templates', 'assessment.manage', null, [], []],

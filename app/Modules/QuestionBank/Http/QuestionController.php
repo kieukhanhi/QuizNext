@@ -29,49 +29,26 @@ final class QuestionController
     public function index(Request $request, AccessControl $access): Response
     {
         $this->actor($request, $access);
-        $filter = $request->validate(['search' => ['nullable', 'string', 'max:100']]);
+        $filter = $request->validate(['search' => ['nullable', 'string', 'max:100'], 'category_id' => ['nullable', 'integer', 'exists:question_categories,id']]);
         $query = DB::table('questions as q')->join('question_versions as v', 'v.question_id', '=', 'q.id')
+            ->join('question_categories as c', 'c.id', '=', 'v.category_id')
             ->whereRaw('v.revision = (select max(revision) from question_versions where question_id = q.id)');
         if (! empty($filter['search'])) {
             $query->where('q.code', 'like', '%'.$filter['search'].'%');
         }
 
+        if (isset($filter['category_id'])) {
+            $query->where('v.category_id', $filter['category_id']);
+        }
+
         return Inertia::render('Quiz/Bank', [
-            'questions' => $query->orderByDesc('q.id')->paginate(20, ['q.id', 'q.code', 'q.state', 'v.revision', 'v.prompt', 'v.difficulty'])->withQueryString(),
+            'questions' => $query->orderByDesc('q.id')->paginate(20, ['q.id', 'q.code', 'q.state', 'v.revision', 'v.prompt', 'v.difficulty', 'c.name as category_name'])->withQueryString(),
             'categories' => DB::table('question_categories')->orderBy('code')->get(['id', 'code', 'name', 'state']),
             'groups' => DB::table('employee_groups')->where('state', 'active')->orderBy('code')->get(['id', 'name']),
             'images' => app(QuizImageStore::class)->catalog(),
             'search' => $filter['search'] ?? '',
+            'categoryId' => isset($filter['category_id']) ? (int) $filter['category_id'] : null,
         ]);
-    }
-
-    public function category(Request $request, AccessControl $access, AuditWriter $audit): RedirectResponse
-    {
-        $actor = $this->actor($request, $access);
-        $input = $request->validate(['code' => ['required', 'regex:/^[A-Z0-9._-]{1,100}$/D', 'unique:question_categories,code'], 'name' => ['required', 'string', 'max:255']]);
-        DB::transaction(function () use ($actor, $input, $audit): void {
-            $id = DB::table('question_categories')->insertGetId([...$input, 'state' => 'active', 'created_at' => now(), 'updated_at' => now()]);
-            $audit->record($actor, 'question_bank.category_create', 'category', (string) $id);
-        });
-
-        return redirect('/question-bank')->with('status', 'Đã tạo chủ đề.');
-    }
-
-    public function updateCategory(Request $request, int $category, AccessControl $access, AuditWriter $audit): RedirectResponse
-    {
-        $actor = $this->actor($request, $access);
-        $input = $request->validate([
-            'code' => ['required', 'regex:/^[A-Z0-9._-]{1,100}$/D', Rule::unique('question_categories', 'code')->ignore($category)],
-            'name' => ['required', 'string', 'max:255'],
-            'state' => ['required', 'in:active,inactive'],
-        ]);
-        DB::transaction(function () use ($actor, $category, $input, $audit): void {
-            abort_unless(DB::table('question_categories')->where('id', $category)->lockForUpdate()->first() !== null, 404);
-            DB::table('question_categories')->where('id', $category)->update([...$input, 'updated_at' => now('UTC')]);
-            $audit->record($actor, 'question_bank.category_update', 'category', (string) $category);
-        });
-
-        return redirect('/question-bank')->with('status', 'Đã cập nhật chủ đề.');
     }
 
     private function rules(?int $question = null): array

@@ -104,7 +104,7 @@ final class CsvBatchTest extends TestCase
         $this->assertDatabaseCount('employee_groups', 0);
         $this->csv('units', "code,name,state,parent_code\nU1,Unit,active,\nU2,Other,active,MISSING\n")->assertSessionHasErrors('file');
         $this->assertDatabaseCount('org_units', 0);
-        $this->csv('categories', "code,name\nC1,Category\n")->assertSessionHasNoErrors();
+        $this->csv('categories', "code,name\nC1,Category\n")->assertRedirect('/question-bank/categories')->assertSessionHasNoErrors();
         $this->assertDatabaseHas('question_categories', ['code' => 'C1']);
         $this->csv('workflows', "code,name,steps\nW1,Workflow,\"[\"\"review\"\",\"\"approve\"\"]\"\n")->assertSessionHasNoErrors();
         $this->assertDatabaseHas('workflow_templates', ['code' => 'W1', 'state' => 'draft']);

@@ -45,6 +45,7 @@ return Application::configure(basePath: dirname(__DIR__))
                 $request->is('assessment/templates', 'assessment/templates/*') => '/assessment/templates',
                 $request->is('assessment', 'assessment/*') => '/assessment'.($request->route('assessment') !== null ? '/'.(int) $request->route('assessment') : ''),
                 $request->is('performance', 'performance/*') => '/performance',
+                $request->is('question-bank/categories', 'question-bank/categories/*') => '/question-bank/categories',
                 $request->is('question-bank', 'question-bank/*') => '/question-bank'.($request->route('question') !== null ? '/'.(int) $request->route('question') : ''),
                 $request->is('quiz/exams', 'quiz/exams/*') => '/quiz/exams',
                 $request->is('quiz', 'quiz/*') => '/quiz',

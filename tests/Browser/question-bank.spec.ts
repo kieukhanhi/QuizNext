@@ -8,7 +8,8 @@ test('admin publishes and revises synthetic bank question', async ({ page }) => 
     await page.getByLabel('Mật khẩu', { exact: true }).fill(password!);
     await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
     await expect(page).toHaveURL(/\/workspace$/);
-    await page.getByRole('navigation', { name: 'Menu nghiệp vụ' }).getByRole('link', { name: 'Ngân hàng câu hỏi' }).click();
+    await page.getByRole('navigation', { name: 'Menu nghiệp vụ' }).getByRole('link', { name: 'Chủ đề câu hỏi', exact:true }).click();
+    await expect(page).toHaveURL(/\/question-bank\/categories$/);
     await page.getByRole('button', { name: 'Thêm chủ đề' }).click();
     await page.getByLabel('Mã chủ đề').fill('BROWSER-BANK');
     await page.getByLabel('Tên chủ đề').fill('Synthetic bank category');
@@ -18,6 +19,8 @@ test('admin publishes and revises synthetic bank question', async ({ page }) => 
     await page.getByLabel('Tên chủ đề').fill('Synthetic bank category revised');
     await page.getByRole('button', {name:'Lưu chủ đề'}).click();
     await expect(page.getByText('Synthetic bank category revised', {exact:true})).toBeVisible();
+    await page.getByRole('navigation', {name:'Menu nghiệp vụ'}).getByRole('link', {name:'Ngân hàng câu hỏi',exact:true}).click();
+    await expect(page.getByRole('button', {name:'Thêm chủ đề'})).toHaveCount(0);
     await page.getByRole('button', { name: 'Thêm câu hỏi' }).click();
     await page.getByLabel('Mã câu hỏi').fill('BROWSER-Q-001');
     await page.locator('#question-category').selectOption({label:'Synthetic bank category revised'});
@@ -25,6 +28,7 @@ test('admin publishes and revises synthetic bank question', async ({ page }) => 
     for (let i=1;i<=4;i++) await page.getByLabel('Lựa chọn '+i, {exact:true}).fill('Synthetic option '+i);
     await page.getByRole('button', { name: 'Công bố câu hỏi' }).click();
     await expect(page.getByRole('link', { name: 'BROWSER-Q-001' })).toBeVisible();
+    await expect(page.getByRole('row').filter({hasText:'BROWSER-Q-001'})).toContainText('Synthetic bank category revised');
     await page.getByRole('link', { name: 'BROWSER-Q-001' }).click();
     await page.getByLabel('Nội dung câu hỏi').fill('Synthetic revised question');
     await page.getByRole('button', { name: 'Công bố câu hỏi' }).click();

@@ -9,6 +9,7 @@ import {csvSpecs as specs} from './csvSpecs';
 const open=ref(false);
 const kind=ref(props.kinds[0]??'');
 const spec=computed(()=>specs[kind.value]);
+const needsPreview=computed(()=>props.center||kind.value==='questions'||kind.value==='performance');
 const form=useForm({file:null as File|null,confirmed:false,update_existing:false,current_password:'',center:props.center,digest:'',performance_digest:'',cycle_id:null as number|null});
 const fileKey=ref(0);
 const previewRows=ref<Record<string,string|null>[]>([]);
@@ -35,7 +36,7 @@ async function preview(){
 function reset(){form.reset();form.clearErrors();invalidate();fileKey.value++;}
 function start(){kind.value=props.kinds[0]??'';reset();open.value=true;}
 function selectFile(e:Event){form.file=(e.target as HTMLInputElement).files?.[0]??null;form.confirmed=false;form.clearErrors();}
-function save(){if(!spec.value||!form.file||!form.confirmed||(props.center&&!form.digest))return;form.post('/admin/csv/'+kind.value,{forceFormData:true,preserveScroll:true,onSuccess:()=>{open.value=false;reset();},onFinish:()=>form.reset('current_password')});}
+function save(){if(!spec.value||!form.file||!form.confirmed||(needsPreview.value&&!form.digest))return;form.post('/admin/csv/'+kind.value,{forceFormData:true,preserveScroll:true,onSuccess:()=>{open.value=false;reset();},onFinish:()=>form.reset('current_password')});}
 const templateHref=computed(()=>spec.value?'data:text/csv;charset=utf-8,'+encodeURIComponent('\uFEFF'+spec.value.header+'\r\n'):'');
 </script>
 <template>
@@ -49,14 +50,14 @@ const templateHref=computed(()=>spec.value?'data:text/csv;charset=utf-8,'+encode
 <p v-if="spec.help" class="qn-muted">{{spec.help}}</p>
 <div class="qn-field"><label>File CSV</label><input :key="fileKey" type="file" accept=".csv,text/csv" class="qn-input" required @change="selectFile"/></div>
 <div v-if="kind==='performance'" class="qn-field"><label>ID kỳ đánh giá</label><input v-model.number="form.cycle_id" type="number" min="1" class="qn-input" required/></div>
-<QButton v-if="center" variant="secondary" :disabled="busy||!form.file||(kind==='performance'&&!form.cycle_id)" @click="preview">{{busy?'Đang kiểm tra…':'Kiểm tra và xem trước'}}</QButton>
+<QButton v-if="needsPreview" variant="secondary" :disabled="busy||!form.file||(kind==='performance'&&!form.cycle_id)" @click="preview">{{busy?'Đang kiểm tra…':'Kiểm tra và xem trước'}}</QButton>
 <p v-if="previewError" role="alert" class="qn-banner">{{previewError}}</p>
 <div v-if="previewRows.length" class="qn-table-scroll"><p class="qn-muted">{{previewTotal}} dòng đúng cấu trúc; hiển thị tối đa 5 dòng. {{kind==='performance'?'Đã kiểm tra điều kiện điểm.':'Kiểm tra nghiệp vụ khi xác nhận nhập.'}} Chưa lưu dữ liệu.</p><table class="qn-table"><thead><tr><th v-for="column in spec.header.split(',')" :key="column">{{column}}</th></tr></thead><tbody><tr v-for="(row,index) in previewRows" :key="index"><td v-for="column in spec.header.split(',')" :key="column">{{row[column]}}</td></tr></tbody></table></div>
 <label v-if="spec.update" class="qn-row"><input v-model="form.update_existing" type="checkbox"/> Cập nhật bản ghi trùng mã (mặc định chỉ thêm mới)</label>
 <div v-if="kind==='accounts'" class="qn-field"><label>Mật khẩu quản trị hiện tại (không lưu trong CSV)</label><input v-model="form.current_password" type="password" autocomplete="current-password" class="qn-input" required/></div>
-<label class="qn-row"><input v-model="form.confirmed" type="checkbox" :disabled="center&&!form.digest" required/> Tôi đã kiểm tra dữ liệu và đồng ý thực hiện thao tác trên.</label>
+<label class="qn-row"><input v-model="form.confirmed" type="checkbox" :disabled="needsPreview&&!form.digest" required/> Tôi đã kiểm tra dữ liệu và đồng ý thực hiện thao tác trên.</label>
 <FieldErrors :errors="form.errors"/>
-<QButton type="submit" :disabled="form.processing||!form.file||!form.confirmed||(center&&!form.digest)">{{form.processing?'Đang nhập…':'Xác nhận nhập CSV'}}</QButton>
+<QButton type="submit" :disabled="form.processing||!form.file||!form.confirmed||(needsPreview&&!form.digest)">{{form.processing?'Đang nhập…':'Xác nhận nhập CSV'}}</QButton>
 </form>
 </Modal>
 </template>

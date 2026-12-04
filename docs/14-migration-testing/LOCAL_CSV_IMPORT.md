@@ -15,3 +15,7 @@ Preview has a dedicated per-account bucket (30/minute); general batch import has
 ## Separate management-line module
 
 The existing management-line screen is now `/admin/manager-links`, after employee list in sidebar. Master catalog remains units, positions and groups. Manager links use existing storage, graph validation, authorization and audit; no schema or CSV header changes. Listing joins both employee names and codes and shows Vietnamese relation labels. Search by either name/code and filter by relation type; 25 records per page. CSV center retains dependency order and redirects standalone manager imports to the new module. The date remains UTC, with fractional seconds hidden in display.
+
+## Separate question categories
+
+`/question-bank/categories` is the category management module (search, pagination, ID, code, name, count of questions by their latest version including retired questions, state, add/edit, CSV). `/question-bank` retains question management and filters by category. Counts link to the matching bank filter. Category mutations and standalone CSV redirect to the category page; center imports still return to center. The question bank supports file CSV preview and the existing pasted CSV flow. Permissions, IDs, schema, exam snapshots, CSV headers and business limits are unchanged.
