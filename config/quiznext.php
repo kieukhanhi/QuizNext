@@ -17,6 +17,9 @@ use App\Modules\Workflow\WorkflowServiceProvider;
 return [
     'phase' => '05-core',
     'allow_local_mysql_uat' => env('QUIZNEXT_ALLOW_LOCAL_MYSQL_UAT', false),
+    'production_ui_enabled' => env('QUIZNEXT_PRODUCTION_UI_ENABLED', false),
+    'production_database' => env('QUIZNEXT_PRODUCTION_DATABASE', ''),
+    'allow_production_bootstrap' => env('QUIZNEXT_ALLOW_PRODUCTION_BOOTSTRAP', false),
     'business_timezone' => env('QUIZNEXT_BUSINESS_TIMEZONE', 'Asia/Ho_Chi_Minh'),
     'providers' => [
         IdentityServiceProvider::class,

@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Identity\Application\BootstrapAdministrator;
+use App\Modules\Identity\Application\ProductionWebAccess;
 use App\Modules\Notification\Jobs\DeliverNotification;
 use App\Modules\Passport\Application\ReminderService;
 use App\Modules\Quiz\Application\AttemptService;
@@ -36,6 +37,30 @@ Artisan::command('quiznext:bootstrap-admin', function (): void {
     app(BootstrapAdministrator::class)->create($login, $password);
     $this->info('Administrator created.');
 })->purpose('Bootstrap a single administrator on an empty local identity database');
+
+Artisan::command('quiznext:bootstrap-production-admin', function (): int {
+    if (! app(ProductionWebAccess::class)->productionBootstrapAllowed()) {
+        $this->error('Production bootstrap is disabled or its security preconditions are not met.');
+
+        return 1;
+    }
+    $this->warn('One-time setup only: target u3_quiznext_db on MariaDB. Never run against another database.');
+    if (! $this->confirm('I have verified an empty QuizNext database and a recoverable backup?', false)) {
+        return 1;
+    }
+    $login = (string) $this->ask('Administrator login (lowercase)');
+    $password = (string) $this->secret('Unique password (15–128 characters)');
+    $confirmation = (string) $this->secret('Confirm password');
+    if ($password !== $confirmation) {
+        $this->error('Passwords do not match.');
+
+        return 1;
+    }
+    app(BootstrapAdministrator::class)->createProduction($login, $password);
+    $this->info('Administrator created. Disable QUIZNEXT_ALLOW_PRODUCTION_BOOTSTRAP immediately.');
+
+    return 0;
+})->purpose('One-time manual bootstrap for an explicitly authorized production MariaDB database');
 
 Artisan::command('quiznext:expire-attempts', function (): void {
     abort_unless(app()->environment('local', 'testing'), 403);

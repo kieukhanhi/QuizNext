@@ -3,6 +3,7 @@
 namespace App\Modules\Identity\Application;
 
 use App\Shared\Infrastructure\AuditWriter;
+use App\Modules\Identity\Application\ProductionWebAccess;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
@@ -41,6 +42,25 @@ final class BootstrapAdministrator
                 && is_string($server->server_version) && preg_match('/^8\.4\./', $server->server_version) === 1
                 && ! str_contains(strtolower($server->server_version), 'mariadb'), 403, 'MySQL 8.4 local UAT only.');
         }
+        $this->persistAdministrator($login, $password);
+    }
+
+    public function createProduction(string $login, string $password): void
+    {
+        abort_unless(app(ProductionWebAccess::class)->productionBootstrapAllowed(), 403, 'Production bootstrap is disabled.');
+        $connection = config('database.default');
+        abort_unless($connection === 'mariadb'
+            && config('database.connections.mariadb.username') === 'u3_quiznext_db'
+            && config('database.connections.mariadb.database') === 'u3_quiznext_db', 403, 'Unexpected production database target.');
+
+        $actual = DB::selectOne('SELECT DATABASE() AS db_name, VERSION() AS server_version');
+        abort_unless($actual !== null && (string) $actual->db_name === 'u3_quiznext_db'
+            && str_contains(strtolower((string) $actual->server_version), 'mariadb'), 403, 'Production MariaDB target could not be verified.');
+        $this->persistAdministrator($login, $password);
+    }
+
+    private function persistAdministrator(string $login, string $password): void
+    {
         if (! preg_match('/^[a-z0-9._-]{3,100}$/D', $login) || mb_strlen($password) < 15 || mb_strlen($password) > 128) {
             throw ValidationException::withMessages(['login' => 'Tên đăng nhập hoặc mật khẩu chưa hợp lệ.']);
         }
