@@ -242,6 +242,7 @@ final class QuizEngineTest extends TestCase
         $this->post($url, ['state' => 'completed', 'confirmed' => true])->assertSessionHasErrors('state');
         $this->assertDatabaseHas('evaluation_cycles', ['id' => $d['cycle'], 'state' => 'reviewing', 'locked_at' => null]);
     }
+
     public function test_topic_management_and_csv_category_code_or_selection(): void
     {
         $this->loginAs($this->admin());
@@ -260,5 +261,4 @@ final class QuizEngineTest extends TestCase
         $this->post('/question-bank/import', ['csv' => "code,category_code,difficulty,prompt,option_a,option_b,option_c,option_d,correct\nSYN-INVALID,SYN-CAT,easy,Rejected,A,B,C,D,A"])->assertSessionHasErrors('csv');
         $this->assertDatabaseMissing('questions', ['code' => 'SYN-INVALID']);
     }
-
 }

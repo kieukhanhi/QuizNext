@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {Head,useForm} from '@inertiajs/vue3';import {computed,ref} from 'vue';import WorkspaceLayout from '../../layouts/WorkspaceLayout.vue';import PageHeading from '../../components/shared/PageHeading.vue';import QButton from '../../components/shared/QButton.vue';import Modal from '../../components/shared/Modal.vue';import FieldErrors from '../../components/shared/FieldErrors.vue';
 type Item={id:number;code:string;name:string;state:string;parent_id?:number|null;level?:number|null};
-const props=defineProps<{units:Item[];positions:Item[];groups:Item[];employees:Employee[];links:Pagination<ManagerLink>}>();
+const props=defineProps<{units:Item[];positions:Item[];groups:Item[]}>();
 const kind=ref<'units'|'positions'|'groups'>('units');const items=computed(()=>props[kind.value]);const open=ref(false);const editId=ref<number|null>(null);const form=useForm({code:'',name:'',state:'active',parent_id:null as number|null,level:null as number|null});
 const labels={units:'Phòng ban / Đơn vị',positions:'Chức danh',groups:'Nhóm nhân viên'};
 function edit(item?:Item){editId.value=item?.id??null;form.reset();form.clearErrors();if(item){form.code=item.code;form.name=item.name;form.state=item.state;form.parent_id=item.parent_id??null;form.level=item.level??null;}open.value=true;}
