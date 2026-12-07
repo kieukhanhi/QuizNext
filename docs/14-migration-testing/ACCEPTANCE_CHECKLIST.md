@@ -1,0 +1,16 @@
+# Phase 14 acceptance — pending
+- [x] Phase 13 owner acceptance and exact-SHA CI; PR #14 merged.
+- [x] 17-table schema allowlist and offline synthetic staging implementation.
+- [ ] Exact final SHA all CI gates PASS (verify Actions).
+- [x] Native master loader implemented for 4/17 source tables (synthetic SQLite only; CI run 47053262175 PASS at ecf1f91).
+- [x] Quiz adapters for 4 additional source tables implemented; history archive only, snapshot reconstruction pending; CI run 47054041803 PASS at 0d05910.
+- [x] Attitude/performance adapters for 3 additional tables implemented; partial snapshots, synthetic only; CI run 47056246895 PASS at b88e5eb.
+- [x] Six Passport/support/article source adapters or archive routes implemented, synthetic only; CI run 47057517877 PASS at 68efc37.
+- [x] Synthetic source-to-staging-to-native reconciliation CLI, private JSON/CSV report and tamper tests implemented; #115/#116 failed ownership error-code expectation, corrected in seventh increment; CI #117/#118 PASS at 2f11d73.
+- [ ] Native target loading and verified crosswalk for all 17 source tables (full field coverage and reconciliation).
+- [ ] Owner-approved mapping policies, sanitized source snapshot and full reconciliation.
+- [x] Synthetic paired SQLite/source backup/restore CLI and integrity checks, security negatives and full ETL/read-only load smoke implemented; CI #117/#118 PASS at 2f11d73.
+- [x] UAT matrix (42 cases), Laragon runbook, technical evidence report and release gate register prepared; no manual UAT claimed.
+- [ ] Manual UAT results and defect retests accepted by owner.
+- [ ] Full application MySQL/file-storage backup/restore, load/security validation.
+- [ ] Owner acceptance; no Phase 15. Scoring formula unconfirmed.

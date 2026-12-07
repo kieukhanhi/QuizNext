@@ -1,0 +1,456 @@
+{
+  "eapp_users_group": {
+    "key": "gid",
+    "fields": [
+      "gid",
+      "group_name",
+      "code",
+      "level",
+      "status"
+    ],
+    "targets": [
+      "employee_groups"
+    ],
+    "projection": {
+      "group_name": "name",
+      "code": "code",
+      "level": "level"
+    },
+    "references": {}
+  },
+  "eapp_users": {
+    "key": "id",
+    "fields": [
+      "id",
+      "gid",
+      "code",
+      "name",
+      "starting_day",
+      "stopping_day",
+      "update_date",
+      "title",
+      "location",
+      "code_team_leader",
+      "code_sales_sup",
+      "code_rsm",
+      "passport",
+      "address",
+      "phone",
+      "email",
+      "status",
+      "note",
+      "scores",
+      "done",
+      "attit",
+      "caching",
+      "replay",
+      "send_email",
+      "mail_hs",
+      "received"
+    ],
+    "targets": [
+      "employees",
+      "users",
+      "positions",
+      "org_units",
+      "employee_manager_links"
+    ],
+    "projection": {
+      "code": "code",
+      "name": "full_name",
+      "location": "location"
+    },
+    "references": {
+      "gid": "eapp_users_group"
+    }
+  },
+  "eapp_evaluations": {
+    "key": "eid",
+    "fields": [
+      "eid",
+      "evaluation_name",
+      "status"
+    ],
+    "targets": [
+      "evaluation_cycles",
+      "cycle_versions",
+      "evaluation_participants"
+    ],
+    "projection": {
+      "evaluation_name": "name"
+    },
+    "references": {}
+  },
+  "eapp_quiz_category": {
+    "key": "cid",
+    "fields": [
+      "cid",
+      "category_name",
+      "status"
+    ],
+    "targets": [
+      "question_categories"
+    ],
+    "projection": {
+      "category_name": "name"
+    },
+    "references": {}
+  },
+  "eapp_quiz_bank": {
+    "key": "id",
+    "fields": [
+      "id",
+      "question",
+      "q_value",
+      "answers",
+      "description",
+      "level",
+      "quiz_cid",
+      "ugid",
+      "question_images",
+      "qvalue_1",
+      "qvalue_2",
+      "qvalue_3",
+      "qvalue_4",
+      "status"
+    ],
+    "targets": [
+      "questions",
+      "question_versions",
+      "question_options",
+      "stored_files"
+    ],
+    "projection": {
+      "question": "prompt",
+      "description": "explanation"
+    },
+    "references": {
+      "quiz_cid": "eapp_quiz_category",
+      "ugid": "eapp_users_group"
+    }
+  },
+  "eapp_quiz_exam": {
+    "key": "id",
+    "fields": [
+      "id",
+      "quizze_name",
+      "description",
+      "eid",
+      "gid",
+      "quizze_cate",
+      "quizze_time",
+      "start_day",
+      "end_day",
+      "status"
+    ],
+    "targets": [
+      "exams",
+      "exam_versions",
+      "exam_version_groups",
+      "exam_rules"
+    ],
+    "projection": {
+      "quizze_name": "name",
+      "description": "description"
+    },
+    "references": {
+      "eid": "eapp_evaluations"
+    }
+  },
+  "eapp_quiz_result": {
+    "key": "id",
+    "fields": [
+      "id",
+      "question",
+      "q_value",
+      "answers",
+      "right_answer",
+      "description",
+      "level",
+      "quiz_cid",
+      "gid",
+      "uid",
+      "eid",
+      "images",
+      "starting_time",
+      "ending_time",
+      "last_response_time",
+      "score",
+      "percentage",
+      "browser",
+      "ip_address",
+      "error",
+      "error_note",
+      "status",
+      "replay"
+    ],
+    "targets": [
+      "exam_attempts",
+      "attempt_questions",
+      "attempt_options",
+      "attempt_answers",
+      "knowledge_results"
+    ],
+    "projection": {
+      "score": "raw_score",
+      "percentage": "percentage"
+    },
+    "references": {
+      "uid": "eapp_users",
+      "eid": "eapp_evaluations",
+      "gid": "eapp_users_group"
+    }
+  },
+  "eapp_quiz_result_log": {
+    "key": "id",
+    "fields": [
+      "id",
+      "question",
+      "q_value",
+      "answers",
+      "right_answer",
+      "description",
+      "level",
+      "quiz_cid",
+      "gid",
+      "uid",
+      "eid",
+      "images",
+      "starting_time",
+      "ending_time",
+      "last_response_time",
+      "score",
+      "percentage",
+      "browser",
+      "ip_address",
+      "error",
+      "error_note",
+      "status",
+      "replay",
+      "add_date"
+    ],
+    "targets": [
+      "exam_attempts",
+      "attempt_questions",
+      "attempt_options",
+      "attempt_answers",
+      "knowledge_results"
+    ],
+    "projection": {
+      "score": "raw_score",
+      "percentage": "percentage"
+    },
+    "references": {
+      "uid": "eapp_users",
+      "eid": "eapp_evaluations",
+      "gid": "eapp_users_group"
+    }
+  },
+  "eapp_attitude_criterias": {
+    "key": "id",
+    "fields": [
+      "id",
+      "question",
+      "q_value",
+      "status"
+    ],
+    "targets": [
+      "assessment_templates",
+      "assessment_template_versions",
+      "assessment_criteria"
+    ],
+    "projection": {
+      "question": "prompt"
+    },
+    "references": {}
+  },
+  "eapp_attitude_results": {
+    "key": "id",
+    "fields": [
+      "id",
+      "uid",
+      "code_team_leader",
+      "code_sales_sup",
+      "code_rsm",
+      "eval_id",
+      "a_value",
+      "score",
+      "rated_day",
+      "rsm_comment",
+      "ss_comment",
+      "confirm_day",
+      "status",
+      "why_rejected"
+    ],
+    "targets": [
+      "assessments",
+      "assessment_answers"
+    ],
+    "projection": {
+      "score": "score",
+      "why_rejected": "rejection_reason"
+    },
+    "references": {
+      "uid": "eapp_users",
+      "eval_id": "eapp_evaluations"
+    }
+  },
+  "eapp_sale_performances": {
+    "key": "id",
+    "fields": [
+      "id",
+      "code",
+      "score",
+      "eid",
+      "add_date"
+    ],
+    "targets": [
+      "performance_results"
+    ],
+    "projection": {
+      "score": "score"
+    },
+    "references": {
+      "eid": "eapp_evaluations"
+    }
+  },
+  "eapp_passport_quizz": {
+    "key": "id",
+    "fields": [
+      "id",
+      "name",
+      "description",
+      "note",
+      "gid",
+      "feedback",
+      "admin_id",
+      "status"
+    ],
+    "targets": [
+      "passport_tasks",
+      "passport_task_versions",
+      "passport_task_groups"
+    ],
+    "projection": {
+      "name": "name",
+      "description": "description",
+      "note": "note"
+    },
+    "references": {
+      "admin_id": "eapp_users"
+    }
+  },
+  "eapp_passport_result": {
+    "key": "id",
+    "fields": [
+      "id",
+      "uid",
+      "pid",
+      "taskname",
+      "comment",
+      "datecomplete",
+      "time",
+      "year",
+      "created",
+      "modify",
+      "status"
+    ],
+    "targets": [
+      "passport_periods",
+      "passport_period_tasks",
+      "passport_submissions"
+    ],
+    "projection": {
+      "taskname": "task_name",
+      "comment": "comment"
+    },
+    "references": {
+      "uid": "eapp_users",
+      "pid": "eapp_passport_quizz"
+    }
+  },
+  "eapp_passport_feedback": {
+    "key": "id",
+    "fields": [
+      "id",
+      "uid",
+      "rid",
+      "feedback",
+      "admin_id",
+      "created"
+    ],
+    "targets": [
+      "passport_feedback"
+    ],
+    "projection": {
+      "feedback": "body"
+    },
+    "references": {
+      "uid": "eapp_users",
+      "rid": "eapp_passport_result",
+      "admin_id": "eapp_users"
+    }
+  },
+  "eapp_users_feedback": {
+    "key": "id",
+    "fields": [
+      "id",
+      "fullname",
+      "code",
+      "gid",
+      "phone",
+      "email",
+      "note",
+      "add_date",
+      "status"
+    ],
+    "targets": [
+      "support_feedback"
+    ],
+    "projection": {
+      "note": "body"
+    },
+    "references": {
+      "gid": "eapp_users_group"
+    }
+  },
+  "eapp_help": {
+    "key": "id",
+    "fields": [
+      "id",
+      "title",
+      "note",
+      "video",
+      "add_date",
+      "gid"
+    ],
+    "targets": [
+      "help_articles",
+      "help_article_groups",
+      "stored_files"
+    ],
+    "projection": {
+      "title": "title"
+    },
+    "references": {}
+  },
+  "eapp_article": {
+    "key": null,
+    "fields": [
+      "id",
+      "cate_id",
+      "title",
+      "alias",
+      "description",
+      "date_note",
+      "date_edit",
+      "uid",
+      "public"
+    ],
+    "targets": [
+      "legacy_archives"
+    ],
+    "projection": {},
+    "references": {}
+  }
+}

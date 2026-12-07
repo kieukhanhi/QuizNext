@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Modules\Identity\Application\BootstrapAdministrator;
 use App\Modules\Identity\Application\GrantService;
 use App\Modules\Identity\Infrastructure\Persistence\Models\User;
+use App\Modules\QuestionBank\Contracts\QuestionPool;
 use App\Modules\Quiz\Application\AttemptService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -93,6 +94,45 @@ final class QuizEngineTest extends TestCase
         return $id;
     }
 
+    public function test_category_edit_and_deactivate_preserve_question_links(): void
+    {
+        $this->loginAs($this->admin());
+        $category = $this->category();
+        $this->post('/question-bank', $this->question($category))->assertSessionHasNoErrors();
+        $this->post('/question-bank/categories', ['code' => 'OTHER', 'name' => 'Other category'])->assertSessionHasNoErrors();
+        $url = '/question-bank/categories/'.$category;
+        $this->patch($url, ['code' => 'OTHER', 'name' => 'Duplicate', 'state' => 'active'])->assertSessionHasErrors('code');
+        $this->patch($url, ['code' => 'SYN-CAT-2', 'name' => 'Updated category', 'state' => 'invalid'])->assertSessionHasErrors('state');
+        $this->patch($url, ['code' => 'SYN-CAT-2', 'name' => 'Updated category', 'state' => 'inactive'])->assertRedirect('/question-bank/categories')->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('question_categories', ['id' => $category, 'code' => 'SYN-CAT-2', 'name' => 'Updated category', 'state' => 'inactive']);
+        $this->assertDatabaseHas('question_versions', ['category_id' => $category, 'revision' => 1]);
+        $this->assertSame([], app(QuestionPool::class)->eligibleVersions($category, 'easy', null));
+        $this->post('/question-bank', $this->question($category, 'Q-NEW'))->assertSessionHasErrors('category_id');
+        $this->patch($url, ['code' => 'SYN-CAT-2', 'name' => 'Updated category', 'state' => 'active'])->assertSessionHasNoErrors();
+        $this->assertCount(1, app(QuestionPool::class)->eligibleVersions($category, 'easy', null));
+        $this->assertDatabaseHas('audit_logs', ['action' => 'question_bank.category_update', 'resource_id' => (string) $category]);
+        $this->assertDatabaseCount('question_categories', 2);
+        $this->withoutVite()->get('/question-bank/categories?search=SYN-CAT-2')->assertOk()->assertInertia(fn ($p) => $p->component('Quiz/Categories')->where('categories.total', 1)->where('categories.data.0.question_count', 1));
+        $this->get('/question-bank?category_id='.$category)->assertOk()->assertInertia(fn ($p) => $p->component('Quiz/Bank')->where('questions.total', 1)->where('questions.data.0.category_name', 'Updated category'));
+        $other = (int) DB::table('question_categories')->where('code', 'OTHER')->value('id');
+        $this->get('/question-bank?category_id='.$other)->assertOk()->assertInertia(fn ($p) => $p->where('questions.total', 0));
+    }
+
+    public function test_question_csv_category_modes(): void
+    {
+        $this->loginAs($this->admin());
+        $id = $this->category();
+        $header = "code,category_code,difficulty,prompt,option_a,option_b,option_c,option_d,correct\n";
+        $this->post('/question-bank/import', ['csv' => $header."Q-CODE,SYN-CAT,easy,Sample,A,B,C,D,A\n"])->assertSessionHasNoErrors();
+        $manual = "code,difficulty,prompt,option_a,option_b,option_c,option_d,correct\nQ-MANUAL,medium,Sample,A,B,C,D,B\n";
+        $this->post('/question-bank/import', ['csv' => $manual, 'category_mode' => 'manual', 'category_id' => $id])->assertSessionHasNoErrors();
+        $this->post('/question-bank/import', ['csv' => $header."Q-BAD,MISSING,easy,Sample,A,B,C,D,A\n", 'category_mode' => 'manual', 'category_id' => $id])->assertSessionHasErrors('csv');
+        $this->post('/question-bank/import', ['csv' => $header."Q-BAD,SYN-CAT,,Sample,A,B,C,D,A\n"])->assertSessionHasErrors('csv');
+        $this->assertDatabaseCount('questions', 2);
+        $this->assertDatabaseCount('question_versions', 2);
+        $this->assertSame(2, DB::table('question_versions')->where('category_id', $id)->count());
+    }
+
     public function test_question_revision_and_import_atomicity(): void
     {
         $this->loginAs($this->admin());
@@ -135,6 +175,7 @@ final class QuizEngineTest extends TestCase
         $this->patchJson($url, $payload)->assertNotFound();
         $this->post('/quiz/start', ['participant_id' => $d['participant'], 'exam_version_id' => $d['version']])->assertNotFound();
         $this->get('/question-bank')->assertForbidden();
+        $this->get('/question-bank/categories')->assertForbidden();
         $this->loginAs($d['employee']);
         $this->post('/quiz/attempts/'.$attempt.'/submit')->assertRedirect();
         $this->post('/quiz/attempts/'.$attempt.'/submit')->assertRedirect();
