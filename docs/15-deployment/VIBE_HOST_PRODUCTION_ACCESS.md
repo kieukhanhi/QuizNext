@@ -49,3 +49,10 @@ QUIZNEXT_ALLOW_PRODUCTION_BOOTSTRAP=false
 - Lệnh bootstrap và migration cần Terminal/SSH của Vibe Host; nếu không có quyền terminal, cần hỗ trợ từ nhà cung cấp. Không tạo endpoint HTTP cài đặt tài khoản để thay thế.
 - CI MariaDB 11.4 chỉ kiểm tra schema + constraints trên runner tạm; không phải kiểm thử website production.
 - Chưa mở scheduler, gửi email thật, ETL dữ liệu cũ hoặc công thức điểm chính thức.
+
+## Trang trắng do Chrome chặn JS/CSS (mixed content)
+- Nếu `/login` trả 200 nhưng DevTools → Network báo `(blocked:mixed-content)` với `/build/assets/*.css` hoặc `*.js`, ứng dụng đang sinh liên kết HTTP trên trang HTTPS.
+- Vibe Host Environment Variables: `APP_URL=https://quiznext.sitehosting.io.vn` và `ASSET_URL=https://quiznext.sitehosting.io.vn` (đúng nguyên URL, không đặt thêm dấu ngoặc kép).
+- AppServiceProvider chỉ gọi `URL::forceScheme('https')` trong production khi APP_URL có scheme HTTPS. Không kích hoạt trong môi trường local/testing; không dùng TRUSTED_PROXIES='*' khi chưa xác định phạm vi proxy.
+- Redeploy để áp dụng config rồi tải lại bằng Ctrl+Shift+R; trong DevTools kiểm tra CSS/JS không bị blocked:mixed-content và trả HTTP 200.
+- GitHub Actions MariaDB production smoke chạy HTTP ở nội bộ, sau đó xác nhận HTML vẫn tạo URL asset HTTPS và không sinh HTTP assets.

@@ -9,12 +9,19 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 
 final class AppServiceProvider extends ServiceProvider
 {
     public function boot(): void
     {
+        // Vibe Host terminates HTTPS at its reverse proxy; PHP can receive HTTP upstream.
+        // Only force HTTPS for production origins explicitly configured with https://.
+        if ($this->app->environment('production') && parse_url((string) config('app.url'), PHP_URL_SCHEME) === 'https') {
+            URL::forceScheme('https');
+        }
+
         RateLimiter::for('csv-preview', fn (Request $request) => Limit::perMinute(30)
             ->by('preview:'.$request->user()?->getAuthIdentifier())
             ->response(fn (Request $request, array $headers) => $this->csvThrottled($request, $headers)));

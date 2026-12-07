@@ -246,6 +246,11 @@ jobs:
           done
           test "$ready" = "1"
           test "$(curl --silent -o /dev/null -w '%{http_code}' http://127.0.0.1:8787/login)" = "200"
+          # Access the local PHP server over HTTP to simulate TLS termination at Vibe Host.
+          # Laravel should still generate HTTPS asset URLs for the public production origin.
+          curl --silent --fail http://127.0.0.1:8787/login > "$RUNNER_TEMP/quiznext-prod-login.html"
+          grep -Eq '(src|href)="https://[^\"]+/build/assets/' "$RUNNER_TEMP/quiznext-prod-login.html"
+          ! grep -Eq '(src|href)="http://[^\"]+/build/assets/' "$RUNNER_TEMP/quiznext-prod-login.html"
           test "$(curl --silent -o /dev/null -w '%{http_code}' http://127.0.0.1:8787/)" = "302"
           test "$(curl --silent -o /dev/null -w '%{http_code}' http://127.0.0.1:8787/preview)" = "404"
           test "$(curl --silent -o /dev/null -w '%{http_code}' http://127.0.0.1:8787/admin/accounts)" = "302"
