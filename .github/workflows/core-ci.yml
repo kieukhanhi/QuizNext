@@ -40,6 +40,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Validate Nixpacks Laravel nginx template
+        run: |
+          test "$(grep -Ec '^[[:space:]]*location /[[:space:]]*\{' nginx.template.conf)" -eq 1
+          grep -Fq 'root /app/public;' nginx.template.conf
+          grep -Fq 'listen ${PORT};' nginx.template.conf
+          ! grep -Fq '$if(NIXPACKS_PHP_FALLBACK_PATH)' nginx.template.conf
       - name: Install dependencies
         run: |
           composer install --no-interaction --prefer-dist

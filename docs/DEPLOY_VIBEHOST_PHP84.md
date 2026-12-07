@@ -24,3 +24,10 @@ Source hiện vẫn có guard `DevelopmentOnly`: các route nghiệp vụ và đ
 4. Nếu vẫn lỗi, lấy 30–50 dòng lỗi trước dòng `exit code: 1` (đặc biệt lỗi package, extension, artisan) để xác định nguyên nhân.
 
 Không truy cập production DB, không chạy migrate trên host thật trong thay đổi này.
+
+## Lỗi Nginx duplicate location / — xử lý từ source
+- Source có `nginx.template.conf` tại root; Nixpacks PHP provider sẽ sử dụng template repo thay vì template mặc định. File khai báo duy nhất một `location /` dùng Laravel front controller, `root /app/public` và `listen ${PORT}` do Vibe Host cung cấp.
+- Không cần khai báo `IS_LARAVEL` hay `NIXPACKS_PHP_FALLBACK_PATH`; nếu chúng được hệ thống tự thêm ở runtime, template riêng vẫn không tạo khối `location /` thứ hai.
+- **Giữ Nixpacks PHP build** và bỏ giá trị Start Command tùy chỉnh để Nixpacks chọn script PHP-FPM/nginx mặc định. Lưu lại cấu hình trước khi chỉnh; Vibe Host có thể thêm giới hạn riêng.
+- Chọn **Rebuild/Redeploy** từ SHA mới nhất của main, không chỉ Restart container cũ. Kiểm tra nhật ký Nginx `duplicate location` biến mất. Nếu lỗi tiếp tục, xác minh build plan thực tế có dùng `/app/nginx.template.conf` hay không.
+- Đây chỉ sửa cấu hình webserver. Route nghiệp vụ production vẫn chặn bởi `DevelopmentOnly`; không chạy migration database trên host thật hoặc đặt APP_ENV=local trên host công khai.
