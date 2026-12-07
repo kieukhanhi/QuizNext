@@ -155,6 +155,9 @@ jobs:
           extensions: mbstring, dom, curl, pdo_mysql, zip, gd
           coverage: none
           tools: composer:v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
       - name: Install PHP dependencies
         run: |
           composer install --no-interaction --prefer-dist
@@ -176,3 +179,43 @@ jobs:
           php artisan migrate --database=mariadb --force --no-interaction
           php artisan migrate:status --database=mariadb
           QUIZNEXT_MARIADB_SCHEMA_CI=1 php tools/migration/check_mariadb_schema.php
+
+      - name: Verify production login and restricted routes with isolated MariaDB
+        env:
+          APP_ENV: production
+          APP_DEBUG: 'false'
+          APP_URL: https://quiznext.example.invalid
+          QUIZNEXT_PRODUCTION_UI_ENABLED: 'true'
+          QUIZNEXT_PRODUCTION_DATABASE: quiznext_mariadb_ci
+          DB_CONNECTION: mariadb
+          DB_HOST: 127.0.0.1
+          DB_PORT: '3307'
+          DB_DATABASE: quiznext_mariadb_ci
+          DB_USERNAME: quiznext_ci
+          DB_PASSWORD: ci-disposable-mariadb
+          DB_COLLATION: utf8mb4_unicode_ci
+          DB_URL: ''
+          SESSION_DRIVER: database
+          SESSION_ENCRYPT: 'true'
+          SESSION_HTTP_ONLY: 'true'
+          SESSION_SECURE_COOKIE: 'true'
+        run: |
+          set -euo pipefail
+          npm ci
+          npm run build
+          php artisan serve --host=127.0.0.1 --port=8787 > "$RUNNER_TEMP/quiznext-ci-prod-server.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          ready=0
+          for i in $(seq 1 30); do
+            if curl --silent --fail http://127.0.0.1:8787/up > /dev/null; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          test "$ready" = "1"
+          test "$(curl --silent -o /dev/null -w '%{http_code}' http://127.0.0.1:8787/login)" = "200"
+          test "$(curl --silent -o /dev/null -w '%{http_code}' http://127.0.0.1:8787/)" = "302"
+          test "$(curl --silent -o /dev/null -w '%{http_code}' http://127.0.0.1:8787/preview)" = "404"
+          test "$(curl --silent -o /dev/null -w '%{http_code}' http://127.0.0.1:8787/admin/accounts)" = "302"
