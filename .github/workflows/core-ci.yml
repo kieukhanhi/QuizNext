@@ -180,6 +180,36 @@ jobs:
           php artisan migrate:status --database=mariadb
           QUIZNEXT_MARIADB_SCHEMA_CI=1 php tools/migration/check_mariadb_schema.php
 
+      - name: Export and validate importable QuizNext SQL for an EMPTY MariaDB
+        run: |
+          set -euo pipefail
+          sql="$RUNNER_TEMP/quiznext_mariadb11_schema.sql"
+          {
+            echo '-- QuizNext MariaDB 11 schema — generated from 20 Laravel migrations on isolated CI database.'
+            echo '-- IMPORT ONLY into a verified EMPTY QuizNext database. No personal data or default admin included.'
+            echo '-- Includes the migrations ledger so Laravel does not re-run initial migrations.'
+            echo '-- Source commit: ${{ github.sha }}'
+          } > "$sql"
+          docker exec -e MYSQL_PWD=ci-disposable-mariadb ${{ job.services.mariadb.id }} mariadb-dump --user=quiznext_ci --default-character-set=utf8mb4 --skip-add-drop-table --single-transaction --skip-comments --skip-extended-insert --no-tablespaces --skip-lock-tables quiznext_mariadb_ci >> "$sql"
+          grep -q 'CREATE TABLE `users`' "$sql"
+          grep -q 'CREATE TABLE `sessions`' "$sql"
+          grep -q 'INSERT INTO `migrations`' "$sql"
+          ! grep -Eq '^DROP TABLE|^CREATE DATABASE|^USE ' "$sql"
+          docker exec -e MYSQL_PWD=ci-disposable-root ${{ job.services.mariadb.id }} mariadb -uroot -e "CREATE DATABASE quiznext_sql_import_ci CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+          docker exec -i -e MYSQL_PWD=ci-disposable-root ${{ job.services.mariadb.id }} mariadb -uroot quiznext_sql_import_ci < "$sql"
+          test "$(docker exec -e MYSQL_PWD=ci-disposable-root ${{ job.services.mariadb.id }} mariadb -uroot -N -e 'SELECT COUNT(*) FROM quiznext_sql_import_ci.migrations')" = '20'
+          echo 'SQL export passes clean import into isolated MariaDB.'
+          echo '===QUIZNEXT_SQL_GZIP_BASE64_BEGIN==='
+          gzip -9 -c "$sql" | base64 -w0
+          echo
+          echo '===QUIZNEXT_SQL_GZIP_BASE64_END==='
+      - name: Publish importable QuizNext SQL artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: quiznext-mariadb11-schema-sql
+          path: ${{ runner.temp }}/quiznext_mariadb11_schema.sql
+          if-no-files-found: error
+          retention-days: 14
       - name: Verify production login and restricted routes with isolated MariaDB
         env:
           APP_ENV: production
