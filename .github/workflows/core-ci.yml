@@ -4,7 +4,7 @@ on:
   pull_request:
     branches: [develop, main]
   push:
-    branches: ['feature/phase-*']
+    branches: [main, develop, 'feature/phase-*', 'feature/audit-*']
   workflow_dispatch:
 
 permissions:

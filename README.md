@@ -1,11 +1,11 @@
 # QuizNext
-Hệ thống đánh giá năng lực và hiệu suất nhân viên. Bước 08: Evaluation Engine — kỳ đánh giá có phiên bản và phạm vi quyền, chỉ local/testing.
+Hệ thống đánh giá năng lực và hiệu suất nhân viên. Bước 13 đã tích hợp vào main; Bước 14 còn đang UAT (PR #15), chỉ local/testing.
 
 ## Local Windows (PowerShell)
 PHP 8.5 mục tiêu (Laravel 13 hỗ trợ PHP 8.3–8.5), Composer 2, Node >=22.12.0, npm, pdo_sqlite, mbstring, openssl, DOM/XML, fileinfo, curl, zip. Chỉ môi trường độc lập; không dùng .env hoặc credential production.
 
 ```powershell
-git clone -b feature/phase-13-reporting https://github.com/kieukhanhi/QuizNext.git
+git clone -b main https://github.com/kieukhanhi/QuizNext.git
 cd QuizNext
 composer install
 npm ci
