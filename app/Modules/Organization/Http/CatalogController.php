@@ -32,8 +32,20 @@ final class CatalogController
             'units' => DB::table('org_units')->orderBy('code')->get(['id', 'code', 'name', 'state', 'parent_id']),
             'positions' => DB::table('positions')->orderBy('code')->get(['id', 'code', 'name', 'state']),
             'groups' => DB::table('employee_groups')->orderBy('code')->get(['id', 'code', 'name', 'state', 'level']),
+        ]);
+    }
+
+    public function managerIndex(Request $request, AccessControl $access): Response
+    {
+        $this->authorizeRequest($request, $access);
+
+        return Inertia::render('Admin/ManagerLinks', [
             'employees' => DB::table('employees')->orderBy('code')->limit(1000)->get(['id', 'code', 'full_name']),
-            'links' => DB::table('employee_manager_links')->whereNull('valid_until')->orderBy('id')->paginate(25, ['id', 'employee_id', 'manager_id', 'relation_type', 'valid_from']),
+            'links' => DB::table('employee_manager_links as l')
+                ->join('employees as e', 'e.id', '=', 'l.employee_id')
+                ->join('employees as m', 'm.id', '=', 'l.manager_id')
+                ->whereNull('l.valid_until')->orderBy('l.id')
+                ->paginate(25, ['l.id', 'e.full_name as employee_name', 'm.full_name as manager_name', 'l.relation_type', 'l.valid_from']),
         ]);
     }
 
@@ -109,6 +121,6 @@ final class CatalogController
             $audit->record($actor, 'organization.manager_assign', 'manager_link', (string) $id);
         });
 
-        return redirect('/admin/catalogs')->with('status', 'Đã cập nhật tuyến quản lý.');
+        return redirect('/admin/manager-links')->with('status', 'Đã cập nhật tuyến quản lý.');
     }
 }

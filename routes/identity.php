@@ -45,6 +45,7 @@ Route::middleware(DevelopmentOnly::class)->group(function () {
         Route::post('/admin/employees/import', [ImportController::class, 'store'])->middleware('throttle:5,1');
         Route::get('/admin/catalogs', [CatalogController::class, 'index']);
         Route::post('/admin/catalogs/{kind}/{id?}', [CatalogController::class, 'save'])->whereNumber('id');
+        Route::get('/admin/manager-links', [CatalogController::class, 'managerIndex']);
         Route::post('/admin/manager-links', [CatalogController::class, 'manager']);
         Route::get('/admin/audit', [AuditController::class, 'index']);
         Route::get('/admin/accounts', [AccountController::class, 'index']);

@@ -118,6 +118,7 @@ final class OrganizationIdentityTest extends TestCase
         $b = $this->employee('B');
         $this->post('/admin/manager-links', ['employee_id' => $a, 'manager_id' => $b, 'relation_type' => 'team_leader'])->assertSessionHasNoErrors();
         $this->post('/admin/manager-links', ['employee_id' => $b, 'manager_id' => $a, 'relation_type' => 'team_leader'])->assertSessionHasErrors('manager_id');
+        $this->withoutVite()->get('/admin/manager-links')->assertOk()->assertInertia(fn ($p) => $p->component('Admin/ManagerLinks')->where('links.total', 1)->where('links.data.0.employee_name', 'Synthetic A')->where('links.data.0.manager_name', 'Synthetic B'));
     }
 
     public function test_csv_import_all_or_nothing_and_export(): void
