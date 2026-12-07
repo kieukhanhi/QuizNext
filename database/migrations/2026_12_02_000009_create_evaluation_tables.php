@@ -22,7 +22,7 @@ return new class extends Migration
             $table->unique(['code'], 'evaluation_cycles_uq_1');
             $table->index(['state', 'starts_at'], 'evaluation_cycles_ix_1');
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE evaluation_cycles ADD CONSTRAINT evaluation_cycles_ck_1 CHECK (state IN (\'draft\',\'scheduled\',\'active\',\'reviewing\',\'completed\',\'archived\'))');
             DB::statement('ALTER TABLE evaluation_cycles ADD CONSTRAINT evaluation_cycles_ck_2 CHECK (ends_at IS NULL OR starts_at IS NULL OR ends_at > starts_at)');
         }
@@ -40,7 +40,7 @@ return new class extends Migration
             $table->unique(['id', 'cycle_id'], 'cycle_versions_uq_2');
             $table->foreign(['cycle_id'], 'cycle_versions_fk_1')->references(['id'])->on('evaluation_cycles')->restrictOnDelete()->restrictOnUpdate();
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE cycle_versions ADD CONSTRAINT cycle_versions_ck_1 CHECK (revision >= 1)');
             DB::statement('ALTER TABLE cycle_versions ADD CONSTRAINT cycle_versions_ck_2 CHECK (state IN (\'draft\',\'published\',\'retired\'))');
         }
@@ -65,7 +65,7 @@ return new class extends Migration
             $table->foreign(['employee_id'], 'evaluation_participants_fk_3')->references(['id'])->on('employees')->restrictOnDelete()->restrictOnUpdate();
             $table->foreign(['group_id'], 'evaluation_participants_fk_4')->references(['id'])->on('employee_groups')->restrictOnDelete()->restrictOnUpdate();
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE evaluation_participants ADD CONSTRAINT evaluation_participants_ck_1 CHECK (eligibility_state IN (\'pending\',\'eligible\',\'exempt\',\'ineligible\',\'unknown\'))');
         }
     }

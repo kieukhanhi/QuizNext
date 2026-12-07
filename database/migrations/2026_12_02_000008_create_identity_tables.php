@@ -29,7 +29,7 @@ return new class extends Migration
             $table->index(['email'], 'users_ix_2');
             $table->foreign(['employee_id'], 'users_fk_1')->references(['id'])->on('employees')->restrictOnDelete()->restrictOnUpdate();
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE users ADD CONSTRAINT users_ck_1 CHECK (state IN (\'pending\',\'active\',\'disabled\'))');
             DB::statement('ALTER TABLE users ADD CONSTRAINT users_ck_2 CHECK (auth_version >= 1)');
         }
@@ -44,7 +44,7 @@ return new class extends Migration
             $table->unique(['code'], 'roles_uq_1');
 
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE roles ADD CONSTRAINT roles_ck_1 CHECK (state IN (\'active\',\'inactive\'))');
         }
 
@@ -92,7 +92,7 @@ return new class extends Migration
             $table->foreign(['org_unit_id'], 'user_role_grants_fk_3')->references(['id'])->on('org_units')->restrictOnDelete()->restrictOnUpdate();
             $table->foreign(['granted_by'], 'user_role_grants_fk_4')->references(['id'])->on('users')->restrictOnDelete()->restrictOnUpdate();
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE user_role_grants ADD CONSTRAINT user_role_grants_ck_1 CHECK (scope_type IN (\'self\',\'assigned\',\'supervised\',\'organization\'))');
             DB::statement('ALTER TABLE user_role_grants ADD CONSTRAINT user_role_grants_ck_2 CHECK (valid_until IS NULL OR valid_until > valid_from)');
         }

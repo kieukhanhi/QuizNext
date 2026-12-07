@@ -25,7 +25,7 @@ return new class extends Migration
             $table->index(['sha256'], 'stored_files_ix_2');
             $table->foreign(['uploaded_by'], 'stored_files_fk_1')->references(['id'])->on('users')->restrictOnDelete()->restrictOnUpdate();
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE stored_files ADD CONSTRAINT stored_files_ck_1 CHECK (state IN (\'quarantined\',\'ready\',\'rejected\',\'deleted\'))');
         }
 
@@ -38,7 +38,7 @@ return new class extends Migration
             $table->dateTime('updated_at', 6);
             $table->unique(['code'], 'question_categories_uq_1');
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE question_categories ADD CONSTRAINT question_categories_ck_1 CHECK (state IN (\'active\',\'inactive\'))');
         }
 
@@ -50,7 +50,7 @@ return new class extends Migration
             $table->dateTime('updated_at', 6);
             $table->unique(['code'], 'questions_uq_1');
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE questions ADD CONSTRAINT questions_ck_1 CHECK (state IN (\'draft\',\'active\',\'retired\'))');
         }
 
@@ -77,7 +77,7 @@ return new class extends Migration
             $table->foreign(['group_id'], 'question_versions_fk_3')->references(['id'])->on('employee_groups')->restrictOnDelete()->restrictOnUpdate();
             $table->foreign(['prompt_file_id'], 'question_versions_fk_4')->references(['id'])->on('stored_files')->restrictOnDelete()->restrictOnUpdate();
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE question_versions ADD CONSTRAINT question_versions_ck_1 CHECK (revision >= 1)');
             DB::statement('ALTER TABLE question_versions ADD CONSTRAINT question_versions_ck_2 CHECK (question_type = \'single_choice\')');
             DB::statement('ALTER TABLE question_versions ADD CONSTRAINT question_versions_ck_3 CHECK (state IN (\'draft\',\'published\',\'retired\'))');
@@ -96,7 +96,7 @@ return new class extends Migration
             $table->foreign(['question_version_id'], 'question_options_fk_1')->references(['id'])->on('question_versions')->restrictOnDelete()->restrictOnUpdate();
             $table->foreign(['file_id'], 'question_options_fk_2')->references(['id'])->on('stored_files')->restrictOnDelete()->restrictOnUpdate();
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE question_options ADD CONSTRAINT question_options_ck_1 CHECK (ordinal >= 1)');
         }
 
@@ -114,7 +114,7 @@ return new class extends Migration
             $table->index(['cycle_id', 'state'], 'exams_ix_1');
             $table->foreign(['cycle_id'], 'exams_fk_1')->references(['id'])->on('evaluation_cycles')->restrictOnDelete()->restrictOnUpdate();
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE exams ADD CONSTRAINT exams_ck_1 CHECK (state IN (\'draft\',\'published\',\'retired\'))');
         }
 
@@ -136,7 +136,7 @@ return new class extends Migration
             $table->index(['cycle_id', 'state', 'opens_at'], 'exam_versions_ix_1');
             $table->foreign(['exam_id', 'cycle_id'], 'exam_versions_fk_1')->references(['id', 'cycle_id'])->on('exams')->restrictOnDelete()->restrictOnUpdate();
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE exam_versions ADD CONSTRAINT exam_versions_ck_1 CHECK (revision >= 1)');
             DB::statement('ALTER TABLE exam_versions ADD CONSTRAINT exam_versions_ck_2 CHECK (duration_seconds > 0)');
             DB::statement('ALTER TABLE exam_versions ADD CONSTRAINT exam_versions_ck_3 CHECK (closes_at IS NULL OR opens_at IS NULL OR closes_at > opens_at)');
@@ -167,7 +167,7 @@ return new class extends Migration
             $table->foreign(['exam_version_id'], 'exam_rules_fk_1')->references(['id'])->on('exam_versions')->restrictOnDelete()->restrictOnUpdate();
             $table->foreign(['category_id'], 'exam_rules_fk_2')->references(['id'])->on('question_categories')->restrictOnDelete()->restrictOnUpdate();
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE exam_rules ADD CONSTRAINT exam_rules_ck_1 CHECK (question_count > 0)');
         }
 
@@ -196,7 +196,7 @@ return new class extends Migration
             $table->foreign(['participant_id', 'cycle_id'], 'exam_attempts_fk_1')->references(['id', 'cycle_id'])->on('evaluation_participants')->restrictOnDelete()->restrictOnUpdate();
             $table->foreign(['exam_version_id', 'cycle_id'], 'exam_attempts_fk_2')->references(['id', 'cycle_id'])->on('exam_versions')->restrictOnDelete()->restrictOnUpdate();
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE exam_attempts ADD CONSTRAINT exam_attempts_ck_1 CHECK (attempt_no >= 1)');
             DB::statement('ALTER TABLE exam_attempts ADD CONSTRAINT exam_attempts_ck_2 CHECK (lock_version >= 1)');
             DB::statement('ALTER TABLE exam_attempts ADD CONSTRAINT exam_attempts_ck_3 CHECK (state IN (\'in_progress\',\'submitted\',\'expired\',\'graded\',\'published\',\'legacy_archived\'))');
@@ -225,7 +225,7 @@ return new class extends Migration
             $table->foreign(['question_version_id'], 'attempt_questions_fk_2')->references(['id'])->on('question_versions')->restrictOnDelete()->restrictOnUpdate();
             $table->foreign(['prompt_file_id'], 'attempt_questions_fk_3')->references(['id'])->on('stored_files')->restrictOnDelete()->restrictOnUpdate();
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE attempt_questions ADD CONSTRAINT attempt_questions_ck_1 CHECK (ordinal >= 1)');
             DB::statement('ALTER TABLE attempt_questions ADD CONSTRAINT attempt_questions_ck_2 CHECK (max_points >= 0)');
         }
@@ -244,7 +244,7 @@ return new class extends Migration
             $table->foreign(['attempt_question_id'], 'attempt_options_fk_1')->references(['id'])->on('attempt_questions')->restrictOnDelete()->restrictOnUpdate();
             $table->foreign(['file_id'], 'attempt_options_fk_2')->references(['id'])->on('stored_files')->restrictOnDelete()->restrictOnUpdate();
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE attempt_options ADD CONSTRAINT attempt_options_ck_1 CHECK (ordinal >= 1)');
         }
 
@@ -263,7 +263,7 @@ return new class extends Migration
             $table->foreign(['attempt_question_id', 'attempt_id'], 'attempt_answers_fk_1')->references(['id', 'attempt_id'])->on('attempt_questions')->restrictOnDelete()->restrictOnUpdate();
             $table->foreign(['selected_option_id', 'attempt_question_id'], 'attempt_answers_fk_2')->references(['id', 'attempt_question_id'])->on('attempt_options')->restrictOnDelete()->restrictOnUpdate();
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE attempt_answers ADD CONSTRAINT attempt_answers_ck_1 CHECK (answer_version >= 1)');
             DB::statement('ALTER TABLE attempt_answers ADD CONSTRAINT attempt_answers_ck_2 CHECK (awarded_points IS NULL OR awarded_points >= 0)');
         }
@@ -285,7 +285,7 @@ return new class extends Migration
             $table->unique(['attempt_id'], 'knowledge_results_uq_1');
             $table->foreign(['attempt_id'], 'knowledge_results_fk_1')->references(['id'])->on('exam_attempts')->restrictOnDelete()->restrictOnUpdate();
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE knowledge_results ADD CONSTRAINT knowledge_results_ck_1 CHECK (correct_count IS NULL OR question_count IS NULL OR correct_count <= question_count)');
             DB::statement('ALTER TABLE knowledge_results ADD CONSTRAINT knowledge_results_ck_2 CHECK (max_score IS NULL OR max_score >= 0)');
             DB::statement('ALTER TABLE knowledge_results ADD CONSTRAINT knowledge_results_ck_3 CHECK (origin IN (\'native\',\'legacy\'))');
@@ -309,7 +309,7 @@ return new class extends Migration
             $table->foreign(['consumed_attempt_id', 'participant_id'], 'retake_grants_fk_3')->references(['id', 'participant_id'])->on('exam_attempts')->restrictOnDelete()->restrictOnUpdate();
             $table->foreign(['granted_by'], 'retake_grants_fk_4')->references(['id'])->on('users')->restrictOnDelete()->restrictOnUpdate();
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE retake_grants ADD CONSTRAINT retake_grants_ck_1 CHECK (state IN (\'granted\',\'consumed\',\'revoked\',\'expired\'))');
         }
     }

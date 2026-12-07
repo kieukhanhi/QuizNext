@@ -50,7 +50,7 @@ return new class extends Migration
             $table->index(['published_at', 'available_at', 'lease_until'], 'outbox_pending');
             $table->index(['aggregate_type', 'aggregate_id']);
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE outbox_events ADD CONSTRAINT chk_outbox_schema_version CHECK (schema_version >= 1)');
         }
 

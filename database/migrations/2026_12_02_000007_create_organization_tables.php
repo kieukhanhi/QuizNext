@@ -21,7 +21,7 @@ return new class extends Migration
             $table->index(['parent_id', 'state'], 'org_units_ix_1');
             $table->foreign(['parent_id'], 'org_units_fk_1')->references(['id'])->on('org_units')->restrictOnDelete()->restrictOnUpdate();
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE org_units ADD CONSTRAINT org_units_ck_1 CHECK (state IN (\'active\',\'inactive\'))');
         }
 
@@ -35,7 +35,7 @@ return new class extends Migration
             $table->unique(['code'], 'positions_uq_1');
 
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE positions ADD CONSTRAINT positions_ck_1 CHECK (state IN (\'active\',\'inactive\'))');
         }
 
@@ -50,7 +50,7 @@ return new class extends Migration
             $table->unique(['code'], 'employee_groups_uq_1');
 
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE employee_groups ADD CONSTRAINT employee_groups_ck_1 CHECK (state IN (\'active\',\'inactive\'))');
         }
 
@@ -81,7 +81,7 @@ return new class extends Migration
             $table->foreign(['position_id'], 'employees_fk_2')->references(['id'])->on('positions')->restrictOnDelete()->restrictOnUpdate();
             $table->foreign(['group_id'], 'employees_fk_3')->references(['id'])->on('employee_groups')->restrictOnDelete()->restrictOnUpdate();
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE employees ADD CONSTRAINT employees_ck_1 CHECK (ended_on IS NULL OR started_on IS NULL OR ended_on >= started_on)');
         }
 
@@ -101,7 +101,7 @@ return new class extends Migration
             $table->foreign(['employee_id'], 'employee_manager_links_fk_1')->references(['id'])->on('employees')->restrictOnDelete()->restrictOnUpdate();
             $table->foreign(['manager_id'], 'employee_manager_links_fk_2')->references(['id'])->on('employees')->restrictOnDelete()->restrictOnUpdate();
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE employee_manager_links ADD CONSTRAINT employee_manager_links_ck_1 CHECK (valid_until IS NULL OR valid_until > valid_from)');
         }
     }
