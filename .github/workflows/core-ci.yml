@@ -2,9 +2,9 @@ name: QuizNext Core CI
 
 on:
   pull_request:
-    branches: [develop, main]
+    branches: [main]
   push:
-    branches: ['feature/phase-*']
+    branches: [main]
   workflow_dispatch:
 
 permissions:

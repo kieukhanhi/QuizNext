@@ -14,7 +14,7 @@ PHP mục tiêu 8.5 (Laravel 13 tối thiểu 8.3 theo baseline), Composer 2, No
 ## 2. Clone branch UAT
 ```powershell
 cd C:\laragon\www
-git clone -b feature/phase-14-migration-testing https://github.com/kieukhanhi/QuizNext.git QuizNext-UAT
+git clone -b main https://github.com/kieukhanhi/QuizNext.git QuizNext-UAT
 cd QuizNext-UAT
 git rev-parse HEAD
 composer install

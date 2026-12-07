@@ -5,7 +5,7 @@ Hệ thống đánh giá năng lực và hiệu suất nhân viên. Bước 14: 
 PHP 8.5 mục tiêu (Laravel 13 hỗ trợ PHP 8.3–8.5), Composer 2, Node >=22.12.0, npm, pdo_sqlite, mbstring, openssl, DOM/XML, fileinfo, curl, zip. Chỉ môi trường độc lập; không dùng .env hoặc credential production.
 
 ```powershell
-git clone -b feature/phase-14-migration-testing https://github.com/kieukhanhi/QuizNext.git QuizNext-UAT
+git clone -b main https://github.com/kieukhanhi/QuizNext.git QuizNext-UAT
 cd QuizNext-UAT
 composer install
 npm ci
