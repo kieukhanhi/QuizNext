@@ -2,6 +2,11 @@
 
 use Illuminate\Support\Str;
 
+// Resolve the environment before the config array without using the container during bootstrap.
+// Keep env() calls separate so Vibe Host does not misparse nested expressions.
+$sessionEnvironment = env('APP_ENV');
+$sessionSecureByDefault = $sessionEnvironment === 'production';
+
 return [
 
     /*
@@ -169,7 +174,7 @@ return [
     |
     */
 
-    'secure' => env('SESSION_SECURE_COOKIE', app()->environment('production')),
+    'secure' => env('SESSION_SECURE_COOKIE', $sessionSecureByDefault),
 
     /*
     |--------------------------------------------------------------------------
