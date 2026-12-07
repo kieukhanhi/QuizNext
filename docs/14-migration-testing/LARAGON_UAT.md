@@ -10,7 +10,7 @@ npm -v
 git --version
 python --version
 ```
-PHP mục tiêu 8.5 (Laravel 13 tối thiểu 8.3 theo baseline), Composer 2, Node >=22.12, Python 3. Kiểm tra pdo_sqlite, mbstring, openssl, DOM/XML, fileinfo, curl, zip, gd. Nếu PHP sai version, chọn phiên bản PHP phù hợp trong Laragon rồi mở lại terminal. Dùng where.exe php để xác định PHP CLI; không tự bỏ platform requirements.
+PHP mục tiêu 8.4.1+ (Composer/Nixpacks đã chuẩn hóa tối thiểu 8.4.1), Composer 2, Node >=22.12, Python 3. Kiểm tra pdo_sqlite, mbstring, openssl, DOM/XML, fileinfo, curl, zip, gd. Nếu PHP sai version, chọn phiên bản PHP phù hợp trong Laragon rồi mở lại terminal. Dùng where.exe php để xác định PHP CLI; không tự bỏ platform requirements.
 ## 2. Clone branch UAT
 ```powershell
 cd C:\laragon\www

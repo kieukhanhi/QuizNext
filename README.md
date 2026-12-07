@@ -2,7 +2,7 @@
 Hệ thống đánh giá năng lực và hiệu suất nhân viên. Bước 14: Migration & Testing — bộ công cụ synthetic và hồ sơ UAT, chỉ local/testing. Chưa sẵn sàng production.
 
 ## Local Windows (PowerShell)
-PHP 8.5 mục tiêu (Laravel 13 hỗ trợ PHP 8.3–8.5), Composer 2, Node >=22.12.0, npm, pdo_sqlite, mbstring, openssl, DOM/XML, fileinfo, curl, zip. Chỉ môi trường độc lập; không dùng .env hoặc credential production.
+PHP 8.4.1+ mục tiêu (Nixpacks chọn PHP 8.4 từ composer.json), Composer 2, Node >=22.12.0, npm, pdo_sqlite, mbstring, openssl, DOM/XML, fileinfo, curl, zip. Chỉ môi trường độc lập; không dùng .env hoặc credential production.
 
 ```powershell
 git clone -b main https://github.com/kieukhanhi/QuizNext.git QuizNext-UAT

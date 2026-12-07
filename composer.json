@@ -4,7 +4,7 @@
   "description": "QuizNext modular monolith foundation",
   "type": "project",
   "require": {
-    "php": "^8.3",
+    "php": "^8.4.1",
     "inertiajs/inertia-laravel": "^3.0",
     "laravel/framework": "^13.17",
     "laravel/tinker": "^3.0"
