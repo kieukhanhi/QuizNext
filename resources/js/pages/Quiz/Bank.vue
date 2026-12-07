@@ -39,7 +39,7 @@ function pickImage(e:Event){upload.image=(e.target as HTMLInputElement).files?.[
 <FieldErrors :errors="csv.errors"/>
 <div class="qn-field"><label for="bank-csv">Nội dung CSV</label><textarea id="bank-csv" v-model="csv.csv" class="qn-input min-h-48" required maxlength="200000" :disabled="csv.processing"/></div>
 <div v-if="csv.processing" class="qn-muted" role="status" aria-live="polite">Đang nhập dữ liệu, không gửi lại biểu mẫu...</div>
-<QButton type="submit" :disabled="csv.processing">{{csv.processing?'Đang import...':'Bắt đầu import'}}</QButton>
+<QButton type="submit" :disabled="csv.processing"><span v-if="csv.processing" class="mr-2 inline-block h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true"></span>{{csv.processing?'Đang import...':'Bắt đầu import'}}</QButton>
 </form></Modal>
 <Modal v-model:open="imageOpen" title="Tải ảnh minh họa"><form class="grid gap-3" @submit.prevent="upload.post('/question-bank/images',{forceFormData:true,onSuccess:()=>{imageOpen=false;upload.reset()}})"><p class="qn-muted">Chỉ ảnh PNG/JPEG thử nghiệm, tối đa 5 MB, 4 triệu pixel. Ảnh được mã hóa lại thành PNG và lưu riêng tư. Không sử dụng dữ liệu thật.</p><FieldErrors :errors="upload.errors"/><div class="qn-field"><label for="quiz-image-upload">Ảnh</label><input id="quiz-image-upload" type="file" accept="image/png,image/jpeg" class="qn-input" required @change="pickImage"/></div><QButton type="submit" :disabled="upload.processing||!upload.image">Tải ảnh</QButton></form></Modal>
 </WorkspaceLayout></template>
