@@ -1,11 +1,11 @@
 # QuizNext
-Hệ thống đánh giá năng lực và hiệu suất nhân viên. Bước 06: Design System & UI/UX — giao diện preview dữ liệu giả lập; chưa có xác thực hoặc nghiệp vụ thật.
+Hệ thống đánh giá năng lực và hiệu suất nhân viên. Bước 08: Evaluation Engine — kỳ đánh giá có phiên bản và phạm vi quyền, chỉ local/testing.
 
 ## Local Windows (PowerShell)
 PHP 8.5 mục tiêu (Laravel 13 hỗ trợ PHP 8.3–8.5), Composer 2, Node >=22.12.0, npm, pdo_sqlite, mbstring, openssl, DOM/XML, fileinfo, curl, zip. Chỉ môi trường độc lập; không dùng .env hoặc credential production.
 
 ```powershell
-git clone -b feature/phase-06-ui https://github.com/kieukhanhi/QuizNext.git
+git clone -b feature/phase-13-reporting https://github.com/kieukhanhi/QuizNext.git
 cd QuizNext
 composer install
 npm ci
@@ -13,6 +13,7 @@ Copy-Item .env.example .env
 php artisan key:generate
 if (-not (Test-Path database/database.sqlite)) { New-Item -ItemType File database/database.sqlite }
 php artisan migrate
+php artisan quiznext:bootstrap-admin
 npm run build
 php artisan serve --host=127.0.0.1 --port=8000
 ```
@@ -38,3 +39,24 @@ Lockfiles đã được tạo từ CI, kiểm tra checksum và lưu trong Git. D
 - /preview/employee/quiz — bài thi mẫu
 - /preview/components — design system
 Chỉ local/testing, không có dữ liệu thật. [Tài liệu Bước 06](docs/06-ui/DESIGN_SYSTEM.md).
+
+## Phase 07 nghiệp vụ
+Chỉ trên DB SQLite local mới, hoặc DB thử nghiệm riêng đã xác nhận. Không dùng dữ liệu thật. Bootstrap-admin chỉ chạy local/testing, khi users trống; nhập login chữ thường và passphrase >=15 ký tự, không có mật khẩu mặc định. Mở http://127.0.0.1:8000/login ; workspace tự hiển thị menu theo quyền. Tạo hồ sơ nhân viên, danh mục, tài khoản pending và grant. Recovery cần mail sandbox SMTP (không dùng mailer log hoặc mail thật); mặc định MAIL_MAILER=array không gửi email ra ngoài. Không production. [Implementation](docs/07-organization/IMPLEMENTATION.md).
+
+## Phase 08
+Sau khi kiểm tra .env SQLite local độc lập, `php artisan migrate` thêm 3 bảng và quyền evaluation cho role template hiện có. `/evaluations` sau đăng nhập, chọn Kỳ đánh giá. Dùng UTC cho lịch, tạo kỳ nháp, thêm nhân viên, rà soát điều kiện, công bố. Không có dữ liệu thật/production. [Tài liệu](docs/08-evaluation/IMPLEMENTATION.md). CI theo PROJECT_PLAN.md, không merge khi chưa PASS và nghiệm thu.
+
+## Phase 09
+Use an isolated local SQLite database only. Run php artisan migrate, npm run build; sign in with existing admin. /question-bank, /quiz/exams; employee account with self role accesses /quiz. Use synthetic data only. Create active evaluation with knowledge component and eligible participant, then publish exam. Local timeout runner: php artisan quiznext:expire-attempts or php artisan schedule:work (separate terminal, local only). No default credentials or real data. See docs/09-quiz-engine/IMPLEMENTATION.md. CI and acceptance required before 10.
+
+## Phase 10
+Only on isolated local database: php artisan migrate; npm run build; sign in to /assessment/templates, /assessment, /performance. Publish a synthetic template, assign a permitted reviewer to eligible participant of active attitude component; reviewer saves/submits and distinct HR/admin decides. Performance manual/CSV external source in active component; confirm draft. No default legacy template, no combined score. See docs/10-assessment/IMPLEMENTATION.md. CI + owner acceptance required before 11.
+
+## Phase 11
+Isolated local DB only: php artisan migrate; npm run build. /scoring/rules, /scoring/workflows, /scoring/results. No default rule or workflow. Compare synthetic A/B; draft and have a distinct authorized account publish with actual business approval reference. Use eligible participant in reviewing cycle; preview approved sources, choose explicitly, save revision, sequential review/approval then publish. Cycle cannot lock without published canonical results for eligible roster. See docs/11-scoring-workflow. No Phase 12 until CI + acceptance.
+
+## Phase 12
+Isolated local database only: php artisan migrate; npm run build. /passport/catalog, /passport, /notifications, /notifications/manage, /support. Explicit group task versions and period policy, activate, employee draft/evidence/submit, authorized reviewer confirms or rejects. Notification inbox and templates; local SQLite only CLI quiznext:passport-reminders / quiznext:notification-dispatch, queue:work and schedule:run on isolated local DB; mailer array simulation only. See docs/12-passport-notification. No Phase 13 before acceptance.
+
+## Phase 13
+Isolated local database only: php artisan migrate; npm run build. Dashboard /reports and /reports/{knowledge,attitude,performance,combined,passport,comparison}. Choose accessible cycle/period and filters, apply then export XLSX, download from export history. PHP zip extension required; expiry 24h; local SQLite cleanup php artisan quiznext:report-prune. No formula recalculation; see docs/13-reporting. No Phase 14 before acceptance.

@@ -1,0 +1,5 @@
+<script setup lang="ts">
+import {Head,Link,useForm,usePage} from '@inertiajs/vue3';import AuthLayout from '../../layouts/AuthLayout.vue';import QButton from '../../components/shared/QButton.vue';import FieldErrors from '../../components/shared/FieldErrors.vue';
+const form=useForm({email:''});const page=usePage();
+</script>
+<template><Head title="Khôi phục mật khẩu"/><AuthLayout live><h1 class="qn-h1">Đặt mật khẩu</h1><p class="qn-muted">Nhập email đã được xác minh. Hệ thống sẽ gửi hướng dẫn nếu tài khoản đủ điều kiện.</p><p v-if="page.props.status" class="qn-banner !mb-0" role="status">{{page.props.status}}</p><form class="grid gap-4" @submit.prevent="form.post('/forgot-password')"><FieldErrors :errors="form.errors"/><div class="qn-field"><label for="email">Email</label><input id="email" v-model="form.email" class="qn-input" type="email" autocomplete="email" required maxlength="254"/></div><QButton type="submit" :disabled="form.processing">Gửi hướng dẫn</QButton></form><Link href="/login" class="text-blue-700 font-semibold">Quay lại đăng nhập</Link></AuthLayout></template>

@@ -1,0 +1,30 @@
+import { test, expect } from '@playwright/test';
+
+test('admin publishes and revises synthetic bank question', async ({ page }) => {
+    const password = process.env.QUIZNEXT_BROWSER_PASSWORD;
+    test.skip(!password || process.env.CI !== 'true', 'Requires isolated CI fixture');
+    await page.goto('/login');
+    await page.getByLabel('Tên đăng nhập').fill('browser-admin');
+    await page.getByLabel('Mật khẩu', { exact: true }).fill(password!);
+    await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
+    await expect(page).toHaveURL(/\/workspace$/);
+    await page.getByRole('navigation', { name: 'Menu nghiệp vụ' }).getByRole('link', { name: 'Ngân hàng câu hỏi' }).click();
+    await page.getByRole('button', { name: 'Thêm chủ đề' }).click();
+    await page.getByLabel('Mã chủ đề').fill('BROWSER-BANK');
+    await page.getByLabel('Tên chủ đề').fill('Synthetic bank category');
+    await page.getByRole('button', { name: 'Lưu chủ đề' }).click();
+    await expect(page.getByText(/Synthetic bank category/)).toBeVisible();
+    await page.getByRole('button', { name: 'Thêm câu hỏi' }).click();
+    await page.getByLabel('Mã câu hỏi').fill('BROWSER-Q-001');
+    await page.locator('#question-category').selectOption({label:'Synthetic bank category'});
+    await page.getByLabel('Nội dung câu hỏi').fill('Synthetic browser question');
+    for (let i=1;i<=4;i++) await page.getByLabel('Lựa chọn '+i, {exact:true}).fill('Synthetic option '+i);
+    await page.getByRole('button', { name: 'Công bố câu hỏi' }).click();
+    await expect(page.getByRole('link', { name: 'BROWSER-Q-001' })).toBeVisible();
+    await page.getByRole('link', { name: 'BROWSER-Q-001' }).click();
+    await page.getByLabel('Nội dung câu hỏi').fill('Synthetic revised question');
+    await page.getByRole('button', { name: 'Công bố câu hỏi' }).click();
+    await expect(page.getByText('Phiên bản 2', {exact:true})).toBeVisible();
+    await page.reload();
+    await expect(page.getByLabel('Nội dung câu hỏi')).toHaveValue('Synthetic revised question');
+});

@@ -67,3 +67,59 @@
 - UI04: WCAG 2.2 AA là mục tiêu; native dialog, keyboard, focus, labels, responsive và reduced motion. Chưa chứng nhận accessibility toàn diện.
 
 - D08 (2026-12-02): CI Bước 06 PASS; yêu cầu triển khai tiếp bước 7 được hiểu là đồng ý chuyển tiếp; PR #6 merge. Chỉ triển khai Organization & Identity, test độc lập. Q01–Q12 còn mở; không tự ánh xạ quyền legacy.
+
+## Bước 07 — đề xuất chờ nghiệm thu
+- O01: 10 bảng catalog; thêm UNIQUE users.email nullable để reset không nhầm. Code viết hoa, login/email viết thường. 
+- O02: 4 role template system_admin/HR/manager/employee; không map title; assigned deny. Manager read subtree, HR/global admin write toàn tổ chức; role editor tùy biến chưa triển khai.
+- O03: active/leave login, inactive/resigned deny; không tự map legacy. Account pending/reset, admin xác minh email thủ công. Session version, rate limit, re-auth sensitive.
+- O04: local/testing only, no MFA and full password blocklist yet, production blocked. CSV create-only/export with caps; Excel later; profile readonly. User confirmation required for role/status/security decisions.
+
+- D09: CI Bước 07 PASS (46905538985, 46905554060, SHA 24ebf84); yêu cầu tiếp tục Bước 08 được hiểu là đồng ý chuyển tiếp. Merge PR #7, giữ nguyên các điểm còn mở (MFA, mail, role mapping, production guard). Áp dụng kế hoạch CI bổ sung; không tự chuyển bước 09.
+
+## Bước 08 — đề xuất chờ nghiệm thu
+- E01: 3 bảng theo catalog, explicit IDs, multiple cycles allowed at source level; no auto current cycle. Q03 chưa chốt.
+- E02: UTC half-open windows, manual transitions, published roster/config frozen, completion administrative only, downstream workflow gate before production.
+- E03: explicit eligibility/reason; active/leave can be eligible, inactive/resigned cannot; per-component exemption in snapshot, no score inference. Q02 chưa chốt.
+- E04: HR/system_admin global manage, manager scoped/employee self read; permission migration on role templates only. Copy config only, new windows. No production, CI mandatory.
+
+- D10 (2026-12-03): CI Bước 08 PASS on 8c5ccd3 (46910470534, 46910486251); yêu cầu Bước 09 được hiểu là đồng ý chuyển tiếp. PR #9 merged; Q02/Q03 và các production gate vẫn mở.
+
+## Bước 09 — đề xuất chờ nghiệm thu
+- QZ01: single-choice 2–6 options; one correct; score=1, percentage 6 decimals, no combined formula.
+- QZ02: immutable question versions and frozen exam pool; one published exam per group/cycle or all; one initial attempt per participant/cycle; retake same version with reason and grant. Q04 remains open.
+- QZ03: server deadline minimum of duration, exam and component windows; versioned autosave; idempotent submit/expiry; release score after exam closes; no answer-key delivery. Scheduler only isolated local SQLite; later workflow guards.
+- QZ04: image upload and exam draft/revision/preview, group-specific question editor, Excel/full E2E/load pending; do not claim complete phase before owner reviews.
+
+- QZ05: đề nháp có revision, preview một câu/quy tắc; công bố lại tính đủ pool; nhóm câu hỏi optional; ảnh prompt PNG/JPEG local/testing với GD, re-encode PNG/private storage/checksum; không có AV production, không ảnh lựa chọn/Excel. Khóa kỳ từ chối khi còn attempt in_progress. Full policy and downstream workflow remain reviewable.
+
+- D11 (2026-12-03): Chủ dự án nghiệm thu Bước 09. CI 47021541822 SUCCESS trên d878b43daafe46c073dab8c0a970142f9cb8bc13 (36 tests/1692 assertions mỗi DB; 11 browser). Merge PR #10; giữ các điều kiện production và chính sách còn mở; triển khai Bước 10, chưa sang 11.
+
+## Bước 10 — đề xuất chờ nghiệm thu
+- AP01: dynamic integer levels and weights, raw sum; 9×40×1 possible, no default legacy template/rating. Q06 open.
+- AP02: explicit reviewer assignment and live scope, no self-review; separate global approver; rejected revision preserved, retry while open with original template. Q05 open.
+- AP03: manual/external decimal scores, draft revisions, explicit approval, previous approved retained until replacement; CSV explicit cycle + snapshot code + expected revision, atomic. Same global recorder may approve except self; final policy Phase11.
+- AP04: open component and exemption enforced; no new draft outside window; decisions before cycle lock; pending rows block lock. Missing/rejected readiness and scoring Phase11. No auto KPI; local/test only. No production changes.
+
+- D12 (2026-12-03): Bước 10 nghiệm thu, CI 47025120707 SUCCESS trên ea1efb61d532fe6a5d2d007ed799f3b2c3ae4af7 (41 tests/2231 assertions mỗi DB, 12 browser), PR #11 merged. Bước 11 được phép triển khai; không mặc định công thức legacy hay quyết định nghiệp vụ còn mở.
+
+## Bước 11 — đề xuất chờ nghiệm thu
+- SW01: A/B reference only, no seed/default. Allowlisted weighted/staged/matrix, integer basis points/thresholds, explicit rounding, raw/actual or fixed360. Q01/Q06 open.
+- SW02: explicit exemption block/redistribute; missing never zero; all attempts released, choose latest/best/explicit by published rule; no policy inferred. Q02/Q04 open.
+- SW03: draft version author distinct from publisher; business reference required; pin rule/flow on first result per cycle, no mixed versions. Manager scoped review and global approval steps distinct from creator/subject and each other. No production.
+- SW04: reviewing only, immutable inputs/results, freshness checks, canonical pointer, correction revision, pending/missing aggregate blocks completion. List/detail/CSV same persisted result. Q05 and post-lock correction/re-pin open.
+
+- D13 (2026-12-03): Chủ dự án nghiệm thu triển khai Bước 11, chưa xác nhận công thức chính thức; CI 47030360553 SUCCESS trên 85eeaeab05e54b9ffb2f07f4f0141214a20b075d (47 tests/2922 assertions mỗi DB, 13 browser); PR #12 merged. Cho phép Bước 12; không tự quyết định Q01/Q02/Q04/Q05/Q06/Q07.
+
+## Bước 12 — đề xuất chờ nghiệm thu
+- PN01: explicit periods/minimum/optional reminder, frozen roster per task in completion_policy; active only, no default legacy calendar or four tasks. Q07 open.
+- PN02: distinct scoped reviewer, mandatory feedback if flagged or rejected, immutable submitted revision; private raster evidence, no real uploads/data in repository.
+- PN03: generic inbox/deduped events, explicit templates and group announcement; local array-mail queue only, no SMTP, ambiguous delivery unknown no retry. Reminder once per user/period.
+- PN04: group text help and own support feedback; video/document upload, full load/security/UAT later. No scoring policy or production changes.
+
+- D14 (2026-12-03): Chủ dự án nghiệm thu Bước 12; CI 47035387240 SUCCESS trên 478e0cb2034c87ca172f5dbeab137b8e553bf887 (51 tests/3312 assertions mỗi DB, 14 browser); PR #13 merged. Cho phép Bước 13. Công thức chính thức vẫn chưa xác nhận.
+
+## Bước 13 — đề xuất chờ nghiệm thu
+- RA01: current approved/published source only, attempts separate, no formula/retake selection, compare numeric only same rule version.
+- RA02: scoped report read and export intersect module permission; live batch queries, 5000 row cap, no projection refresh until load verification.
+- RA03: XLSX native OOXML existing zip, no new unlocked dependency; Vue/CSS bars. Private snapshot, owner/current-scope recheck, 24h expiry and local cleanup. Advanced library adoption optional after review.
+- RA04: migration/load/UAT and official formula remain pending. No production changes.

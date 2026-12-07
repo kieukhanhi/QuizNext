@@ -1,0 +1,12 @@
+# Bước 09 acceptance
+- [x] Bước 08 final CI PASS and merge
+- [x] 15 schema tables, permissions, versioned question bank, CSV create
+- [x] Frozen exam pools, basic group and schedule rules
+- [x] Attempt snapshot, server deadline, autosave, retake, grade, release and local UI
+- [x] PHPUnit and browser test source
+- [x] Final exact SHA CI all gates PASS
+- [x] Exam draft/revision/preview, group-specific authoring, local raster upload and browser attempt test source
+- [x] Final CI for new additions
+- [ ] Production malware scanning, operational storage and load/UAT before release
+- [ ] Confirm retake, eligibility and publication policies
+- [x] User accepts phase before 10

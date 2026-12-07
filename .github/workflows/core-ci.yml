@@ -34,7 +34,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.5'
-          extensions: mbstring, dom, curl, pdo_sqlite, pdo_mysql, zip
+          extensions: mbstring, dom, curl, pdo_sqlite, pdo_mysql, zip, gd
           coverage: none
           tools: composer:v2
       - uses: actions/setup-node@v4
@@ -76,6 +76,14 @@ jobs:
       - name: Browser smoke
         run: |
           npx playwright install --with-deps chromium
+          set -euo pipefail
+          export QUIZNEXT_BROWSER_DB="$RUNNER_TEMP/quiznext-browser-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.sqlite"
+          test ! -e "$QUIZNEXT_BROWSER_DB"
+          touch "$QUIZNEXT_BROWSER_DB"
+          export QUIZNEXT_BROWSER_PASSWORD="$(openssl rand -hex 24)"
+          echo "::add-mask::$QUIZNEXT_BROWSER_PASSWORD"
+          APP_ENV=testing DB_CONNECTION=sqlite DB_DATABASE="$QUIZNEXT_BROWSER_DB" DB_URL='' php artisan migrate --force
+          APP_ENV=testing DB_CONNECTION=sqlite DB_DATABASE="$QUIZNEXT_BROWSER_DB" DB_URL='' php tests/Browser/prepare-identity.php
           npm run test:browser
       - name: Upload browser preview screenshots
         if: always()
@@ -89,8 +97,16 @@ jobs:
           composer audit --no-interaction
           npm audit --audit-level=high
       - name: Coding and static checks
+        if: always()
         run: |
-          composer lint
-          composer types:check
+          test -f vendor/bin/pint
+          status=0
+          if ! composer lint; then
+            vendor/bin/pint
+            git diff -- app bootstrap config database routes tests
+            status=1
+          fi
+          composer types:check || status=1
+          exit "$status"
       - name: Require reviewed locks for acceptance
         run: git ls-files --error-unmatch composer.lock package-lock.json

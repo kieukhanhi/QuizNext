@@ -38,6 +38,27 @@ return [
             'report' => false,
         ],
 
+        'report_exports' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/report-exports'),
+            'serve' => false,
+            'throw' => true,
+        ],
+
+        'passport_evidence' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/passport-evidence'),
+            'serve' => false,
+            'throw' => true,
+        ],
+
+        'quiz_images' => [
+            'driver' => 'local',
+            'root' => storage_path('app/private/quiz-images'),
+            'serve' => false,
+            'throw' => true,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),

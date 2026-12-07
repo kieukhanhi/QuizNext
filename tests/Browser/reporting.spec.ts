@@ -1,0 +1,23 @@
+import {test,expect} from '@playwright/test';
+test('report dashboard, scoped filters and Excel download',async({page})=>{
+    const password=process.env.QUIZNEXT_BROWSER_PASSWORD;
+    test.skip(!password||process.env.CI!=='true','Requires isolated CI fixture');
+    await page.goto('/login');
+    await page.getByLabel('Tên đăng nhập').fill('browser-admin');
+    await page.getByLabel('Mật khẩu',{exact:true}).fill(password!);
+    await page.getByRole('button',{name:'Đăng nhập',exact:true}).click();
+    await expect(page).toHaveURL(/\/workspace$/);
+    await page.getByRole('navigation',{name:'Menu nghiệp vụ'}).getByRole('link',{name:'Báo cáo & Phân tích',exact:true}).click();
+    await expect(page.getByRole('heading',{name:'Dashboard báo cáo',exact:true})).toBeVisible();
+    await page.getByRole('navigation',{name:'Danh mục báo cáo'}).getByRole('link',{name:'Hiệu suất kinh doanh',exact:true}).click();
+    await expect(page.getByRole('heading',{name:'Chi tiết báo cáo',exact:true})).toBeVisible();
+    await page.getByLabel('Kỳ đánh giá',{exact:true}).selectOption({label:'Synthetic Quiz Cycle'});
+    await page.getByLabel('Mã / tên nhân viên').fill('BROWSER-QUIZ');
+    await page.getByRole('button',{name:'Áp dụng bộ lọc'}).click();
+    await expect(page.getByRole('cell',{name:'BROWSER-QUIZ',exact:true})).toBeVisible();
+    await page.getByRole('button',{name:'Xuất Excel (.xlsx)',exact:true}).click();
+    await expect(page.getByRole('heading',{name:'File Excel đã xuất'})).toBeVisible();
+    const download=page.waitForEvent('download');
+    await page.getByRole('link',{name:'Tải Excel',exact:true}).first().click();
+    expect((await download).suggestedFilename()).toBe('quiznext-performance.xlsx');
+});
