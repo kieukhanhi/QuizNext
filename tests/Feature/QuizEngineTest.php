@@ -242,4 +242,23 @@ final class QuizEngineTest extends TestCase
         $this->post($url, ['state' => 'completed', 'confirmed' => true])->assertSessionHasErrors('state');
         $this->assertDatabaseHas('evaluation_cycles', ['id' => $d['cycle'], 'state' => 'reviewing', 'locked_at' => null]);
     }
+    public function test_topic_management_and_csv_category_code_or_selection(): void
+    {
+        $this->loginAs($this->admin());
+        $category = $this->category();
+        $this->withoutVite()->get('/question-bank/categories')->assertOk()->assertInertia(fn ($p) => $p->component('Quiz/Categories')->has('categories', 1));
+        $this->patch('/question-bank/categories/'.$category, ['code' => 'SYN-CAT', 'name' => 'Updated topic', 'state' => 'active'])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('question_categories', ['id' => $category, 'name' => 'Updated topic']);
+        $csv = "code,category_code,difficulty,prompt,option_a,option_b,option_c,option_d,correct\nSYN-CSV-CODE,SYN-CAT,easy,CSV by code,A,B,C,D,A";
+        $this->post('/question-bank/import', ['csv' => $csv])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('questions', ['code' => 'SYN-CSV-CODE']);
+        $csv = "code,difficulty,prompt,option_a,option_b,option_c,option_d,correct\nSYN-CSV-SELECT,medium,CSV by selection,A,B,C,D,B";
+        $this->post('/question-bank/import', ['csv' => $csv, 'category_id' => $category])->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('questions', ['code' => 'SYN-CSV-SELECT']);
+        $this->post('/question-bank/import', ['csv' => $csv])->assertSessionHasErrors('csv');
+        $this->patch('/question-bank/categories/'.$category, ['code' => 'SYN-CAT', 'name' => 'Updated topic', 'state' => 'inactive'])->assertSessionHasNoErrors();
+        $this->post('/question-bank/import', ['csv' => "code,category_code,difficulty,prompt,option_a,option_b,option_c,option_d,correct\nSYN-INVALID,SYN-CAT,easy,Rejected,A,B,C,D,A"])->assertSessionHasErrors('csv');
+        $this->assertDatabaseMissing('questions', ['code' => 'SYN-INVALID']);
+    }
+
 }

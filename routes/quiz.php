@@ -8,7 +8,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware([DevelopmentOnly::class, 'auth', RequireActiveSession::class])->group(function () {
     Route::get('/question-bank', [QuestionController::class, 'index']);
+    Route::get('/question-bank/categories', [QuestionController::class, 'categories']);
     Route::post('/question-bank/categories', [QuestionController::class, 'category']);
+    Route::patch('/question-bank/categories/{category}', [QuestionController::class, 'category'])->whereNumber('category');
     Route::post('/question-bank/images', [QuestionController::class, 'uploadImage'])->middleware('throttle:10,1');
     Route::get('/question-bank/images/{file}', [QuestionController::class, 'image'])->whereNumber('file');
     Route::post('/question-bank/import', [QuestionController::class, 'import'])->middleware('throttle:5,1');

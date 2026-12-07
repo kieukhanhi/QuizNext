@@ -45,16 +45,35 @@ final class QuestionController
         ]);
     }
 
-    public function category(Request $request, AccessControl $access, AuditWriter $audit): RedirectResponse
+    public function categories(Request $request, AccessControl $access): Response
+    {
+        $this->actor($request, $access);
+
+        return Inertia::render('Quiz/Categories', ['categories' => DB::table('question_categories')->orderBy('code')->get(['id', 'code', 'name', 'state'])]);
+    }
+
+    public function category(Request $request, AccessControl $access, AuditWriter $audit, ?int $category = null): RedirectResponse
     {
         $actor = $this->actor($request, $access);
-        $input = $request->validate(['code' => ['required', 'regex:/^[A-Z0-9._-]{1,100}$/D', 'unique:question_categories,code'], 'name' => ['required', 'string', 'max:255']]);
-        DB::transaction(function () use ($actor, $input, $audit): void {
-            $id = DB::table('question_categories')->insertGetId([...$input, 'state' => 'active', 'created_at' => now(), 'updated_at' => now()]);
-            $audit->record($actor, 'question_bank.category_create', 'category', (string) $id);
+        $input = $request->validate([
+            'code' => ['required', 'regex:/^[A-Z0-9._-]{1,100}$/D', Rule::unique('question_categories', 'code')->ignore($category)],
+            'name' => ['required', 'string', 'max:255'],
+            'state' => ['sometimes', 'in:active,inactive'],
+        ]);
+        DB::transaction(function () use ($actor, $input, $audit, $category): void {
+            $now = now('UTC');
+            $data = ['code' => $input['code'], 'name' => $input['name'], 'state' => $input['state'] ?? 'active', 'updated_at' => $now];
+            if ($category === null) {
+                $id = (int) DB::table('question_categories')->insertGetId([...$data, 'created_at' => $now]);
+            } else {
+                abort_unless(DB::table('question_categories')->where('id', $category)->lockForUpdate()->exists(), 404);
+                DB::table('question_categories')->where('id', $category)->update($data);
+                $id = $category;
+            }
+            $audit->record($actor, $category === null ? 'question_bank.category_create' : 'question_bank.category_update', 'category', (string) $id);
         });
 
-        return redirect('/question-bank')->with('status', 'Đã tạo chủ đề.');
+        return redirect('/question-bank/categories')->with('status', $category === null ? 'Đã tạo chủ đề.' : 'Đã cập nhật chủ đề.');
     }
 
     private function rules(?int $question = null): array
@@ -166,7 +185,10 @@ final class QuestionController
     public function import(Request $request, AccessControl $access, AuditWriter $audit): RedirectResponse
     {
         $actor = $this->actor($request, $access);
-        $input = $request->validate(['csv' => ['required', 'string', 'max:200000']]);
+        $input = $request->validate([
+            'csv' => ['required', 'string', 'max:200000'],
+            'category_id' => ['nullable', 'integer', Rule::exists('question_categories', 'id')->where('state', 'active')],
+        ]);
         $stream = fopen('php://temp', 'w+');
         abort_if($stream === false, 500);
         fwrite($stream, $input['csv']);
@@ -174,14 +196,45 @@ final class QuestionController
         $rows = [];
         try {
             $header = fgetcsv($stream, 0, ',', '"', '');
-            if ($header !== ['code', 'category_id', 'difficulty', 'prompt', 'option_a', 'option_b', 'option_c', 'option_d', 'correct']) {
-                throw ValidationException::withMessages(['csv' => 'Header CSV không đúng mẫu.']);
+            if (is_array($header)) {
+                $header[0] = preg_replace('/^\xEF\xBB\xBF/', '', (string) $header[0]);
             }
+            $tail = ['difficulty', 'prompt', 'option_a', 'option_b', 'option_c', 'option_d', 'correct'];
+            $mode = null;
+            if ($header === ['code', 'category_id', ...$tail]) {
+                $mode = 'id';
+            } elseif ($header === ['code', 'category_code', ...$tail]) {
+                $mode = 'code';
+            } elseif ($header === ['code', ...$tail]) {
+                $mode = 'selected';
+            }
+            if ($mode === null || ($mode === 'selected' && empty($input['category_id']))) {
+                throw ValidationException::withMessages(['csv' => 'Header CSV không đúng mẫu hoặc chưa chọn chủ đề nhập.']);
+            }
+            $categoryByCode = DB::table('question_categories')->where('state', 'active')->pluck('id', 'code')->all();
             while (($row = fgetcsv($stream, 0, ',', '"', '')) !== false) {
-                if (count($row) !== 9 || count($rows) >= 100 || ! mb_check_encoding(implode('', $row), 'UTF-8') || ! in_array($row[8], ['A', 'B', 'C', 'D'], true)) {
+                $expected = $mode === 'selected' ? 8 : 9;
+                $answer = strtoupper(trim((string) ($row[$expected - 1] ?? '')));
+                if (count($row) !== $expected || count($rows) >= 100 || ! mb_check_encoding(implode('', $row), 'UTF-8') || ! in_array($answer, ['A', 'B', 'C', 'D'], true)) {
                     throw ValidationException::withMessages(['csv' => 'Dòng CSV không hợp lệ hoặc vượt 100 câu.']);
                 }
-                $rows[] = ['code' => $row[0], 'category_id' => $row[1], 'difficulty' => $row[2], 'prompt' => $row[3], 'options' => array_slice($row, 4, 4), 'correct' => ord($row[8]) - 65];
+                $category = match ($mode) {
+                    'id' => $row[1],
+                    'code' => $categoryByCode[trim($row[1])] ?? null,
+                    default => $input['category_id'],
+                };
+                if ($category === null) {
+                    throw ValidationException::withMessages(['csv' => 'Mã chủ đề trong CSV không tồn tại hoặc đã ngừng sử dụng.']);
+                }
+                $offset = $mode === 'selected' ? 0 : 1;
+                $rows[] = [
+                    'code' => trim($row[0]),
+                    'category_id' => $category,
+                    'difficulty' => trim($row[1 + $offset]),
+                    'prompt' => $row[2 + $offset],
+                    'options' => array_slice($row, 3 + $offset, 4),
+                    'correct' => ord($answer) - 65,
+                ];
             }
         } finally {
             fclose($stream);
@@ -195,6 +248,6 @@ final class QuestionController
             }
         });
 
-        return redirect('/question-bank')->with('status', 'Đã nhập '.count($rows).' câu hỏi.');
+        return redirect('/question-bank')->with('status', 'Đã nhập thành công '.count($rows).' câu hỏi.');
     }
 }
