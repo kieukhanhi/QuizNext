@@ -21,6 +21,6 @@ Kế hoạch 15 giai đoạn được chủ dự án xác nhận. Baseline kế 
 ## Cập nhật quy trình 07/12/2026
 
 - Theo yêu cầu chủ dự án, PR #15 (Phase 14) đã merge source vào main ngày 07/12/2026 tại e0593f2; merge code không phải nghiệm thu UAT/cho phép production.
-- Các module tuyến quản lý, chủ đề câu hỏi và CSV import nâng cao đã nằm trong main qua Phase 14; các thay đổi trùng lặp tại PR #17 được đánh dấu superseded. Bổ sung duy nhất còn thiếu: CI kích hoạt cho push trực tiếp main, tài liệu cập nhật và nhãn độ khó tiếng Việt.
+- Các module tuyến quản lý, chủ đề câu hỏi và CSV import nâng cao đã nằm trong main qua Phase 14; các thay đổi trùng lặp tại PR #17 được hợp nhất về lịch sử Git nhưng ưu tiên bản triển khai Phase 14 (không ghi đè chức năng mới). Bổ sung duy nhất còn thiếu: CI kích hoạt cho push trực tiếp main, tài liệu cập nhật và nhãn độ khó tiếng Việt.
 - Từ nay chỉ tiếp tục phát triển trên main, không tạo nhánh mới. GitHub Actions phải chạy trên push main; sửa lỗi CI mới phát hiện trực tiếp ở main bằng commit riêng. Không tự động triển khai production hoặc thay database production.
 - Các UAT 42 tình huống, migration thực tế, phê duyệt scoring và gate production vẫn OPEN; Bước 15 chỉ bắt đầu sau khi có chỉ đạo riêng.
