@@ -18,7 +18,7 @@ return new class extends Migration
             $table->dateTime('updated_at', 6);
             $table->unique(['code'], 'assessment_templates_uq_1');
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE assessment_templates ADD CONSTRAINT assessment_templates_ck_1 CHECK (state IN (\'draft\',\'active\',\'retired\'))');
         }
 
@@ -33,7 +33,7 @@ return new class extends Migration
             $table->unique(['template_id', 'revision'], 'assessment_template_versions_uq_1');
             $table->foreign(['template_id'], 'assessment_template_versions_fk_1')->references(['id'])->on('assessment_templates')->restrictOnDelete()->restrictOnUpdate();
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE assessment_template_versions ADD CONSTRAINT assessment_template_versions_ck_1 CHECK (revision >= 1)');
             DB::statement('ALTER TABLE assessment_template_versions ADD CONSTRAINT assessment_template_versions_ck_2 CHECK (state IN (\'draft\',\'published\',\'retired\'))');
         }
@@ -52,7 +52,7 @@ return new class extends Migration
             $table->unique(['id', 'template_version_id'], 'assessment_criteria_uq_2');
             $table->foreign(['template_version_id'], 'assessment_criteria_fk_1')->references(['id'])->on('assessment_template_versions')->restrictOnDelete()->restrictOnUpdate();
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE assessment_criteria ADD CONSTRAINT assessment_criteria_ck_1 CHECK (ordinal >= 1)');
             DB::statement('ALTER TABLE assessment_criteria ADD CONSTRAINT assessment_criteria_ck_2 CHECK (max_points IS NULL OR max_points >= 0)');
             DB::statement('ALTER TABLE assessment_criteria ADD CONSTRAINT assessment_criteria_ck_3 CHECK (weight IS NULL OR weight >= 0)');
@@ -83,7 +83,7 @@ return new class extends Migration
             $table->foreign(['template_version_id'], 'assessments_fk_2')->references(['id'])->on('assessment_template_versions')->restrictOnDelete()->restrictOnUpdate();
             $table->foreign(['reviewer_id'], 'assessments_fk_3')->references(['id'])->on('users')->restrictOnDelete()->restrictOnUpdate();
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE assessments ADD CONSTRAINT assessments_ck_1 CHECK (revision >= 1)');
             DB::statement('ALTER TABLE assessments ADD CONSTRAINT assessments_ck_2 CHECK (lock_version >= 1)');
             DB::statement('ALTER TABLE assessments ADD CONSTRAINT assessments_ck_3 CHECK (origin IN (\'native\',\'legacy\'))');
@@ -106,7 +106,7 @@ return new class extends Migration
             $table->foreign(['assessment_id', 'template_version_id'], 'assessment_answers_fk_2')->references(['id', 'template_version_id'])->on('assessments')->restrictOnDelete()->restrictOnUpdate();
             $table->foreign(['criterion_id', 'template_version_id'], 'assessment_answers_fk_3')->references(['id', 'template_version_id'])->on('assessment_criteria')->restrictOnDelete()->restrictOnUpdate();
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE assessment_answers ADD CONSTRAINT assessment_answers_ck_1 CHECK (ordinal >= 1)');
         }
 
@@ -127,7 +127,7 @@ return new class extends Migration
             $table->foreign(['participant_id'], 'performance_results_fk_1')->references(['id'])->on('evaluation_participants')->restrictOnDelete()->restrictOnUpdate();
             $table->foreign(['recorded_by'], 'performance_results_fk_2')->references(['id'])->on('users')->restrictOnDelete()->restrictOnUpdate();
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE performance_results ADD CONSTRAINT performance_results_ck_1 CHECK (revision >= 1)');
             DB::statement('ALTER TABLE performance_results ADD CONSTRAINT performance_results_ck_2 CHECK (state IN (\'draft\',\'approved\',\'superseded\',\'legacy_archived\'))');
         }

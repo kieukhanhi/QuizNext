@@ -23,7 +23,7 @@ return new class extends Migration
             $table->unique(['year', 'period_no'], 'passport_periods_uq_1');
             $table->index(['state', 'starts_at'], 'passport_periods_ix_1');
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE passport_periods ADD CONSTRAINT passport_periods_ck_1 CHECK (period_no >= 1)');
             DB::statement('ALTER TABLE passport_periods ADD CONSTRAINT passport_periods_ck_2 CHECK (ends_at IS NULL OR starts_at IS NULL OR ends_at > starts_at)');
             DB::statement('ALTER TABLE passport_periods ADD CONSTRAINT passport_periods_ck_3 CHECK (state IN (\'draft\',\'active\',\'closed\',\'archived\'))');
@@ -38,7 +38,7 @@ return new class extends Migration
             $table->dateTime('updated_at', 6);
             $table->unique(['code'], 'passport_tasks_uq_1');
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE passport_tasks ADD CONSTRAINT passport_tasks_ck_1 CHECK (state IN (\'draft\',\'active\',\'retired\'))');
         }
 
@@ -58,7 +58,7 @@ return new class extends Migration
             $table->foreign(['task_id'], 'passport_task_versions_fk_1')->references(['id'])->on('passport_tasks')->restrictOnDelete()->restrictOnUpdate();
             $table->foreign(['assigned_admin_id'], 'passport_task_versions_fk_2')->references(['id'])->on('users')->restrictOnDelete()->restrictOnUpdate();
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE passport_task_versions ADD CONSTRAINT passport_task_versions_ck_1 CHECK (revision >= 1)');
             DB::statement('ALTER TABLE passport_task_versions ADD CONSTRAINT passport_task_versions_ck_2 CHECK (state IN (\'draft\',\'published\',\'retired\'))');
         }
@@ -106,7 +106,7 @@ return new class extends Migration
             $table->foreign(['employee_id'], 'passport_submissions_fk_1')->references(['id'])->on('employees')->restrictOnDelete()->restrictOnUpdate();
             $table->foreign(['period_task_id'], 'passport_submissions_fk_2')->references(['id'])->on('passport_period_tasks')->restrictOnDelete()->restrictOnUpdate();
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE passport_submissions ADD CONSTRAINT passport_submissions_ck_1 CHECK (revision >= 1)');
             DB::statement('ALTER TABLE passport_submissions ADD CONSTRAINT passport_submissions_ck_2 CHECK (state IN (\'draft\',\'submitted\',\'confirmed\',\'rejected\',\'legacy_archived\'))');
             DB::statement('ALTER TABLE passport_submissions ADD CONSTRAINT passport_submissions_ck_3 CHECK (origin IN (\'native\',\'legacy\'))');
@@ -147,7 +147,7 @@ return new class extends Migration
             $table->dateTime('updated_at', 6);
             $table->unique(['code', 'revision'], 'notification_templates_uq_1');
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE notification_templates ADD CONSTRAINT notification_templates_ck_1 CHECK (revision >= 1)');
             DB::statement('ALTER TABLE notification_templates ADD CONSTRAINT notification_templates_ck_2 CHECK (state IN (\'draft\',\'active\',\'retired\'))');
         }
@@ -184,7 +184,7 @@ return new class extends Migration
             $table->index(['notification_id'], 'notification_deliveries_ix_2');
             $table->foreign(['notification_id'], 'notification_deliveries_fk_1')->references(['id'])->on('notifications')->restrictOnDelete()->restrictOnUpdate();
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE notification_deliveries ADD CONSTRAINT notification_deliveries_ck_1 CHECK (state IN (\'queued\',\'sending\',\'sent\',\'failed\',\'unknown\'))');
         }
 
@@ -216,7 +216,7 @@ return new class extends Migration
             $table->index(['state', 'published_at'], 'help_articles_ix_1');
             $table->foreign(['video_file_id'], 'help_articles_fk_1')->references(['id'])->on('stored_files')->restrictOnDelete()->restrictOnUpdate();
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE help_articles ADD CONSTRAINT help_articles_ck_1 CHECK (state IN (\'draft\',\'published\',\'archived\'))');
         }
 

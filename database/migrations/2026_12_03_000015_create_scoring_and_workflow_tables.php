@@ -18,7 +18,7 @@ return new class extends Migration
             $table->dateTime('updated_at', 6);
             $table->unique(['code'], 'scoring_rules_uq_1');
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE scoring_rules ADD CONSTRAINT scoring_rules_ck_1 CHECK (state IN (\'draft\',\'active\',\'retired\'))');
         }
 
@@ -36,7 +36,7 @@ return new class extends Migration
             $table->unique(['rule_id', 'revision'], 'scoring_rule_versions_uq_1');
             $table->foreign(['rule_id'], 'scoring_rule_versions_fk_1')->references(['id'])->on('scoring_rules')->restrictOnDelete()->restrictOnUpdate();
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE scoring_rule_versions ADD CONSTRAINT scoring_rule_versions_ck_1 CHECK (revision >= 1)');
             DB::statement('ALTER TABLE scoring_rule_versions ADD CONSTRAINT scoring_rule_versions_ck_2 CHECK (state IN (\'draft\',\'published\',\'retired\'))');
         }
@@ -57,7 +57,7 @@ return new class extends Migration
             $table->unique(['rule_version_id', 'ordinal'], 'rating_bands_uq_1');
             $table->foreign(['rule_version_id'], 'rating_bands_fk_1')->references(['id'])->on('scoring_rule_versions')->restrictOnDelete()->restrictOnUpdate();
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE rating_bands ADD CONSTRAINT rating_bands_ck_1 CHECK (ordinal >= 1)');
             DB::statement('ALTER TABLE rating_bands ADD CONSTRAINT rating_bands_ck_2 CHECK (upper_bound IS NULL OR lower_bound IS NULL OR upper_bound >= lower_bound)');
         }
@@ -90,7 +90,7 @@ return new class extends Migration
             $table->foreign(['assessment_id'], 'evaluation_results_fk_4')->references(['id'])->on('assessments')->restrictOnDelete()->restrictOnUpdate();
             $table->foreign(['performance_result_id'], 'evaluation_results_fk_5')->references(['id'])->on('performance_results')->restrictOnDelete()->restrictOnUpdate();
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE evaluation_results ADD CONSTRAINT evaluation_results_ck_1 CHECK (revision >= 1)');
             DB::statement('ALTER TABLE evaluation_results ADD CONSTRAINT evaluation_results_ck_2 CHECK (lock_version >= 1)');
             DB::statement('ALTER TABLE evaluation_results ADD CONSTRAINT evaluation_results_ck_3 CHECK (origin IN (\'native\',\'legacy\'))');
@@ -119,7 +119,7 @@ return new class extends Migration
             $table->dateTime('updated_at', 6);
             $table->unique(['code'], 'workflow_templates_uq_1');
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE workflow_templates ADD CONSTRAINT workflow_templates_ck_1 CHECK (state IN (\'draft\',\'active\',\'retired\'))');
         }
 
@@ -134,7 +134,7 @@ return new class extends Migration
             $table->unique(['template_id', 'revision'], 'workflow_versions_uq_1');
             $table->foreign(['template_id'], 'workflow_versions_fk_1')->references(['id'])->on('workflow_templates')->restrictOnDelete()->restrictOnUpdate();
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE workflow_versions ADD CONSTRAINT workflow_versions_ck_1 CHECK (revision >= 1)');
             DB::statement('ALTER TABLE workflow_versions ADD CONSTRAINT workflow_versions_ck_2 CHECK (state IN (\'draft\',\'published\',\'retired\'))');
         }
@@ -157,7 +157,7 @@ return new class extends Migration
             $table->foreign(['workflow_version_id'], 'workflow_instances_fk_1')->references(['id'])->on('workflow_versions')->restrictOnDelete()->restrictOnUpdate();
             $table->foreign(['cycle_id'], 'workflow_instances_fk_2')->references(['id'])->on('evaluation_cycles')->restrictOnDelete()->restrictOnUpdate();
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE workflow_instances ADD CONSTRAINT workflow_instances_ck_1 CHECK (lock_version >= 1)');
             DB::statement('ALTER TABLE workflow_instances ADD CONSTRAINT workflow_instances_ck_2 CHECK (state IN (\'pending\',\'approved\',\'rejected\',\'cancelled\'))');
         }
@@ -177,7 +177,7 @@ return new class extends Migration
             $table->foreign(['instance_id'], 'workflow_actions_fk_1')->references(['id'])->on('workflow_instances')->restrictOnDelete()->restrictOnUpdate();
             $table->foreign(['actor_id'], 'workflow_actions_fk_2')->references(['id'])->on('users')->restrictOnDelete()->restrictOnUpdate();
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement('ALTER TABLE workflow_actions ADD CONSTRAINT workflow_actions_ck_1 CHECK (sequence_no >= 1)');
         }
     }

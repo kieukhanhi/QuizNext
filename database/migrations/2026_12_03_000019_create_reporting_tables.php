@@ -37,7 +37,7 @@ return new class extends Migration
             $table->index(['requested_by', 'state']);
             $table->index(['state', 'expires_at']);
         });
-        if (DB::connection()->getDriverName() === 'mysql') {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
             DB::statement("ALTER TABLE report_exports ADD CONSTRAINT report_exports_state_ck CHECK (state IN ('queued','running','ready','failed','expired'))");
         }
     }

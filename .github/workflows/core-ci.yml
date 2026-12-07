@@ -127,3 +127,52 @@ jobs:
           exit "$status"
       - name: Require reviewed locks for acceptance
         run: git ls-files --error-unmatch composer.lock package-lock.json
+
+  mariadb-schema:
+    name: MariaDB 11.4 isolated schema rehearsal
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MARIADB_ROOT_PASSWORD: ci-disposable-root
+          MARIADB_DATABASE: quiznext_mariadb_ci
+          MARIADB_USER: quiznext_ci
+          MARIADB_PASSWORD: ci-disposable-mariadb
+        ports:
+          - 3307:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, dom, curl, pdo_mysql, zip, gd
+          coverage: none
+          tools: composer:v2
+      - name: Install PHP dependencies
+        run: |
+          composer install --no-interaction --prefer-dist
+          cp .env.example .env
+          php artisan key:generate
+      - name: Migrate isolated MariaDB schema (no real data)
+        env:
+          APP_ENV: testing
+          APP_DEBUG: 'false'
+          DB_CONNECTION: mariadb
+          DB_HOST: 127.0.0.1
+          DB_PORT: '3307'
+          DB_DATABASE: quiznext_mariadb_ci
+          DB_USERNAME: quiznext_ci
+          DB_PASSWORD: ci-disposable-mariadb
+          DB_COLLATION: utf8mb4_unicode_ci
+          DB_URL: ''
+        run: |
+          php artisan migrate --database=mariadb --force --no-interaction
+          php artisan migrate:status --database=mariadb
+          QUIZNEXT_MARIADB_SCHEMA_CI=1 php tools/migration/check_mariadb_schema.php
